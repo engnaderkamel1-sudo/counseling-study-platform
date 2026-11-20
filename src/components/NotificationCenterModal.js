@@ -522,7 +522,12 @@ window.NotificationCenterModal = function(props) {
               React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed" },
                 item.body
               ),
-              item.zoomUrl && React.createElement(
+              (item.zoomUrl && (!item.createdAt || (function() {
+                try {
+                  var nd = item.createdAt.toDate ? item.createdAt.toDate() : new Date(item.createdAt);
+                  return Date.now() < new Date(nd.getFullYear(), nd.getMonth(), nd.getDate(), 21, 0, 0).getTime();
+                } catch(e) { return true; }
+              })())) && React.createElement(
                 "div",
                 { className: "mt-2 pt-2 border-t border-slate-200/50 dark:border-slate-800 flex items-center justify-between gap-2" },
                 React.createElement(

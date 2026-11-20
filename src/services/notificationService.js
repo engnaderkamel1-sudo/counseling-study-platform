@@ -458,12 +458,21 @@ window.NotificationService = {
         body = "المحاضرة ستبدأ قريباً عبر تطبيق زوم.";
       }
 
+      var tagKey = "zoom_rem_" + lecture.id + "_" + reminderType;
+      try {
+        var existingSnap = await window.db.collection("notifications").where("tag", "==", tagKey).limit(1).get();
+        if (existingSnap && !existingSnap.empty) {
+          return;
+        }
+      } catch (eCheck) {}
+
       var notifData = {
         title: title,
         body: body,
         lectureId: lecture.id,
         type: "zoom_reminder",
         reminderType: reminderType,
+        tag: tagKey,
         zoomUrl: lecture.zoomUrl || "",
         meetingId: lecture.meetingId || "",
         passcode: lecture.passcode || "",
@@ -479,7 +488,7 @@ window.NotificationService = {
           url: lecture.zoomUrl || "/#lectures",
           zoomUrl: lecture.zoomUrl || "",
           target: "all",
-          tag: "zoom_rem_" + lecture.id + "_" + reminderType,
+          tag: tagKey,
           ttl: 86400
         }).catch(function() {});
       }

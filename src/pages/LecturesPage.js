@@ -708,7 +708,14 @@ window.LecturesPage = function(props) {
 
     // كارت العد التنازلي التفاعلي المباشر لأقرب محاضرة زوم قادمة بتصميم عصري وأنيق
     (function() {
-      var zoomLectures = lectures.filter(function(l) { return l && l.zoomUrl && l.date; });
+      var zoomLectures = lectures.filter(function(l) {
+        if (!l || !l.zoomUrl || !l.date) return false;
+        // إخفاء كارت العد التنازلي التفاعلي فوراً عند الساعة 9:00 مساءً من يوم المحاضرة
+        if (utils && utils.isZoomExpired && utils.isZoomExpired(l.date, l.zoomTimeStr || l.startTime, l.notes)) {
+          return false;
+        }
+        return true;
+      });
       if (zoomLectures.length === 0) return null;
 
       var bestLec = null;

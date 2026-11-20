@@ -7,6 +7,12 @@
       "maxDuration": 60
     }
   },
+  "crons": [
+    {
+      "path": "/api/check-zoom",
+      "schedule": "0 19 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*).html",

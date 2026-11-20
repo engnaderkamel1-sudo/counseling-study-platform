@@ -935,7 +935,7 @@ window.LectureViewerModal = function(props) {
       ),
 
       // كارت قاعة زوم المباشرة المستقل (يظهر في الأعلى بشكل بارز ومستقل عن مشغل الفيديو)
-      activeLecture.zoomUrl && (function() {
+      (activeLecture.zoomUrl && !(utils && utils.isZoomExpired && utils.isZoomExpired(activeLecture.date, activeLecture.zoomTimeStr || activeLecture.startTime, activeLecture.notes))) && (function() {
         var cd = (utils && utils.getCountdownInfo) ? utils.getCountdownInfo(activeLecture.date, activeLecture.zoomTimeStr || activeLecture.startTime) : null;
         var isLive = cd && cd.status === "live";
 

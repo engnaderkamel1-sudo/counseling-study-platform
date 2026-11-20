@@ -234,6 +234,7 @@ function App() {
     var candidates = [];
     appLectures.forEach(function(lec) {
       if (!lec || !lec.zoomUrl || !lec.date) return;
+      if (utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)) return;
       var parsed = (utils && utils.parseLectureDateTime)
         ? utils.parseLectureDateTime(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)
         : null;
@@ -532,6 +533,18 @@ function App() {
 
         lectures.forEach(function(lec) {
           if (!lec || !lec.zoomUrl || !lec.date) return;
+          if (utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)) {
+            var activeUser = utils.getLocal("counsel_current_user", null);
+            if (activeUser && activeUser.role === "admin" && window.db && lec.id) {
+              window.db.collection("lectures").doc(lec.id).update({
+                zoomUrl: "",
+                meetingId: "",
+                passcode: "",
+                zoomExpiredAt: new Date().toISOString()
+              }).catch(function() {});
+            }
+            return;
+          }
 
           // استخراج وتحديد التوقيت الدقيق للمحاضرة عبر المحلل الذكي الشامل
           var parsed = (utils && utils.parseLectureDateTime)
@@ -559,6 +572,9 @@ function App() {
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
+            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+              window.NotificationService.broadcastZoomReminder(lec, "1day", formattedTime);
+            }
             setActiveToast({
               id: "toast_" + reminder1DayKey,
               title: "📅 تذكير: غداً موعد محاضرة " + (lec.title || ""),
@@ -578,6 +594,9 @@ function App() {
                 tag: reminder1HourKey,
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
+            }
+            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+              window.NotificationService.broadcastZoomReminder(lec, "1hour", formattedTime);
             }
             setActiveToast({
               id: "toast_" + reminder1HourKey,
@@ -599,6 +618,9 @@ function App() {
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
+            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+              window.NotificationService.broadcastZoomReminder(lec, "opening", formattedTime);
+            }
             setActiveToast({
               id: "toast_" + reminderOpenKey,
               title: "🚀 قاعة زووم مفتوحة الآن: " + (lec.title || ""),
@@ -614,6 +636,15 @@ function App() {
     var zoomTimer = setInterval(checkZoomReminders, 30000);
     // تشغيل فحص فوري عند التحميل
     checkZoomReminders();
+
+    // فحص سحابي دوري لانتهاء روابط زووم وإرسال التنبيهات السحابية
+    var triggerServerZoomCheck = function() {
+      try {
+        fetch("/api/check-zoom").catch(function() {});
+      } catch (eCheck) {}
+    };
+    triggerServerZoomCheck();
+    var serverZoomTimer = setInterval(triggerServerZoomCheck, 5 * 60 * 1000);
 
     // محاولة تفعيل المزامنة الدورية بالخلفية لـ PWA Android إن توفرت
     if ("serviceWorker" in navigator) {
@@ -637,6 +668,7 @@ function App() {
 
     return function() {
       clearInterval(zoomTimer);
+      clearInterval(serverZoomTimer);
       window.removeEventListener("focus", onWakeup);
     };
   }, [appLectures]);

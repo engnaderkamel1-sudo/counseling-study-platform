@@ -87,7 +87,7 @@ window.LectureRow = function(props) {
       React.createElement(
         "div",
         { className: "flex items-center gap-1.5 text-[11px]" },
-        lec.zoomUrl && React.createElement(
+        (lec.zoomUrl && !(utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes))) && React.createElement(
           "div",
           { className: "flex items-center gap-1" },
           React.createElement(
@@ -179,7 +179,7 @@ window.LectureRow = function(props) {
           React.createElement("span", null, "➕"),
           React.createElement("span", { className: "hidden xl:inline text-[10px]" }, "جلسة ثانية")
         ),
-        lec.zoomUrl && React.createElement(
+        (lec.zoomUrl && !(utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes))) && React.createElement(
           "button",
           {
             type: "button",

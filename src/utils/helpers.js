@@ -811,6 +811,31 @@ window.APP_UTILS = window.utils = {
     };
   },
 
+  // فحص هل انتهت صلاحية رابط زوم (الساعة 9:00 مساءً من يوم المحاضرة أو بعدها)
+  isZoomExpired: function(dateStr, timeStr, notesStr) {
+    if (!dateStr) return false;
+    var parsed = this.parseLectureDateTime(dateStr, timeStr, notesStr);
+    var now = new Date();
+    if (parsed && parsed.isValid) {
+      // موعد انتهاء الرابط الإلزامي: الساعة 9:00 مساءً (21:00) من تاريخ المحاضرة
+      var cutoff = new Date(parsed.year, parsed.month, parsed.day, 21, 0, 0);
+      return now.getTime() >= cutoff.getTime();
+    }
+    // معالجة احتياطية لأي تنسيق تاريخ
+    try {
+      var norm = this.normalizeArabicDigits ? this.normalizeArabicDigits(String(dateStr).trim()) : String(dateStr).trim();
+      var parts = norm.split(/[-/.]/);
+      if (parts.length === 3) {
+        var d = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, y = parseInt(parts[2], 10);
+        if (parts[0].length === 4) { y = parseInt(parts[0], 10); m = parseInt(parts[1], 10) - 1; d = parseInt(parts[2], 10); }
+        if (y < 100) y += 2000;
+        var exp = new Date(y, m, d, 21, 0, 0);
+        return now.getTime() >= exp.getTime();
+      }
+    } catch (e) {}
+    return false;
+  },
+
   // حساب العد التنازلي التفاعلي المتبقي للمحاضرة أو لقاء الزوم
   getCountdownInfo: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return null;
@@ -820,6 +845,18 @@ window.APP_UTILS = window.utils = {
 
     var targetDate = parsed.targetDate;
     var diffMs = targetDate.getTime() - now.getTime();
+
+    // انتهاء صلاحية رابط الزوم الإلزامي: عند الساعة 9:00 مساءً من يوم المحاضرة
+    if (this.isZoomExpired(dateStr, timeStr, notesStr)) {
+      return {
+        status: "past",
+        label: "انتهت المحاضرة",
+        shortBadge: "انتهت",
+        diffMs: diffMs,
+        formattedTime: parsed.formattedTime,
+        isExpired: true
+      };
+    }
 
     // اللقاء جاري الآن (من قبل الموعد بـ 15 دقيقة حتى بعد الموعد بـ 180 دقيقة)
     if (diffMs <= (15 * 60 * 1000) && diffMs >= (-180 * 60 * 1000)) {
