@@ -77,21 +77,36 @@ function parseLectureSchedule(dateStr, timeStr, notesStr) {
   if (/مساء|مساءً|م\b|م\.|pm/.test(textToScan)) isPm = true;
   if (/صباح|صباحا|صباحاً|ص\b|ص\.|am/.test(textToScan)) isAm = true;
 
-  const match = textToScan.match(/(?:من|الساعة|توقيت|موعد)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/);
-  if (match && match[1]) {
-    const rawH = parseInt(match[1], 10);
-    const rawM = match[2] ? parseInt(match[2], 10) : 0;
-    const suf = (match[3] || '').toLowerCase();
+  // محاولة التقاط الوقت بصيغة رقمية دقيقة تعتمد النقطتين الفاصلتين أو الكلمات الدلالية
+  let rawH = null, rawM = 0, suf = '';
+  const match = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/);
+  if (match) {
+    rawH = parseInt(match[1], 10);
+    rawM = parseInt(match[2], 10);
+    suf = (match[3] || '').toLowerCase();
+  } else {
+    const match2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/);
+    if (match2) {
+      rawH = parseInt(match2[1], 10);
+      suf = (match2[2] || '').toLowerCase();
+    } else {
+      const match3 = textToScan.match(/\b(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)\b/);
+      if (match3) {
+        rawH = parseInt(match3[1], 10);
+        suf = (match3[2] || '').toLowerCase();
+      }
+    }
+  }
+
+  if (rawH !== null && rawH >= 0 && rawH <= 23) {
+    hours = rawH;
+    mins = rawM;
     if (/مساء|مساءً|م|pm/.test(suf)) isPm = true;
     if (/صباح|صباحا|صباحاً|ص|am/.test(suf)) isAm = true;
 
-    if (rawH >= 0 && rawH <= 23) {
-      hours = rawH;
-      mins = rawM;
-      if (hours < 12 && isPm) hours += 12;
-      else if (hours === 12 && isAm) hours = 0;
-      else if (hours < 12 && !isAm && hours >= 4 && hours <= 11) hours += 12;
-    }
+    if (hours < 12 && isPm) hours += 12;
+    else if (hours === 12 && isAm) hours = 0;
+    else if (hours < 12 && !isAm && hours >= 4 && hours <= 11) hours += 12;
   }
 
   const targetDate = new Date(year, month, day, hours, mins, 0);
@@ -176,6 +191,28 @@ async function sendWebPushToAll(devices, payloadObj) {
   return results.filter(r => r.status === 'fulfilled').length;
 }
 
+async function fetchAllLectures() {
+  const allDocs = [];
+  let pageToken = null;
+  const baseUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures?pageSize=100';
+
+  while (true) {
+    const url = pageToken ? `${baseUrl}&pageToken=${encodeURIComponent(pageToken)}` : baseUrl;
+    const res = await fetch(url);
+    if (!res.ok) break;
+    const data = await res.json();
+    if (Array.isArray(data.documents)) {
+      allDocs.push(...data.documents);
+    }
+    if (data.nextPageToken) {
+      pageToken = data.nextPageToken;
+    } else {
+      break;
+    }
+  }
+  return allDocs;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -191,20 +228,15 @@ module.exports = async function handler(req, res) {
 
   const stats = {
     checkedAt: egyptTime.dateString + ' ' + egyptTime.hour + ':' + egyptTime.minute,
+    totalLecturesScanned: 0,
     expiredZoomCleared: [],
     remindersDispatched: []
   };
 
   try {
-    // 1. جلب المحاضرات من فايربيز
-    const lecturesUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures?pageSize=100';
-    const lecRes = await fetch(lecturesUrl);
-    if (!lecRes.ok) {
-      return res.status(500).json({ error: 'Failed to fetch lectures from Firestore' });
-    }
-
-    const lecData = await lecRes.json();
-    const docs = lecData.documents || [];
+    // 1. جلب كافة المحاضرات من فايربيز مع دعم كامل لجميع الصفحات (Pagination)
+    const docs = await fetchAllLectures();
+    stats.totalLecturesScanned = docs.length;
 
     let devicesCache = null;
     const getDevices = async () => {

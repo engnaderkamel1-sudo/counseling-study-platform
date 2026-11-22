@@ -9,8 +9,24 @@
   },
   "crons": [
     {
-      "path": "/api/check-zoom",
+      "path": "/api/check-zoom?slot=1h",
+      "schedule": "45 14 * * 5,6"
+    },
+    {
+      "path": "/api/check-zoom?slot=open",
+      "schedule": "45 15 * * 5,6"
+    },
+    {
+      "path": "/api/check-zoom?slot=late",
+      "schedule": "30 16 * * 5,6"
+    },
+    {
+      "path": "/api/check-zoom?slot=expire",
       "schedule": "0 19 * * *"
+    },
+    {
+      "path": "/api/check-zoom?slot=morning",
+      "schedule": "0 8 * * *"
     }
   ],
   "headers": [

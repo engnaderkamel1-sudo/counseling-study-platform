@@ -774,22 +774,36 @@ window.APP_UTILS = window.utils = {
     if (/مساء|مساءً|م\b|م\.|pm/i.test(textToScan)) isPm = true;
     if (/صباح|صباحا|صباحاً|ص\b|ص\.|am/i.test(textToScan)) isAm = true;
 
-    // محاولة التقاط الوقت بصيغة رقمية
-    var tMatch = textToScan.match(/(?:من|الساعة|توقيت|موعد)?\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/i);
-    if (tMatch && tMatch[1]) {
-      var rawH = parseInt(tMatch[1], 10);
-      var rawM = tMatch[2] ? parseInt(tMatch[2], 10) : 0;
-      var suffix = (tMatch[3] || "").toLowerCase();
+    // محاولة التقاط الوقت بصيغة رقمية دقيقة تعتمد النقطتين الفاصلتين أو الكلمات الدلالية
+    var rawH = null, rawM = 0, suffix = "";
+    var tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/i);
+    if (tMatch) {
+      rawH = parseInt(tMatch[1], 10);
+      rawM = parseInt(tMatch[2], 10);
+      suffix = (tMatch[3] || "").toLowerCase();
+    } else {
+      var tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/i);
+      if (tMatch2) {
+        rawH = parseInt(tMatch2[1], 10);
+        suffix = (tMatch2[2] || "").toLowerCase();
+      } else {
+        var tMatch3 = textToScan.match(/\b(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)\b/i);
+        if (tMatch3) {
+          rawH = parseInt(tMatch3[1], 10);
+          suffix = (tMatch3[2] || "").toLowerCase();
+        }
+      }
+    }
+
+    if (rawH !== null && rawH >= 0 && rawH <= 23) {
+      hours = rawH;
+      mins = rawM;
       if (/مساء|مساءً|م|pm/.test(suffix)) isPm = true;
       if (/صباح|صباحا|صباحاً|ص|am/.test(suffix)) isAm = true;
 
-      if (rawH >= 0 && rawH <= 23) {
-        hours = rawH;
-        mins = rawM;
-        if (hours < 12 && isPm) hours += 12;
-        else if (hours === 12 && isAm) hours = 0;
-        else if (hours < 12 && !isAm && hours >= 4 && hours <= 11) hours += 12; // محاضرات معهد المشورة تعقد دائماً مساءً
-      }
+      if (hours < 12 && isPm) hours += 12;
+      else if (hours === 12 && isAm) hours = 0;
+      else if (hours < 12 && !isAm && hours >= 4 && hours <= 11) hours += 12; // محاضرات معهد المشورة تعقد دائماً مساءً
     }
 
     var targetDate = new Date(year, month, day, hours, mins, 0);
