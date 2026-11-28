@@ -470,6 +470,13 @@ window.APP_UTILS = window.utils = {
       if (!file) return reject(new Error("No file provided"));
       var fileName = customFileName || file.name;
       var totalFileSizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      var maxDirectUploadBytes = 36 * 1024 * 1024; // ~48MB بعد ترميز Base64 (تحت حد 50MB لـ Google Apps Script)
+
+      if (file.size > maxDirectUploadBytes) {
+        return reject(new Error(
+          "حجم الملف (" + totalFileSizeMB + " MB) يتجاوز الحد الأقصى المسموح به للرفع المباشر (36 MB). يرجى رفع الملف يدوياً إلى Google Drive ولصق الرابط في خانة الرابط، أو ضغط الملف قبل الرفع."
+        ));
+      }
 
       if (onProgress) {
         onProgress({
@@ -519,26 +526,50 @@ window.APP_UTILS = window.utils = {
           base64Data: base64
         });
 
-        if (onProgress) {
-          onProgress({
-            percent: 30,
-            loadedMB: (totalFileSizeMB * 0.3).toFixed(1),
-            totalMB: totalFileSizeMB,
-            stage: "uploading",
-            message: "🚀 جاري الرفع السحابي إلى Google Drive..."
-          });
-        }
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", endpoint, true);
+        xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+        xhr.timeout = 240000;
 
-        fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: payload
-        })
-        .then(function(res) {
-          if (!res.ok) throw new Error("Server returned status " + res.status);
-          return res.json();
-        })
-        .then(function(data) {
+        xhr.upload.onprogress = function(e) {
+          if (e.lengthComputable && onProgress) {
+            var ratio = e.total > 0 ? (e.loaded / e.total) : 0;
+            var pct = Math.min(92, Math.max(16, Math.round(15 + (ratio * 77))));
+            onProgress({
+              percent: pct,
+              loadedMB: (Number(totalFileSizeMB) * ratio).toFixed(1),
+              totalMB: totalFileSizeMB,
+              stage: "uploading",
+              message: "🚀 جاري الرفع السحابي إلى Google Drive (" + Math.round(ratio * 100) + "%)..."
+            });
+          }
+        };
+
+        xhr.upload.onload = function() {
+          if (onProgress) {
+            onProgress({
+              percent: 95,
+              loadedMB: totalFileSizeMB,
+              totalMB: totalFileSizeMB,
+              stage: "processing",
+              message: "⏳ تم الإرسال، جاري تأكيد الحفظ في Google Drive..."
+            });
+          }
+        };
+
+        xhr.onload = function() {
+          if (xhr.status < 200 || xhr.status >= 300) {
+            return reject(new Error("Server returned status " + xhr.status));
+          }
+          var data = null;
+          try {
+            data = JSON.parse(xhr.responseText);
+          } catch (parseErr) {
+            return reject(new Error("استجابة غير صالحة من خادم الرفع (قد يكون حجم الملف كبيراً جداً)."));
+          }
+          if (data && data.status === "error") {
+            return reject(new Error(data.message || "تعذر حفظ الملف على Google Drive"));
+          }
           if (onProgress) {
             onProgress({
               percent: 100,
@@ -549,10 +580,17 @@ window.APP_UTILS = window.utils = {
             });
           }
           resolve(data);
-        })
-        .catch(function(err) {
-          reject(new Error("Network error during file upload: " + (err && err.message ? err.message : String(err))));
-        });
+        };
+
+        xhr.onerror = function() {
+          reject(new Error("تعذر الاتصال بخادم الرفع. يرجى التحقق من الإنترنت أو استخدام رابط Google Drive مباشرة."));
+        };
+
+        xhr.ontimeout = function() {
+          reject(new Error("انتهت مهلة الرفع السحابي بسبب كبر الملف أو بطء الاتصال. يرجى رفع الملف إلى Google Drive يدوياً ولصق الرابط."));
+        };
+
+        xhr.send(payload);
       };
 
       reader.readAsDataURL(file);

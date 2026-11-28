@@ -2821,9 +2821,16 @@ window.BooksPage = function(props) {
         );
         if (resData && (resData.fileUrl || resData.fileId)) {
           finalDriveUrl = resData.fileUrl || ("https://drive.google.com/file/d/" + resData.fileId + "/view");
+        } else {
+          throw new Error((resData && resData.message) || "لم يتم إرجاع رابط الملف من Google Drive");
         }
       } catch (err) {
         console.warn("Drive upload notice:", err);
+        setIsUploading(false);
+        setUploadProgress(null);
+        setUploadStatusText("");
+        alert("⚠️ تعذر رفع ملف الكتاب إلى Google Drive:\n" + (err && err.message ? err.message : String(err)) + "\n\n💡 الحل السريع: ارفع الملف يدوياً على Google Drive والصق الرابط في خانة «رابط الكتاب» ثم اضغط حفظ.");
+        return;
       }
     }
 
@@ -2844,6 +2851,11 @@ window.BooksPage = function(props) {
         }
       } catch (errA) {
         console.warn("Audio upload err:", errA);
+        setIsUploading(false);
+        setUploadProgress(null);
+        setUploadStatusText("");
+        alert("⚠️ تعذر رفع الملف الصوتي إلى Google Drive:\n" + (errA && errA.message ? errA.message : String(errA)));
+        return;
       }
     }
 
