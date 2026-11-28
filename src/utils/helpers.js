@@ -762,6 +762,23 @@ window.APP_UTILS = window.utils = {
         year = parseInt(p[2], 10);
       }
     }
+
+    // فحص ذكي: إذا كان نص موعد زوم يحتوي على تاريخ محدد صريح (مثل Nov 28, 2026 أو 2026-11-28) يتم اعتماده كتاريخ رئيسي للقاء
+    var rawText = (String(timeStr || "") + " " + String(notesStr || "")).toLowerCase();
+    var engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    var mDate1 = rawText.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
+    if (mDate1 && mDate1[1] && mDate1[2] && mDate1[3]) {
+      month = engMonths[mDate1[1].slice(0, 3)];
+      day = parseInt(mDate1[2], 10);
+      year = parseInt(mDate1[3], 10);
+    } else {
+      var mDate2 = rawText.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (mDate2 && mDate2[1] && mDate2[2] && mDate2[3]) {
+        year = parseInt(mDate2[1], 10);
+        month = parseInt(mDate2[2], 10) - 1;
+        day = parseInt(mDate2[3], 10);
+      }
+    }
     if (!year || isNaN(year)) return null;
 
     var textToScan = this.normalizeArabicDigits((timeStr || "") + " " + (notesStr || ""));

@@ -66,6 +66,24 @@ function parseLectureSchedule(dateStr, timeStr, notesStr) {
       if (year < 100) year += 2000;
     }
   }
+
+  // فحص ذكي: إذا كان نص موعد زوم يحتوي على تاريخ محدد صريح (مثل Nov 28, 2026 أو 2026-11-28) يتم اعتماده كتاريخ اللقاء
+  const rawText = ((timeStr || '') + ' ' + (notesStr || '')).toLowerCase();
+  const engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  const mDate1 = rawText.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
+  if (mDate1 && mDate1[1] && mDate1[2] && mDate1[3]) {
+    month = engMonths[mDate1[1].slice(0, 3)];
+    day = parseInt(mDate1[2], 10);
+    year = parseInt(mDate1[3], 10);
+  } else {
+    const mDate2 = rawText.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+    if (mDate2 && mDate2[1] && mDate2[2] && mDate2[3]) {
+      year = parseInt(mDate2[1], 10);
+      month = parseInt(mDate2[2], 10) - 1;
+      day = parseInt(mDate2[3], 10);
+    }
+  }
+
   if (!year || isNaN(year)) return null;
 
   const textToScan = ((timeStr || '') + ' ' + (notesStr || '')).toLowerCase();
@@ -263,8 +281,11 @@ module.exports = async function handler(req, res) {
 
       // -------------------------------------------------------------
       // أ. فحص انتهاء رابط الزووم (الساعة 9:00 مساءً من يوم المحاضرة أو بعدها)
+      // حماية فائقة: إذا تم تعديل أو إضافة الرابط خلال آخر 12 ساعة لا يتم مسحه نهائياً
       // -------------------------------------------------------------
-      const isPastCutoff = egNowDate.getTime() >= sched.cutoffDate.getTime();
+      const updatedAtStr = fields.updatedAt && fields.updatedAt.timestampValue;
+      const isRecentlyUpdated = updatedAtStr && (now.getTime() - new Date(updatedAtStr).getTime() < 12 * 3600 * 1000);
+      const isPastCutoff = !isRecentlyUpdated && (egNowDate.getTime() >= sched.cutoffDate.getTime());
       if (zoomUrl && isPastCutoff) {
         // مسح رابط زوم وبيانات القاعة تلقائياً من فايربيز
         const patchUrl = `https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures/${docId}?updateMask.fieldPaths=zoomUrl&updateMask.fieldPaths=meetingId&updateMask.fieldPaths=passcode&updateMask.fieldPaths=zoomExpiredAt`;

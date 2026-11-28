@@ -533,7 +533,14 @@ function App() {
 
         lectures.forEach(function(lec) {
           if (!lec || !lec.zoomUrl || !lec.date) return;
-          if (utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)) {
+          var isRecentlyUpdated = false;
+          if (lec.updatedAt) {
+            try {
+              var uTime = lec.updatedAt.toDate ? lec.updatedAt.toDate().getTime() : new Date(lec.updatedAt).getTime();
+              if (now.getTime() - uTime < 12 * 3600 * 1000) isRecentlyUpdated = true;
+            } catch(eUp) {}
+          }
+          if (!isRecentlyUpdated && utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)) {
             var activeUser = utils.getLocal("counsel_current_user", null);
             if (activeUser && activeUser.role === "admin" && window.db && lec.id) {
               window.db.collection("lectures").doc(lec.id).update({
