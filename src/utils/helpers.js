@@ -480,58 +480,50 @@ window.APP_UTILS = window.utils = {
     });
   },
 
-  // إرسال طلب JSON عبر XMLHttpRequest لخادم Google Apps Script مع تتبع التقدم والمهلة
-  _postDriveJsonXhr: function(endpoint, payloadObj, onUploadProgress, timeoutMs) {
-    return new Promise(function(resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      xhr.open("POST", endpoint, true);
-      xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
-      xhr.timeout = timeoutMs || 180000;
-
-      if (typeof onUploadProgress === "function") {
-        xhr.upload.onprogress = function(e) {
-          if (e.lengthComputable && e.total > 0) {
-            onUploadProgress(e.loaded / e.total);
-          }
-        };
+  // إرسال طلب JSON بسيط (CORS-Simple بدون OPTIONS preflight) لخادم Google Apps Script مع مهلة
+  _postDriveJson: async function(endpoint, payloadObj, timeoutMs) {
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timerId = controller
+      ? setTimeout(function() { controller.abort(); }, timeoutMs || 180000)
+      : null;
+    try {
+      var res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payloadObj),
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) {
+        throw new Error("Server returned status " + res.status);
       }
-
-      xhr.onload = function() {
-        if (xhr.status < 200 || xhr.status >= 300) {
-          return reject(new Error("Server returned status " + xhr.status));
-        }
-        var data = null;
-        try {
-          data = JSON.parse(xhr.responseText);
-        } catch (parseErr) {
-          return reject(new Error("استجابة غير صالحة من خادم الرفع."));
-        }
-        if (data && data.status === "error") {
-          return reject(new Error(data.message || "تعذر حفظ الملف على Google Drive"));
-        }
-        resolve(data);
-      };
-
-      xhr.onerror = function() {
-        reject(new Error("تعذر الاتصال بخادم الرفع. يرجى التحقق من الإنترنت."));
-      };
-
-      xhr.ontimeout = function() {
-        reject(new Error("انتهت مهلة الاتصال بخادم الرفع بسبب بطء الشبكة."));
-      };
-
-      xhr.send(JSON.stringify(payloadObj));
-    });
+      var data;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        throw new Error("استجابة غير صالحة من خادم الرفع.");
+      }
+      if (data && data.status === "error") {
+        throw new Error(data.message || "تعذر حفظ الملف على Google Drive");
+      }
+      return data;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("انتهت مهلة الاتصال بخادم الرفع بسبب بطء الشبكة.");
+      }
+      throw err;
+    } finally {
+      if (timerId) clearTimeout(timerId);
+    }
   },
 
-  // رفع الملفات الكبيرة (> 20 MB) مجزأةً بأجزاء 8 MiB متوافقة مع جلسة Google Drive Resumable
+  // رفع الملفات الكبيرة (> 20 MB) مجزأةً بأجزاء 2 MiB متوافقة مع جلسة Google Drive Resumable
   _uploadChunkedToDrive: async function(endpoint, file, onProgress, customFileName) {
     var self = this;
     var fileName = customFileName || file.name;
     var mimeType = file.type || "application/pdf";
     var totalSize = file.size;
     var totalFileSizeMB = (totalSize / (1024 * 1024)).toFixed(1);
-    var CHUNK_SIZE = 8 * 1024 * 1024; // 8 MiB = مضاعف دقيق لـ 256 KiB كما يشترط Google Drive API
+    var CHUNK_SIZE = 2 * 1024 * 1024; // 2 MiB = مضاعف دقيق لـ 256 KiB وسريع ومستقر عبر CORS
     var totalChunks = Math.ceil(totalSize / CHUNK_SIZE);
 
     if (onProgress) {
@@ -546,12 +538,12 @@ window.APP_UTILS = window.utils = {
 
     var initRes;
     try {
-      initRes = await self._postDriveJsonXhr(endpoint, {
+      initRes = await self._postDriveJson(endpoint, {
         action: "initResumable",
         fileName: fileName,
         mimeType: mimeType,
         totalSize: totalSize
-      }, null, 60000);
+      }, 60000);
     } catch (initErr) {
       throw new Error(
         "تعذر بدء الرفع المجزأ للملفات الكبيرة. تأكد من تحديث كود Google Apps Script ونشر إصدار جديد (New Version). التفاصيل: " +
@@ -571,16 +563,26 @@ window.APP_UTILS = window.utils = {
     for (var chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
       var start = chunkIdx * CHUNK_SIZE;
       var end = Math.min(totalSize, start + CHUNK_SIZE) - 1;
-      var chunkLen = end - start + 1;
       var chunkSlice = file.slice(start, end + 1);
       var chunkBase64 = await self._readBlobAsBase64(chunkSlice);
+
+      if (onProgress) {
+        var startPct = Math.min(95, Math.max(6, Math.round(5 + ((start / totalSize) * 90))));
+        onProgress({
+          percent: startPct,
+          loadedMB: (start / (1024 * 1024)).toFixed(1),
+          totalMB: totalFileSizeMB,
+          stage: "uploading",
+          message: "🚀 جاري رفع الجزء (" + (chunkIdx + 1) + " من " + totalChunks + ") - " + startPct + "%"
+        });
+      }
 
       var chunkDone = false;
       var lastChunkErr = null;
 
       for (var attempt = 1; attempt <= 3 && !chunkDone; attempt++) {
         try {
-          var chunkRes = await self._postDriveJsonXhr(endpoint, {
+          var chunkRes = await self._postDriveJson(endpoint, {
             action: "uploadChunk",
             uploadUrl: uploadUrl,
             mimeType: mimeType,
@@ -588,22 +590,20 @@ window.APP_UTILS = window.utils = {
             end: end,
             totalSize: totalSize,
             base64Data: chunkBase64
-          }, function(ratio) {
-            if (onProgress) {
-              var loadedBytes = start + (ratio * chunkLen);
-              var overallRatio = Math.min(1, loadedBytes / totalSize);
-              var pct = Math.min(96, Math.max(6, Math.round(5 + (overallRatio * 91))));
-              onProgress({
-                percent: pct,
-                loadedMB: (loadedBytes / (1024 * 1024)).toFixed(1),
-                totalMB: totalFileSizeMB,
-                stage: "uploading",
-                message: "🚀 جاري رفع الجزء (" + (chunkIdx + 1) + " من " + totalChunks + ") - " + pct + "%"
-              });
-            }
           }, 180000);
 
           chunkDone = true;
+          if (onProgress) {
+            var doneBytes = end + 1;
+            var donePct = Math.min(97, Math.max(7, Math.round(5 + ((doneBytes / totalSize) * 92))));
+            onProgress({
+              percent: donePct,
+              loadedMB: (doneBytes / (1024 * 1024)).toFixed(1),
+              totalMB: totalFileSizeMB,
+              stage: "uploading",
+              message: "🚀 تم رفع الجزء (" + (chunkIdx + 1) + " من " + totalChunks + ") - " + donePct + "%"
+            });
+          }
           if (chunkIdx === totalChunks - 1) {
             finalData = chunkRes;
           }
@@ -682,31 +682,18 @@ window.APP_UTILS = window.utils = {
 
         if (onProgress) {
           onProgress({
-            percent: 15,
-            loadedMB: "0.0",
+            percent: 30,
+            loadedMB: (totalFileSizeMB * 0.3).toFixed(1),
             totalMB: totalFileSizeMB,
             stage: "uploading",
-            message: "🚀 بدء الرفع السحابي (0%)..."
+            message: "🚀 جاري الرفع السحابي إلى Google Drive..."
           });
         }
 
-        self._postDriveJsonXhr(endpoint, {
+        self._postDriveJson(endpoint, {
           fileName: fileName,
           mimeType: file.type || "application/pdf",
           base64Data: base64
-        }, function(ratio) {
-          if (onProgress) {
-            var pct = ratio >= 1 ? 95 : Math.min(92, Math.max(16, Math.round(15 + (ratio * 77))));
-            onProgress({
-              percent: pct,
-              loadedMB: (Number(totalFileSizeMB) * ratio).toFixed(1),
-              totalMB: totalFileSizeMB,
-              stage: ratio >= 1 ? "processing" : "uploading",
-              message: ratio >= 1
-                ? "⏳ تم الإرسال، جاري تأكيد الحفظ في Google Drive..."
-                : ("🚀 جاري الرفع السحابي إلى Google Drive (" + Math.round(ratio * 100) + "%)...")
-            });
-          }
         }, 240000).then(function(data) {
           if (onProgress) {
             onProgress({
