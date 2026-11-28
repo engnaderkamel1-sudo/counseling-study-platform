@@ -695,13 +695,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"},{"hash":"c1d5ab9","date":"2026-11-07 11:43","message":"feat(lectures): add selective clear modal for educational package with transcript protection"},{"hash":"2a73cb4","date":"2026-11-07 11:26","message":"fix(parser): replace fragile regex JSON parser with bulletproof state-aware scanner for unescaped newlines and quotes"},{"hash":"7c74500","date":"2026-11-07 11:17","message":"fix(ai-service): upgrade to gemini-3.8-flash as recommended by Google and ban deprecated 2.5/1.5 models"},{"hash":"9db47c7","date":"2026-11-07 11:14","message":"fix(lectures): display session badge only for dates with multiple sessions"},{"hash":"8e7ae07","date":"2026-11-07 11:08","message":"perf(ai-service): prioritize gemini-flash-latest and extend timeout to 150s for comprehensive lectures"},{"hash":"cda5f71","date":"2026-11-07 11:03","message":"Update publish status logic and display \u0027content currently unavailable\u0027 message when empty"},{"hash":"2d7cc07","date":"2026-11-07 10:51","message":"Remove summaries and quizzes except for Lecture 1 (Dr. Magdy Isaac) and preserve all transcripts"},{"hash":"2029b70","date":"2026-11-07 10:39","message":"perf(ai-service): extend model timeout to 90s to accommodate comprehensive multi-section guides"},{"hash":"91e08d1","date":"2026-11-06 20:45","message":"fix(ai-service): lock candidate models to verified account flash models (2.5-flash and flash-latest)"},{"hash":"969d97a","date":"2026-11-06 20:33","message":"feat(ai-service): constrain model fallback to exactly 2 tiers with smart 2s high-demand backoff"},{"hash":"a65dfdf","date":"2026-11-06 19:54","message":"feat(ai-service): implement organic high-yield architecture with flash prioritization and 45s timeout"},{"hash":"6670d18","date":"2026-11-06 18:49","message":"feat(emergency): add standalone emergency safe reader for library, curriculum, and lectures"},{"hash":"1291860","date":"2026-11-06 17:06","message":"fix(syntax): correct string concatenation in prompt definition to fix invalid token error"},{"hash":"1ad537f","date":"2026-11-06 16:33","message":"fix(ai-service): upgrade json parser with state-machine for internal quotes and newlines"},{"hash":"bce01b7","date":"2026-11-06 16:06","message":"feat(ui): remove manual page/quiz count fields from package modal and adopt smart auto-generation standards"},{"hash":"24186a6","date":"2026-11-06 15:54","message":"build: re-bundle index.html and update service worker after merging syntax fixes from remote upload"},{"hash":"0b4a077","date":"2026-11-06 15:43","message":"Add files via upload"},{"hash":"b751613","date":"2026-11-06 12:08","message":"fix(lectures): fix syntax error in summaryDataJson escaped string and rebuild bundle"},{"hash":"86d1d1c","date":"2026-11-06 10:17","message":"feat(ai-engine): enforce zero-hallucination grounded visuals and 2-question quiz standard"},{"hash":"635f9e4","date":"2026-11-06 03:17","message":"clean: backup and clear summaries and quizzes for lectures 2-24, preserve lec1 and transcripts"},{"hash":"fa640db","date":"2026-11-06 02:54","message":"feat(package): remove transcript generation option from package generator modal"},{"hash":"d2aa711","date":"2026-11-06 02:51","message":"feat(ui): ensure Antigravity transcript buttons are always visible on all lectures"},{"hash":"45b4a6f","date":"2026-11-06 02:45","message":"feat(transcript): guide user to Google Antigravity for verbatim transcript extraction"},{"hash":"2751d14","date":"2026-11-06 02:39","message":"feat(transcript): add local python transcript service and connect app button"},{"hash":"1b0962d","date":"2026-11-06 02:27","message":"feat(extension): add browser helper extension and smart transcript fetcher"}];
+window.APP_UPDATES_HISTORY = [{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"},{"hash":"c1d5ab9","date":"2026-11-07 11:43","message":"feat(lectures): add selective clear modal for educational package with transcript protection"},{"hash":"2a73cb4","date":"2026-11-07 11:26","message":"fix(parser): replace fragile regex JSON parser with bulletproof state-aware scanner for unescaped newlines and quotes"},{"hash":"7c74500","date":"2026-11-07 11:17","message":"fix(ai-service): upgrade to gemini-3.8-flash as recommended by Google and ban deprecated 2.5/1.5 models"},{"hash":"9db47c7","date":"2026-11-07 11:14","message":"fix(lectures): display session badge only for dates with multiple sessions"},{"hash":"8e7ae07","date":"2026-11-07 11:08","message":"perf(ai-service): prioritize gemini-flash-latest and extend timeout to 150s for comprehensive lectures"},{"hash":"cda5f71","date":"2026-11-07 11:03","message":"Update publish status logic and display \u0027content currently unavailable\u0027 message when empty"},{"hash":"2d7cc07","date":"2026-11-07 10:51","message":"Remove summaries and quizzes except for Lecture 1 (Dr. Magdy Isaac) and preserve all transcripts"},{"hash":"2029b70","date":"2026-11-07 10:39","message":"perf(ai-service): extend model timeout to 90s to accommodate comprehensive multi-section guides"},{"hash":"91e08d1","date":"2026-11-06 20:45","message":"fix(ai-service): lock candidate models to verified account flash models (2.5-flash and flash-latest)"},{"hash":"969d97a","date":"2026-11-06 20:33","message":"feat(ai-service): constrain model fallback to exactly 2 tiers with smart 2s high-demand backoff"},{"hash":"a65dfdf","date":"2026-11-06 19:54","message":"feat(ai-service): implement organic high-yield architecture with flash prioritization and 45s timeout"},{"hash":"6670d18","date":"2026-11-06 18:49","message":"feat(emergency): add standalone emergency safe reader for library, curriculum, and lectures"},{"hash":"1291860","date":"2026-11-06 17:06","message":"fix(syntax): correct string concatenation in prompt definition to fix invalid token error"},{"hash":"1ad537f","date":"2026-11-06 16:33","message":"fix(ai-service): upgrade json parser with state-machine for internal quotes and newlines"},{"hash":"bce01b7","date":"2026-11-06 16:06","message":"feat(ui): remove manual page/quiz count fields from package modal and adopt smart auto-generation standards"},{"hash":"24186a6","date":"2026-11-06 15:54","message":"build: re-bundle index.html and update service worker after merging syntax fixes from remote upload"},{"hash":"0b4a077","date":"2026-11-06 15:43","message":"Add files via upload"},{"hash":"b751613","date":"2026-11-06 12:08","message":"fix(lectures): fix syntax error in summaryDataJson escaped string and rebuild bundle"},{"hash":"86d1d1c","date":"2026-11-06 10:17","message":"feat(ai-engine): enforce zero-hallucination grounded visuals and 2-question quiz standard"},{"hash":"635f9e4","date":"2026-11-06 03:17","message":"clean: backup and clear summaries and quizzes for lectures 2-24, preserve lec1 and transcripts"},{"hash":"fa640db","date":"2026-11-06 02:54","message":"feat(package): remove transcript generation option from package generator modal"},{"hash":"d2aa711","date":"2026-11-06 02:51","message":"feat(ui): ensure Antigravity transcript buttons are always visible on all lectures"},{"hash":"45b4a6f","date":"2026-11-06 02:45","message":"feat(transcript): guide user to Google Antigravity for verbatim transcript extraction"},{"hash":"2751d14","date":"2026-11-06 02:39","message":"feat(transcript): add local python transcript service and connect app button"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1795880127",
-  buildTime: "2026-11-28T15:35:27",
+  version: "1.2.1795880613",
+  buildTime: "2026-11-28T15:43:33",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -18910,19 +18910,189 @@ window.APP_UTILS = window.utils = {
     };
   },
 
+  // قراءة Blob أو شريحة ملف وتحويلها إلى Base64
+  _readBlobAsBase64: function(blob) {
+    return new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function() {
+        var result = reader.result;
+        var base64 = typeof result === "string" && result.indexOf(",") !== -1 ? result.split(",")[1] : result;
+        resolve(base64);
+      };
+      reader.onerror = function(err) {
+        reject(err || new Error("تعذر قراءة بيانات الملف من الجهاز"));
+      };
+      reader.readAsDataURL(blob);
+    });
+  },
+
+  // إرسال طلب JSON عبر XMLHttpRequest لخادم Google Apps Script مع تتبع التقدم والمهلة
+  _postDriveJsonXhr: function(endpoint, payloadObj, onUploadProgress, timeoutMs) {
+    return new Promise(function(resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", endpoint, true);
+      xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+      xhr.timeout = timeoutMs || 180000;
+
+      if (typeof onUploadProgress === "function") {
+        xhr.upload.onprogress = function(e) {
+          if (e.lengthComputable && e.total > 0) {
+            onUploadProgress(e.loaded / e.total);
+          }
+        };
+      }
+
+      xhr.onload = function() {
+        if (xhr.status < 200 || xhr.status >= 300) {
+          return reject(new Error("Server returned status " + xhr.status));
+        }
+        var data = null;
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch (parseErr) {
+          return reject(new Error("استجابة غير صالحة من خادم الرفع."));
+        }
+        if (data && data.status === "error") {
+          return reject(new Error(data.message || "تعذر حفظ الملف على Google Drive"));
+        }
+        resolve(data);
+      };
+
+      xhr.onerror = function() {
+        reject(new Error("تعذر الاتصال بخادم الرفع. يرجى التحقق من الإنترنت."));
+      };
+
+      xhr.ontimeout = function() {
+        reject(new Error("انتهت مهلة الاتصال بخادم الرفع بسبب بطء الشبكة."));
+      };
+
+      xhr.send(JSON.stringify(payloadObj));
+    });
+  },
+
+  // رفع الملفات الكبيرة (> 20 MB) مجزأةً بأجزاء 8 MiB متوافقة مع جلسة Google Drive Resumable
+  _uploadChunkedToDrive: async function(endpoint, file, onProgress, customFileName) {
+    var self = this;
+    var fileName = customFileName || file.name;
+    var mimeType = file.type || "application/pdf";
+    var totalSize = file.size;
+    var totalFileSizeMB = (totalSize / (1024 * 1024)).toFixed(1);
+    var CHUNK_SIZE = 8 * 1024 * 1024; // 8 MiB = مضاعف دقيق لـ 256 KiB كما يشترط Google Drive API
+    var totalChunks = Math.ceil(totalSize / CHUNK_SIZE);
+
+    if (onProgress) {
+      onProgress({
+        percent: 5,
+        loadedMB: "0.0",
+        totalMB: totalFileSizeMB,
+        stage: "init",
+        message: "⏳ جاري تهيئة جلسة الرفع المجزأ للملف (" + totalFileSizeMB + " MB)..."
+      });
+    }
+
+    var initRes;
+    try {
+      initRes = await self._postDriveJsonXhr(endpoint, {
+        action: "initResumable",
+        fileName: fileName,
+        mimeType: mimeType,
+        totalSize: totalSize
+      }, null, 60000);
+    } catch (initErr) {
+      throw new Error(
+        "تعذر بدء الرفع المجزأ للملفات الكبيرة. تأكد من تحديث كود Google Apps Script ونشر إصدار جديد (New Version). التفاصيل: " +
+        (initErr && initErr.message ? initErr.message : String(initErr))
+      );
+    }
+
+    if (!initRes || initRes.status !== "success" || !initRes.uploadUrl) {
+      throw new Error(
+        "خادم Google Apps Script الحالي لا يدعم الرفع المجزأ بعد. يرجى تحديث السكربت ونشر إصدار جديد (New Version)."
+      );
+    }
+
+    var uploadUrl = initRes.uploadUrl;
+    var finalData = null;
+
+    for (var chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
+      var start = chunkIdx * CHUNK_SIZE;
+      var end = Math.min(totalSize, start + CHUNK_SIZE) - 1;
+      var chunkLen = end - start + 1;
+      var chunkSlice = file.slice(start, end + 1);
+      var chunkBase64 = await self._readBlobAsBase64(chunkSlice);
+
+      var chunkDone = false;
+      var lastChunkErr = null;
+
+      for (var attempt = 1; attempt <= 3 && !chunkDone; attempt++) {
+        try {
+          var chunkRes = await self._postDriveJsonXhr(endpoint, {
+            action: "uploadChunk",
+            uploadUrl: uploadUrl,
+            mimeType: mimeType,
+            start: start,
+            end: end,
+            totalSize: totalSize,
+            base64Data: chunkBase64
+          }, function(ratio) {
+            if (onProgress) {
+              var loadedBytes = start + (ratio * chunkLen);
+              var overallRatio = Math.min(1, loadedBytes / totalSize);
+              var pct = Math.min(96, Math.max(6, Math.round(5 + (overallRatio * 91))));
+              onProgress({
+                percent: pct,
+                loadedMB: (loadedBytes / (1024 * 1024)).toFixed(1),
+                totalMB: totalFileSizeMB,
+                stage: "uploading",
+                message: "🚀 جاري رفع الجزء (" + (chunkIdx + 1) + " من " + totalChunks + ") - " + pct + "%"
+              });
+            }
+          }, 180000);
+
+          chunkDone = true;
+          if (chunkIdx === totalChunks - 1) {
+            finalData = chunkRes;
+          }
+        } catch (errChunk) {
+          lastChunkErr = errChunk;
+          if (attempt < 3) {
+            await new Promise(function(r) { setTimeout(r, 1500); });
+          }
+        }
+      }
+
+      if (!chunkDone) {
+        throw lastChunkErr || new Error("فشل رفع الجزء رقم " + (chunkIdx + 1));
+      }
+    }
+
+    if (onProgress) {
+      onProgress({
+        percent: 100,
+        loadedMB: totalFileSizeMB,
+        totalMB: totalFileSizeMB,
+        stage: "done",
+        message: "🎉 اكتمل الرفع المجزأ والحفظ بنجاح!"
+      });
+    }
+
+    return finalData;
+  },
+
   // دالة رفع الملفات إلى درايف مع حساب دقيق لنسبة التحميل المئوية وشريط التقدم
   uploadToDriveWithProgress: function(endpoint, file, onProgress, customFileName) {
+    var self = this;
+    if (!file) return Promise.reject(new Error("No file provided"));
+
+    // الملفات الأكبر من 20 MB تُرفع مجزأةً لتجاوز حد 50 MB في Google Apps Script
+    var CHUNK_THRESHOLD_BYTES = 20 * 1024 * 1024;
+    if (file.size > CHUNK_THRESHOLD_BYTES) {
+      return self._uploadChunkedToDrive(endpoint, file, onProgress, customFileName);
+    }
+
     return new Promise(function(resolve, reject) {
-      if (!file) return reject(new Error("No file provided"));
       var fileName = customFileName || file.name;
       var totalFileSizeMB = (file.size / (1024 * 1024)).toFixed(1);
-      var maxDirectUploadBytes = 36 * 1024 * 1024; // ~48MB بعد ترميز Base64 (تحت حد 50MB لـ Google Apps Script)
-
-      if (file.size > maxDirectUploadBytes) {
-        return reject(new Error(
-          "حجم الملف (" + totalFileSizeMB + " MB) يتجاوز الحد الأقصى المسموح به للرفع المباشر (36 MB). يرجى رفع الملف يدوياً إلى Google Drive ولصق الرابط في خانة الرابط، أو ضغط الملف قبل الرفع."
-        ));
-      }
 
       if (onProgress) {
         onProgress({
@@ -18954,7 +19124,7 @@ window.APP_UTILS = window.utils = {
 
       reader.onload = function() {
         var result = reader.result;
-        var base64 = typeof result === "string" && result.includes(",") ? result.split(",")[1] : result;
+        var base64 = typeof result === "string" && result.indexOf(",") !== -1 ? result.split(",")[1] : result;
 
         if (onProgress) {
           onProgress({
@@ -18966,56 +19136,24 @@ window.APP_UTILS = window.utils = {
           });
         }
 
-        var payload = JSON.stringify({
+        self._postDriveJsonXhr(endpoint, {
           fileName: fileName,
           mimeType: file.type || "application/pdf",
           base64Data: base64
-        });
-
-        var xhr = new XMLHttpRequest();
-        xhr.open("POST", endpoint, true);
-        xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
-        xhr.timeout = 240000;
-
-        xhr.upload.onprogress = function(e) {
-          if (e.lengthComputable && onProgress) {
-            var ratio = e.total > 0 ? (e.loaded / e.total) : 0;
-            var pct = Math.min(92, Math.max(16, Math.round(15 + (ratio * 77))));
+        }, function(ratio) {
+          if (onProgress) {
+            var pct = ratio >= 1 ? 95 : Math.min(92, Math.max(16, Math.round(15 + (ratio * 77))));
             onProgress({
               percent: pct,
               loadedMB: (Number(totalFileSizeMB) * ratio).toFixed(1),
               totalMB: totalFileSizeMB,
-              stage: "uploading",
-              message: "🚀 جاري الرفع السحابي إلى Google Drive (" + Math.round(ratio * 100) + "%)..."
+              stage: ratio >= 1 ? "processing" : "uploading",
+              message: ratio >= 1
+                ? "⏳ تم الإرسال، جاري تأكيد الحفظ في Google Drive..."
+                : ("🚀 جاري الرفع السحابي إلى Google Drive (" + Math.round(ratio * 100) + "%)...")
             });
           }
-        };
-
-        xhr.upload.onload = function() {
-          if (onProgress) {
-            onProgress({
-              percent: 95,
-              loadedMB: totalFileSizeMB,
-              totalMB: totalFileSizeMB,
-              stage: "processing",
-              message: "⏳ تم الإرسال، جاري تأكيد الحفظ في Google Drive..."
-            });
-          }
-        };
-
-        xhr.onload = function() {
-          if (xhr.status < 200 || xhr.status >= 300) {
-            return reject(new Error("Server returned status " + xhr.status));
-          }
-          var data = null;
-          try {
-            data = JSON.parse(xhr.responseText);
-          } catch (parseErr) {
-            return reject(new Error("استجابة غير صالحة من خادم الرفع (قد يكون حجم الملف كبيراً جداً)."));
-          }
-          if (data && data.status === "error") {
-            return reject(new Error(data.message || "تعذر حفظ الملف على Google Drive"));
-          }
+        }, 240000).then(function(data) {
           if (onProgress) {
             onProgress({
               percent: 100,
@@ -19026,17 +19164,7 @@ window.APP_UTILS = window.utils = {
             });
           }
           resolve(data);
-        };
-
-        xhr.onerror = function() {
-          reject(new Error("تعذر الاتصال بخادم الرفع. يرجى التحقق من الإنترنت أو استخدام رابط Google Drive مباشرة."));
-        };
-
-        xhr.ontimeout = function() {
-          reject(new Error("انتهت مهلة الرفع السحابي بسبب كبر الملف أو بطء الاتصال. يرجى رفع الملف إلى Google Drive يدوياً ولصق الرابط."));
-        };
-
-        xhr.send(payload);
+        }).catch(reject);
       };
 
       reader.readAsDataURL(file);

@@ -464,19 +464,189 @@ window.APP_UTILS = window.utils = {
     };
   },
 
+  // قراءة Blob أو شريحة ملف وتحويلها إلى Base64
+  _readBlobAsBase64: function(blob) {
+    return new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function() {
+        var result = reader.result;
+        var base64 = typeof result === "string" && result.indexOf(",") !== -1 ? result.split(",")[1] : result;
+        resolve(base64);
+      };
+      reader.onerror = function(err) {
+        reject(err || new Error("تعذر قراءة بيانات الملف من الجهاز"));
+      };
+      reader.readAsDataURL(blob);
+    });
+  },
+
+  // إرسال طلب JSON عبر XMLHttpRequest لخادم Google Apps Script مع تتبع التقدم والمهلة
+  _postDriveJsonXhr: function(endpoint, payloadObj, onUploadProgress, timeoutMs) {
+    return new Promise(function(resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", endpoint, true);
+      xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+      xhr.timeout = timeoutMs || 180000;
+
+      if (typeof onUploadProgress === "function") {
+        xhr.upload.onprogress = function(e) {
+          if (e.lengthComputable && e.total > 0) {
+            onUploadProgress(e.loaded / e.total);
+          }
+        };
+      }
+
+      xhr.onload = function() {
+        if (xhr.status < 200 || xhr.status >= 300) {
+          return reject(new Error("Server returned status " + xhr.status));
+        }
+        var data = null;
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch (parseErr) {
+          return reject(new Error("استجابة غير صالحة من خادم الرفع."));
+        }
+        if (data && data.status === "error") {
+          return reject(new Error(data.message || "تعذر حفظ الملف على Google Drive"));
+        }
+        resolve(data);
+      };
+
+      xhr.onerror = function() {
+        reject(new Error("تعذر الاتصال بخادم الرفع. يرجى التحقق من الإنترنت."));
+      };
+
+      xhr.ontimeout = function() {
+        reject(new Error("انتهت مهلة الاتصال بخادم الرفع بسبب بطء الشبكة."));
+      };
+
+      xhr.send(JSON.stringify(payloadObj));
+    });
+  },
+
+  // رفع الملفات الكبيرة (> 20 MB) مجزأةً بأجزاء 8 MiB متوافقة مع جلسة Google Drive Resumable
+  _uploadChunkedToDrive: async function(endpoint, file, onProgress, customFileName) {
+    var self = this;
+    var fileName = customFileName || file.name;
+    var mimeType = file.type || "application/pdf";
+    var totalSize = file.size;
+    var totalFileSizeMB = (totalSize / (1024 * 1024)).toFixed(1);
+    var CHUNK_SIZE = 8 * 1024 * 1024; // 8 MiB = مضاعف دقيق لـ 256 KiB كما يشترط Google Drive API
+    var totalChunks = Math.ceil(totalSize / CHUNK_SIZE);
+
+    if (onProgress) {
+      onProgress({
+        percent: 5,
+        loadedMB: "0.0",
+        totalMB: totalFileSizeMB,
+        stage: "init",
+        message: "⏳ جاري تهيئة جلسة الرفع المجزأ للملف (" + totalFileSizeMB + " MB)..."
+      });
+    }
+
+    var initRes;
+    try {
+      initRes = await self._postDriveJsonXhr(endpoint, {
+        action: "initResumable",
+        fileName: fileName,
+        mimeType: mimeType,
+        totalSize: totalSize
+      }, null, 60000);
+    } catch (initErr) {
+      throw new Error(
+        "تعذر بدء الرفع المجزأ للملفات الكبيرة. تأكد من تحديث كود Google Apps Script ونشر إصدار جديد (New Version). التفاصيل: " +
+        (initErr && initErr.message ? initErr.message : String(initErr))
+      );
+    }
+
+    if (!initRes || initRes.status !== "success" || !initRes.uploadUrl) {
+      throw new Error(
+        "خادم Google Apps Script الحالي لا يدعم الرفع المجزأ بعد. يرجى تحديث السكربت ونشر إصدار جديد (New Version)."
+      );
+    }
+
+    var uploadUrl = initRes.uploadUrl;
+    var finalData = null;
+
+    for (var chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
+      var start = chunkIdx * CHUNK_SIZE;
+      var end = Math.min(totalSize, start + CHUNK_SIZE) - 1;
+      var chunkLen = end - start + 1;
+      var chunkSlice = file.slice(start, end + 1);
+      var chunkBase64 = await self._readBlobAsBase64(chunkSlice);
+
+      var chunkDone = false;
+      var lastChunkErr = null;
+
+      for (var attempt = 1; attempt <= 3 && !chunkDone; attempt++) {
+        try {
+          var chunkRes = await self._postDriveJsonXhr(endpoint, {
+            action: "uploadChunk",
+            uploadUrl: uploadUrl,
+            mimeType: mimeType,
+            start: start,
+            end: end,
+            totalSize: totalSize,
+            base64Data: chunkBase64
+          }, function(ratio) {
+            if (onProgress) {
+              var loadedBytes = start + (ratio * chunkLen);
+              var overallRatio = Math.min(1, loadedBytes / totalSize);
+              var pct = Math.min(96, Math.max(6, Math.round(5 + (overallRatio * 91))));
+              onProgress({
+                percent: pct,
+                loadedMB: (loadedBytes / (1024 * 1024)).toFixed(1),
+                totalMB: totalFileSizeMB,
+                stage: "uploading",
+                message: "🚀 جاري رفع الجزء (" + (chunkIdx + 1) + " من " + totalChunks + ") - " + pct + "%"
+              });
+            }
+          }, 180000);
+
+          chunkDone = true;
+          if (chunkIdx === totalChunks - 1) {
+            finalData = chunkRes;
+          }
+        } catch (errChunk) {
+          lastChunkErr = errChunk;
+          if (attempt < 3) {
+            await new Promise(function(r) { setTimeout(r, 1500); });
+          }
+        }
+      }
+
+      if (!chunkDone) {
+        throw lastChunkErr || new Error("فشل رفع الجزء رقم " + (chunkIdx + 1));
+      }
+    }
+
+    if (onProgress) {
+      onProgress({
+        percent: 100,
+        loadedMB: totalFileSizeMB,
+        totalMB: totalFileSizeMB,
+        stage: "done",
+        message: "🎉 اكتمل الرفع المجزأ والحفظ بنجاح!"
+      });
+    }
+
+    return finalData;
+  },
+
   // دالة رفع الملفات إلى درايف مع حساب دقيق لنسبة التحميل المئوية وشريط التقدم
   uploadToDriveWithProgress: function(endpoint, file, onProgress, customFileName) {
+    var self = this;
+    if (!file) return Promise.reject(new Error("No file provided"));
+
+    // الملفات الأكبر من 20 MB تُرفع مجزأةً لتجاوز حد 50 MB في Google Apps Script
+    var CHUNK_THRESHOLD_BYTES = 20 * 1024 * 1024;
+    if (file.size > CHUNK_THRESHOLD_BYTES) {
+      return self._uploadChunkedToDrive(endpoint, file, onProgress, customFileName);
+    }
+
     return new Promise(function(resolve, reject) {
-      if (!file) return reject(new Error("No file provided"));
       var fileName = customFileName || file.name;
       var totalFileSizeMB = (file.size / (1024 * 1024)).toFixed(1);
-      var maxDirectUploadBytes = 36 * 1024 * 1024; // ~48MB بعد ترميز Base64 (تحت حد 50MB لـ Google Apps Script)
-
-      if (file.size > maxDirectUploadBytes) {
-        return reject(new Error(
-          "حجم الملف (" + totalFileSizeMB + " MB) يتجاوز الحد الأقصى المسموح به للرفع المباشر (36 MB). يرجى رفع الملف يدوياً إلى Google Drive ولصق الرابط في خانة الرابط، أو ضغط الملف قبل الرفع."
-        ));
-      }
 
       if (onProgress) {
         onProgress({
@@ -508,7 +678,7 @@ window.APP_UTILS = window.utils = {
 
       reader.onload = function() {
         var result = reader.result;
-        var base64 = typeof result === "string" && result.includes(",") ? result.split(",")[1] : result;
+        var base64 = typeof result === "string" && result.indexOf(",") !== -1 ? result.split(",")[1] : result;
 
         if (onProgress) {
           onProgress({
@@ -520,56 +690,24 @@ window.APP_UTILS = window.utils = {
           });
         }
 
-        var payload = JSON.stringify({
+        self._postDriveJsonXhr(endpoint, {
           fileName: fileName,
           mimeType: file.type || "application/pdf",
           base64Data: base64
-        });
-
-        var xhr = new XMLHttpRequest();
-        xhr.open("POST", endpoint, true);
-        xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
-        xhr.timeout = 240000;
-
-        xhr.upload.onprogress = function(e) {
-          if (e.lengthComputable && onProgress) {
-            var ratio = e.total > 0 ? (e.loaded / e.total) : 0;
-            var pct = Math.min(92, Math.max(16, Math.round(15 + (ratio * 77))));
+        }, function(ratio) {
+          if (onProgress) {
+            var pct = ratio >= 1 ? 95 : Math.min(92, Math.max(16, Math.round(15 + (ratio * 77))));
             onProgress({
               percent: pct,
               loadedMB: (Number(totalFileSizeMB) * ratio).toFixed(1),
               totalMB: totalFileSizeMB,
-              stage: "uploading",
-              message: "🚀 جاري الرفع السحابي إلى Google Drive (" + Math.round(ratio * 100) + "%)..."
+              stage: ratio >= 1 ? "processing" : "uploading",
+              message: ratio >= 1
+                ? "⏳ تم الإرسال، جاري تأكيد الحفظ في Google Drive..."
+                : ("🚀 جاري الرفع السحابي إلى Google Drive (" + Math.round(ratio * 100) + "%)...")
             });
           }
-        };
-
-        xhr.upload.onload = function() {
-          if (onProgress) {
-            onProgress({
-              percent: 95,
-              loadedMB: totalFileSizeMB,
-              totalMB: totalFileSizeMB,
-              stage: "processing",
-              message: "⏳ تم الإرسال، جاري تأكيد الحفظ في Google Drive..."
-            });
-          }
-        };
-
-        xhr.onload = function() {
-          if (xhr.status < 200 || xhr.status >= 300) {
-            return reject(new Error("Server returned status " + xhr.status));
-          }
-          var data = null;
-          try {
-            data = JSON.parse(xhr.responseText);
-          } catch (parseErr) {
-            return reject(new Error("استجابة غير صالحة من خادم الرفع (قد يكون حجم الملف كبيراً جداً)."));
-          }
-          if (data && data.status === "error") {
-            return reject(new Error(data.message || "تعذر حفظ الملف على Google Drive"));
-          }
+        }, 240000).then(function(data) {
           if (onProgress) {
             onProgress({
               percent: 100,
@@ -580,17 +718,7 @@ window.APP_UTILS = window.utils = {
             });
           }
           resolve(data);
-        };
-
-        xhr.onerror = function() {
-          reject(new Error("تعذر الاتصال بخادم الرفع. يرجى التحقق من الإنترنت أو استخدام رابط Google Drive مباشرة."));
-        };
-
-        xhr.ontimeout = function() {
-          reject(new Error("انتهت مهلة الرفع السحابي بسبب كبر الملف أو بطء الاتصال. يرجى رفع الملف إلى Google Drive يدوياً ولصق الرابط."));
-        };
-
-        xhr.send(payload);
+        }).catch(reject);
       };
 
       reader.readAsDataURL(file);
