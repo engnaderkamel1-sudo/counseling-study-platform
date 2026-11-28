@@ -1632,20 +1632,34 @@ window.BooksPage = function(props) {
     setConfiguringChapterForExtract(chapWithCalculatedRange);
   };
 
-  // دالة مساعدة قوية لاستخراج نص صفحة مفردة مع معالجة الـ Rate Limit وإعادة المحاولة
+  // مراجع الإلغاء الفوري لطلبات استخراج النصوص الجارية
+  var activeOcrControllersRef = React.useRef([]);
+
+  // دالة مساعدة قوية لاستخراج نص صفحة مفردة مع مهلة زمنية واختيار أسرع نماذج الرؤية فقط
   var extractTextFromPageBase64 = async function(base64Image, key, pageNum, isBatchCancelledRef) {
-    // اكتشاف أسرع الموديلات المتاحة تلقائياً في حساب المستخدم مع التخزين المؤقت بالذاكرة
+    // تصفية النماذج للاعتماد على نماذج Flash السريعة للرؤية فقط وتجنب النماذج الثقيلة أو غير النصية
+    var preferredOrder = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
+    var excludedKeywords = ["tts", "image", "audio", "live", "thinking", "robotics", "gemma", "embedding", "veo", "lyria", "research", "computer", "pro"];
     var autoModels = await window.GeminiAIService.fetchSupportedModels(key);
+    var validFlash = (autoModels || []).filter(function(m) {
+      var lower = (m || "").toLowerCase();
+      if (lower.indexOf("flash") === -1) return false;
+      for (var ex = 0; ex < excludedKeywords.length; ex++) {
+        if (lower.indexOf(excludedKeywords[ex]) !== -1) return false;
+      }
+      return true;
+    });
+    validFlash.sort(function(a, b) {
+      var ia = preferredOrder.indexOf(a);
+      var ib = preferredOrder.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
     var candidateModels = [];
-    if (autoModels && autoModels.length > 0) {
-      var flashModels = autoModels.filter(function(m) {
-        return m.indexOf("flash") !== -1 && m.indexOf("tts") === -1 && m.indexOf("image") === -1;
-      });
-      candidateModels = [].concat(flashModels, autoModels);
-    }
-    if (candidateModels.length === 0) {
-      candidateModels = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"];
-    }
+    [].concat(validFlash, preferredOrder).forEach(function(m) {
+      if (m && candidateModels.indexOf(m) === -1) candidateModels.push(m);
+    });
+    candidateModels = candidateModels.slice(0, 4);
+
     var prompt = "أنت مفرغ محتوى صوتي احترافي (Audiobook Transcriber).\n" +
       "المهمة: استخرج متن نص هذه الصفحة العربية رقم " + pageNum + " بدقة وأمانة تامة 100% كما هي مكتوبة حرفياً وبدون أي تلخيص.\n\n" +
       "قواعد صارمة جداً لقراءة صوتية نقية بدون مقاطعة:\n" +
@@ -1668,41 +1682,55 @@ window.BooksPage = function(props) {
     var lastErr = null;
     for (var mi = 0; mi < candidateModels.length; mi++) {
       var modelName = candidateModels[mi];
-      var retries = 2;
+      var retries = 1;
       while (retries >= 0) {
         if (isBatchCancelledRef && isBatchCancelledRef.current) throw new Error("CANCELLED");
+        var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 25000) : null;
+        if (controller) activeOcrControllersRef.current.push(controller);
+
         try {
           var res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + key, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: controller ? controller.signal : undefined
           });
-          
+
           if (res.status === 429) {
-            await new Promise(function(r) { setTimeout(r, 6000); });
+            await new Promise(function(r) { setTimeout(r, 3500); });
             retries--;
             continue;
           }
-          
+
           if (res.ok) {
             var data = await res.json();
             if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
               return (data.candidates[0].content.parts[0].text || "").trim();
             } else {
-              // Failed due to safety or empty response
               lastErr = new Error("Empty response or safety block from model " + modelName);
-              break; // try next model
+              break;
             }
           } else {
             var errD = await res.json().catch(function() { return {}; });
             lastErr = new Error((errD.error && errD.error.message) || ("Model " + modelName + " status " + res.status));
-            break; // Try next model on 4xx/5xx
+            break;
           }
         } catch (callErr) {
-          if (callErr.message === "CANCELLED") throw callErr;
-          lastErr = callErr;
+          if (isBatchCancelledRef && isBatchCancelledRef.current) throw new Error("CANCELLED");
+          if (callErr && callErr.message === "CANCELLED") throw callErr;
+          lastErr = (callErr && callErr.name === "AbortError")
+            ? new Error("انتهت مهلة انتظار نموذج " + modelName)
+            : callErr;
           retries--;
-          await new Promise(function(r) { setTimeout(r, 3000); });
+          if (retries >= 0) {
+            await new Promise(function(r) { setTimeout(r, 1500); });
+          }
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+          if (controller) {
+            activeOcrControllersRef.current = activeOcrControllersRef.current.filter(function(c) { return c !== controller; });
+          }
         }
       }
     }
@@ -1890,6 +1918,12 @@ window.BooksPage = function(props) {
 
   var handleStopBatchExtraction = function() {
     batchCancelledRef.current = true;
+    try {
+      activeOcrControllersRef.current.forEach(function(c) {
+        try { c.abort(); } catch (eAbort) {}
+      });
+      activeOcrControllersRef.current = [];
+    } catch (eStop) {}
     setExtractStatusText("جاري إيقاف الاستخراج الجماعي وحفظ ما تم إنجازه...");
   };
 
@@ -1933,6 +1967,15 @@ window.BooksPage = function(props) {
 
     batchCancelledRef.current = false;
     var startTime = Date.now();
+    var elapsedTicker = setInterval(function() {
+      if (batchCancelledRef.current) return;
+      setBatchProgress(function(prev) {
+        if (!prev) return prev;
+        return Object.assign({}, prev, { elapsedSeconds: (Date.now() - startTime) / 1000 });
+      });
+    }, 1000);
+
+    try {
 
     // حساب إجمالي الصفحات المقدرة للفصول المتبقية فقط حتى تكون النسبة والوقت دقيقين
     var totalPagesToProcess = 0;
@@ -2193,12 +2236,19 @@ window.BooksPage = function(props) {
         }
 
         p = lastProcessedPage + 1;
+        if (p <= ePage && !batchCancelledRef.current) {
+          await new Promise(function(r) { setTimeout(r, 500); });
+        }
       }
 
       // حفظ الفصل المنجز سحابياً وتأكيده عند الاكتمال أو التوقف مع تنبيه فوري لو تعثر
       if (accumulated.trim()) {
         await safeCloudSaveBook(latestBookData, { silent: false });
       }
+    }
+    } finally {
+      clearInterval(elapsedTicker);
+      activeOcrControllersRef.current = [];
     }
 
     setExtractingChapterId(null);
