@@ -1287,9 +1287,7 @@ window.BooksPage = function(props) {
         "  ]\n" +
         "}";
 
-      var autoModels = await window.GeminiAIService.fetchSupportedModels(key);
-      var validVisionModels = autoModels.filter(function(m) { return m.indexOf("flash") !== -1 || m.indexOf("pro") !== -1 || m.indexOf("vision") !== -1; }).filter(function(m) { return m !== "gemini-pro"; });
-      var candidateModels = validVisionModels.length > 0 ? validVisionModels : ["gemini-1.5-flash", "gemini-2.0-flash"];
+      var candidateModels = await window.GeminiAIService.getCandidateModels(key, { mode: "vision", limit: 4 });
 
       var scanSuccess = false;
       var lastScanError = "";
@@ -1637,28 +1635,8 @@ window.BooksPage = function(props) {
 
   // دالة مساعدة قوية لاستخراج نص صفحة مفردة مع مهلة زمنية واختيار أسرع نماذج الرؤية فقط
   var extractTextFromPageBase64 = async function(base64Image, key, pageNum, isBatchCancelledRef) {
-    // تصفية النماذج للاعتماد على نماذج Flash السريعة للرؤية فقط وتجنب النماذج الثقيلة أو غير النصية
-    var preferredOrder = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
-    var excludedKeywords = ["tts", "image", "audio", "live", "thinking", "robotics", "gemma", "embedding", "veo", "lyria", "research", "computer", "pro"];
-    var autoModels = await window.GeminiAIService.fetchSupportedModels(key);
-    var validFlash = (autoModels || []).filter(function(m) {
-      var lower = (m || "").toLowerCase();
-      if (lower.indexOf("flash") === -1) return false;
-      for (var ex = 0; ex < excludedKeywords.length; ex++) {
-        if (lower.indexOf(excludedKeywords[ex]) !== -1) return false;
-      }
-      return true;
-    });
-    validFlash.sort(function(a, b) {
-      var ia = preferredOrder.indexOf(a);
-      var ib = preferredOrder.indexOf(b);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
-    var candidateModels = [];
-    [].concat(validFlash, preferredOrder).forEach(function(m) {
-      if (m && candidateModels.indexOf(m) === -1) candidateModels.push(m);
-    });
-    candidateModels = candidateModels.slice(0, 4);
+    // اختيار أفضل وأسرع نماذج الرؤية المتاحة تلقائياً من الخدمة المركزية
+    var candidateModels = await window.GeminiAIService.getCandidateModels(key, { mode: "vision", limit: 4 });
 
     var prompt = "أنت مفرغ محتوى صوتي احترافي (Audiobook Transcriber).\n" +
       "المهمة: استخرج متن نص هذه الصفحة العربية رقم " + pageNum + " بدقة وأمانة تامة 100% كما هي مكتوبة حرفياً وبدون أي تلخيص.\n\n" +
@@ -2649,12 +2627,7 @@ window.BooksPage = function(props) {
       var lastAiError = "";
 
       if (scanParts.length > 0) {
-        var autoModels = await window.GeminiAIService.fetchSupportedModels(key);
-        // وضع نماذج gemini-2.0-flash و gemini-1.5-flash في المقدمة لأنها تدعم الصور والرؤية بامتياز
-        var defaultCandidateModels = ["gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro", "gemini-1.5-flash-8b"];
-        var candidateModels = autoModels.length > 0 ? autoModels.concat(defaultCandidateModels) : defaultCandidateModels;
-        // إزالة التكرار
-        candidateModels = candidateModels.filter(function(item, pos) { return candidateModels.indexOf(item) === pos; });
+        var candidateModels = await window.GeminiAIService.getCandidateModels(key, { mode: "vision", limit: 4 });
 
         var promptVision = "أنت خبير فحص وفهرسة كتب محترف. أمامك صور أول " + scanParts.length + " صفحات من الكتاب (تشمل الغلاف وصفحة العنوان وبيانات النشر وحقوق الملكية).\n" +
           "مطلوب منك بدقة شديدة قراءة وتدقيق النصوص على الغلاف وصفحة العنوان وصفحة بيانات النشر لاستخراج الحقول التالية:\n" +

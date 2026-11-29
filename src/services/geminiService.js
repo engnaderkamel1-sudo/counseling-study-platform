@@ -49,10 +49,90 @@ window.GeminiAIService = {
   },
 
   _cachedModels: null,
+  _cachedModelsMeta: {},
+  _cachedModelsAt: 0,
+  _cachedPreferredModel: undefined,
+
+  // مسح الذاكرة المؤقتة للنماذج عند حذف نموذج أو انتهاء صلاحيته من الخادم
+  invalidateModelsCache: function() {
+    window.GeminiAIService._cachedModels = null;
+    window.GeminiAIService._cachedModelsMeta = {};
+    window.GeminiAIService._cachedModelsAt = 0;
+  },
+
+  // قراءة النموذج المفضل الاختياري من الإعدادات المحلية أو السحابية إن وجد
+  _getPreferredModelOverride: async function() {
+    if (window.GeminiAIService._cachedPreferredModel !== undefined) {
+      return window.GeminiAIService._cachedPreferredModel;
+    }
+    var preferred = "";
+    try {
+      if (window.APP_UTILS && typeof window.APP_UTILS.getLocal === "function") {
+        var localPref = window.APP_UTILS.getLocal("counsel_ai_preferred_model", "");
+        if (localPref && localPref.trim()) preferred = localPref.trim();
+      }
+      if (!preferred && window.db) {
+        var doc = await window.db.collection("settings").doc("ai_config").get();
+        if (doc.exists && doc.data() && doc.data().preferredModel && String(doc.data().preferredModel).trim()) {
+          preferred = String(doc.data().preferredModel).trim();
+        }
+      }
+    } catch (e) {}
+    window.GeminiAIService._cachedPreferredModel = preferred;
+    return preferred;
+  },
+
+  // معادلة الترتيب الديناميكي الذكي لأفضل وأسرع النماذج المتاحة دون تثبيت أرقام إصدارات
+  _scoreModel: function(name, meta, mode) {
+    var lower = (name || "").toLowerCase();
+    if (!lower || lower.indexOf("gemini") === -1) return -9999;
+
+    var excluded = [
+      "tts", "image", "audio", "live", "thinking", "embedding",
+      "veo", "imagen", "lyria", "aqa", "robotics", "computer-use", "deep-research", "bisheng"
+    ];
+    for (var i = 0; i < excluded.length; i++) {
+      if (lower.indexOf(excluded[i]) !== -1) return -9999;
+    }
+
+    if (lower === "gemini-flash-latest") return 540;
+    if (lower === "gemini-flash-lite-latest") return 430;
+    if (lower === "gemini-pro-latest") return (mode === "vision" || mode === "json") ? 290 : 310;
+
+    var verMatch = lower.match(/gemini-(\d+)(?:\.(\d+))?/);
+    var major = verMatch ? parseInt(verMatch[1], 10) : 0;
+    var minor = (verMatch && verMatch[2]) ? parseInt(verMatch[2], 10) : 0;
+    var score = (major * 100) + (minor * 10);
+
+    if (major > 0 && major < 2) score -= 300;
+
+    if (lower.indexOf("flash") !== -1) {
+      score += (lower.indexOf("lite") !== -1) ? 160 : 200;
+    } else if (lower.indexOf("pro") !== -1) {
+      score += (mode === "vision" || mode === "json") ? 30 : 50;
+    } else {
+      score += 10;
+    }
+
+    if (lower.indexOf("preview") !== -1 || lower.indexOf("exp") !== -1 || lower.indexOf("beta") !== -1) {
+      score -= 60;
+    }
+    if (/-\d{3,4}$/.test(lower) || /-\d{2}-\d{2}/.test(lower)) {
+      score -= 15;
+    }
+
+    if (mode === "json" && meta && meta.outputTokenLimit && meta.outputTokenLimit < 4096) {
+      score -= 200;
+    }
+
+    return score;
+  },
 
   // جلب النماذج المدعومة تلقائياً ومباشرة من حساب المستخدم (Auto Model Discovery)
-  fetchSupportedModels: async function(key) {
-    if (window.GeminiAIService._cachedModels && window.GeminiAIService._cachedModels.length > 0) {
+  fetchSupportedModels: async function(key, forceRefresh) {
+    var now = Date.now();
+    var cacheFresh = (now - (window.GeminiAIService._cachedModelsAt || 0)) < (10 * 60 * 1000);
+    if (!forceRefresh && cacheFresh && window.GeminiAIService._cachedModels && window.GeminiAIService._cachedModels.length > 0) {
       return window.GeminiAIService._cachedModels;
     }
     try {
@@ -60,22 +140,31 @@ window.GeminiAIService = {
       if (listResp.ok) {
         var listData = await listResp.json();
         if (listData.models && Array.isArray(listData.models)) {
+          var metaMap = {};
           var models = listData.models
             .filter(function(m) {
               return m.supportedGenerationMethods && m.supportedGenerationMethods.includes("generateContent");
             })
             .map(function(m) {
-              return m.name.replace(/^models\//, "");
+              var cleanName = m.name.replace(/^models\//, "");
+              metaMap[cleanName] = {
+                inputTokenLimit: m.inputTokenLimit || 0,
+                outputTokenLimit: m.outputTokenLimit || 0
+              };
+              return cleanName;
+            })
+            .filter(function(name) {
+              return window.GeminiAIService._scoreModel(name, metaMap[name], "text") > -500;
             });
-          
+
           if (models.length > 0) {
-            // تفضيل نماذج flash الخفيفة والسريعة أولاً
             models.sort(function(a, b) {
-              var aScore = (a.includes("3.8") ? 30 : 0) + (a.includes("3.5") ? 20 : 0) + (a.includes("flash") ? 5 : 0) - (a.includes("2.5") || a.includes("1.5") ? 100 : 0);
-              var bScore = (b.includes("3.8") ? 30 : 0) + (b.includes("3.5") ? 20 : 0) + (b.includes("flash") ? 5 : 0) - (b.includes("2.5") || b.includes("1.5") ? 100 : 0);
-              return bScore - aScore;
+              return window.GeminiAIService._scoreModel(b, metaMap[b], "text") -
+                     window.GeminiAIService._scoreModel(a, metaMap[a], "text");
             });
             window.GeminiAIService._cachedModels = models;
+            window.GeminiAIService._cachedModelsMeta = metaMap;
+            window.GeminiAIService._cachedModelsAt = now;
             return models;
           }
         }
@@ -84,6 +173,44 @@ window.GeminiAIService = {
       console.warn("fetchSupportedModels error:", e);
     }
     return [];
+  },
+
+  // الحصول على قائمة مرتبة من أفضل النماذج المناسبة لطبيعة المهمة (نص / JSON / رؤية)
+  getCandidateModels: async function(key, options) {
+    options = options || {};
+    var mode = options.mode || "text";
+    var limit = options.limit || 4;
+    var discovered = await window.GeminiAIService.fetchSupportedModels(key, !!options.forceRefresh);
+    var metaMap = window.GeminiAIService._cachedModelsMeta || {};
+
+    var ranked = (discovered || []).slice().filter(function(name) {
+      return window.GeminiAIService._scoreModel(name, metaMap[name], mode) > -500;
+    });
+    ranked.sort(function(a, b) {
+      return window.GeminiAIService._scoreModel(b, metaMap[b], mode) -
+             window.GeminiAIService._scoreModel(a, metaMap[a], mode);
+    });
+
+    var preferred = await window.GeminiAIService._getPreferredModelOverride();
+    var rollingFallbacks = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"];
+    var combined = [];
+    if (preferred) combined.push(preferred);
+    combined = combined.concat(ranked);
+    if (ranked.length === 0) {
+      combined = combined.concat(rollingFallbacks);
+    } else {
+      rollingFallbacks.forEach(function(rf) {
+        if (combined.indexOf(rf) === -1 && discovered.indexOf(rf) !== -1) {
+          combined.push(rf);
+        }
+      });
+    }
+
+    var unique = [];
+    combined.forEach(function(m) {
+      if (m && unique.indexOf(m) === -1) unique.push(m);
+    });
+    return unique.slice(0, limit);
   },
 
   // دالة الاستدعاء المباشر لنماذج جيميني مع الاكتشاف التلقائي الكامل (Auto)
@@ -112,15 +239,8 @@ window.GeminiAIService = {
       }
     };
 
-    // اكتشاف النماذج المتاحة من حساب المستخدم تلقائياً
-    var autoModels = await window.GeminiAIService.fetchSupportedModels(key);
-    var candidateModels = [
-      "gemini-3.8-flash",
-      "gemini-3.5-flash",
-      "gemini-3.6-flash",
-      "gemini-flash-latest",
-      "gemini-flash-lite-latest"
-    ];
+    // اكتشاف وترتيب أفضل النماذج المتاحة من حساب المستخدم تلقائياً
+    var candidateModels = await window.GeminiAIService.getCandidateModels(key, { mode: "text", limit: 4 });
 
     var lastErrorMessage = "";
 
@@ -144,6 +264,9 @@ window.GeminiAIService = {
             return data.candidates[0].content.parts[0].text;
           }
         } else {
+          if (response.status === 404) {
+            window.GeminiAIService.invalidateModelsCache();
+          }
           var errData = await response.json().catch(function() { return {}; });
           var msg = (errData.error && errData.error.message) || "";
           var reason = (errData.error && errData.error.details && errData.error.details[0] && errData.error.details[0].reason) || "";
@@ -216,15 +339,8 @@ window.GeminiAIService = {
       }
     };
     
-    // اكتشاف النماذج المتاحة من حساب المستخدم تلقائياً
-    var autoModels = await window.GeminiAIService.fetchSupportedModels(key);
-    var candidateModels = [
-      "gemini-3.8-flash",
-      "gemini-3.5-flash",
-      "gemini-3.6-flash",
-      "gemini-flash-latest",
-      "gemini-flash-lite-latest"
-    ];
+    // اكتشاف وترتيب أفضل نماذج الرؤية المتاحة تلقائياً
+    var candidateModels = await window.GeminiAIService.getCandidateModels(key, { mode: "vision", limit: 4 });
     
     var lastError = "";
     for (var i = 0; i < candidateModels.length; i++) {
@@ -246,6 +362,9 @@ window.GeminiAIService = {
             return data.candidates[0].content.parts[0].text.trim();
           }
         } else {
+          if (response.status === 404) {
+            window.GeminiAIService.invalidateModelsCache();
+          }
           var errData = await response.json().catch(function() { return {}; });
           var msg = (errData.error && errData.error.message) || "";
           var reason = (errData.error && errData.error.details && errData.error.details[0] && errData.error.details[0].reason) || "";

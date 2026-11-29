@@ -55,7 +55,10 @@
         throw new Error("لم يتم استلام أي نص من النموذج لتحليله.");
       }
 
-      var cleaned = rawText.trim();
+      // إزالة محارف التحكم الخفية غير المطبوعة التي تكسر JSON.parse مع الإبقاء على \n و \r و \t للمعالجة
+      var cleaned = rawText
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+        .trim();
 
       // المحاولة 1: إزالة وسوم markdown البرمجية إذا كانت موجودة
       cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
@@ -69,7 +72,7 @@
         var lastBrace = cleaned.lastIndexOf("}");
         var subJson = (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace)
           ? cleaned.substring(firstBrace, lastBrace + 1)
-          : cleaned;
+          : (firstBrace !== -1 ? cleaned.substring(firstBrace) : cleaned);
 
         try {
           return JSON.parse(subJson);
@@ -109,6 +112,12 @@
                 } else {
                   out.push('\\"');
                 }
+              } else if (ch === '\n') {
+                out.push('\\n');
+              } else if (ch === '\r') {
+                // تجاهل قفزة سطر ويندوز داخل المفتاح
+              } else if (ch === '\t') {
+                out.push('\\t');
               } else {
                 out.push(ch);
               }
@@ -117,8 +126,14 @@
 
             if (inStrVal) {
               if (ch === '"') {
-                var restVal = s.substring(i + 1, i + 50);
-                if (/^\s*(?:,|\}|\]|$)/.test(restVal)) {
+                var restVal = s.substring(i + 1, i + 80);
+                var reachesEof = (i + 1 + restVal.length) >= n;
+                var isClosingVal = (i + 1 >= n) ||
+                  /^\s*(?:\}|\])/.test(restVal) ||
+                  /^\s*,\s*(?:"|\{|\[|\}|\]|-?\d|true\b|false\b|null\b)/.test(restVal) ||
+                  (reachesEof && /^\s*$/.test(restVal));
+
+                if (isClosingVal) {
                   inStrVal = false;
                   out.push('"');
                 } else {
@@ -164,12 +179,23 @@
             out.push(ch);
           }
 
+          var wasOpenStringAtEof = inStrVal || inKey;
+          if (inStrVal) {
+            out.push('"');
+            inStrVal = false;
+          } else if (inKey) {
+            out.push('": null');
+            inKey = false;
+          }
+
           var fixed = out.join("");
 
           // محاولة سريعة بالنص المعالج من الماسح
-          try {
-            return JSON.parse(fixed.replace(/,\s*([\}\]])/g, "$1"));
-          } catch (ePre) {}
+          if (!wasOpenStringAtEof) {
+            try {
+              return JSON.parse(fixed.replace(/,\s*([\}\]])/g, "$1"));
+            } catch (ePre) {}
+          }
 
           // المحاولة 5: معالجة الفواصل الإنجليزية المفقودة بين الخصائص وعناصر المصفوفات (Missing Commas Repair)
           var repairCommas = function(str) {
@@ -186,30 +212,38 @@
           };
 
           var candidate = repairCommas(fixed);
-          try {
-            return JSON.parse(candidate);
-          } catch (eWithCommas) {
-            // المحاولة 6: إنقاذ النص عند الانقطاع اللحظي بسقف الإخراج أو الفواصل الصعبة
-            var lastObjEnd = Math.max(candidate.lastIndexOf("}"), candidate.lastIndexOf("]"));
-            if (lastObjEnd !== -1) {
-              var trimmed = candidate.substring(0, lastObjEnd + 1).replace(/,\s*$/, "");
-              var openBrackets = (trimmed.match(/\[/g) || []).length - (trimmed.match(/\]/g) || []).length;
-              for (var b = 0; b < Math.max(0, openBrackets); b++) trimmed += "]";
-              var openBraces = (trimmed.match(/\{/g) || []).length - (trimmed.match(/\}/g) || []).length;
-              for (var c = 0; c < Math.max(0, openBraces); c++) trimmed += "}";
-              trimmed = trimmed.replace(/,\s*([\}\]])/g, "$1");
-              try {
-                var rescued = JSON.parse(trimmed);
-                if (rescued && typeof rescued === "object") {
-                  rescued._wasTruncated = true;
-                }
-                return rescued;
-              } catch (eTrim) {}
-            }
+          if (!wasOpenStringAtEof) {
+            try {
+              return JSON.parse(candidate);
+            } catch (eWithCommas) {}
           }
+
+          // المحاولة 6: إنقاذ النص عند الانقطاع اللحظي بسقف الإخراج أو الفواصل الصعبة (بما في ذلك الانقطاع المبكر)
+          var lastObjEnd = Math.max(candidate.lastIndexOf("}"), candidate.lastIndexOf("]"));
+          var trimmed = lastObjEnd !== -1 ? candidate.substring(0, lastObjEnd + 1) : candidate;
+          trimmed = trimmed
+            .replace(/,\s*"[^"]*"\s*:\s*$/, "")
+            .replace(/,\s*$/, "");
+
+          var openBrackets = (trimmed.match(/\[/g) || []).length - (trimmed.match(/\]/g) || []).length;
+          for (var b = 0; b < Math.max(0, openBrackets); b++) trimmed += "]";
+          var openBraces = (trimmed.match(/\{/g) || []).length - (trimmed.match(/\}/g) || []).length;
+          for (var c = 0; c < Math.max(0, openBraces); c++) trimmed += "}";
+          trimmed = trimmed.replace(/,\s*([\}\]])/g, "$1");
+          try {
+            var rescued = JSON.parse(trimmed);
+            if (rescued && typeof rescued === "object") {
+              rescued._wasTruncated = true;
+            }
+            return rescued;
+          } catch (eTrim) {}
         } catch (scannerErr) {}
 
-        console.error("All JSON parsing tiers failed:", firstErr);
+        console.error("All JSON parsing tiers failed:", {
+          message: firstErr.message,
+          length: rawText.length,
+          preview: rawText.slice(0, 600)
+        });
         throw new Error("تعذر استخراج بيانات بصيغة صالحة: " + firstErr.message);
       }
     },
@@ -247,7 +281,7 @@
       }
     },
 
-    // 3. الاستدعاء المباشر للنموذج الأفضل عبر المفتاح مع دعم كامل لـ responseMimeType
+    // 3. الاستدعاء المباشر للنموذج الأفضل عبر المفتاح مع دعم كامل لـ responseMimeType و responseSchema وفحص الاكتمال
     callModel: async function(prompt, systemInstruction, config) {
       var key = await window.EducationalAIService.getApiKey();
       if (!key) {
@@ -263,6 +297,9 @@
       if (config.responseMimeType) {
         genConfig.responseMimeType = config.responseMimeType;
       }
+      if (config.responseSchema) {
+        genConfig.responseSchema = config.responseSchema;
+      }
 
       var defaultInstruction = "أنت مستشار وأكاديمي تعليمي متخصص في علوم المشورة المسيحية الأرثوذكسية. تصيغ المحتوى بلغة عربية فصحى نقية وأسلوب رصين شديد الدقة والعمق.";
       var strictFactualRule = "\n\n⚠️ قاعدة إلزامية وشرط قطعي لا تهاون فيه (Strict Factual Grounding & Zero Hallucination):\n" +
@@ -271,101 +308,141 @@
         "- الأمانة العلمية التامة لكلام المحاضر هي المرجع الأوحد والمطلق لكافة المخرجات.";
       var instruction = (systemInstruction || defaultInstruction) + strictFactualRule;
 
-      var body = {
-        systemInstruction: {
-          parts: [{ text: instruction }]
-        },
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: prompt }]
-          }
-        ],
-        generationConfig: genConfig
+      var buildBody = function(includeSchema) {
+        var cfg = Object.assign({}, genConfig);
+        if (!includeSchema) delete cfg.responseSchema;
+        return {
+          systemInstruction: {
+            parts: [{ text: instruction }]
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: prompt }]
+            }
+          ],
+          generationConfig: cfg
+        };
       };
 
-      // تحديد نموذجين حصريين فقط من واقع النماذج النشطة في حساب المستخدم لمنع أي دوران:
-      // النموذج الأول: نموذج الفلاش فائق السرعة
-      // النموذج الثاني: نموذج الإنتاج الرسمي الدائم المعتمد
-      var candidateModels = [
-        "gemini-3.5-flash",
-        "gemini-3.8-flash",
-        "gemini-flash-latest"
-      ];
-
-      if (window.GeminiAIService && typeof window.GeminiAIService.fetchSupportedModels === "function") {
+      // اختيار أفضل وأسرع النماذج المتاحة ديناميكياً عبر المركز الموحد دون تثبيت إصدارات قديمة
+      var candidateModels = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"];
+      if (window.GeminiAIService && typeof window.GeminiAIService.getCandidateModels === "function") {
         try {
-          var discovered = await window.GeminiAIService.fetchSupportedModels(key);
-          if (Array.isArray(discovered) && discovered.length > 0) {
-            var activeFlashes = discovered.filter(function(m) {
-              return m.includes("flash") &&
-                     !m.includes("2.5") && !m.includes("1.5") && !m.includes("tts") &&
-                     !m.includes("image") &&
-                     !m.includes("embedding") &&
-                     !m.includes("vision");
-            });
-            var primary = activeFlashes.find(function(m) { return m === "gemini-3.8-flash" || m.includes("3.8-flash"); }) || activeFlashes[0] || "gemini-3.8-flash";
-            var backup = activeFlashes.find(function(m) { return m === "gemini-3.5-flash" || m.includes("3.5-flash"); }) || activeFlashes[1] || "gemini-3.5-flash";
-            candidateModels = [primary, backup];
+          var ranked = await window.GeminiAIService.getCandidateModels(key, { mode: "json", limit: 4 });
+          if (Array.isArray(ranked) && ranked.length > 0) {
+            candidateModels = ranked;
           }
         } catch (discErr) {}
       }
 
       var lastError = "";
+      var hadServerPressure = false;
 
       for (var i = 0; i < candidateModels.length; i++) {
         var modelName = candidateModels[i];
         var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + key;
+        var allowSchemaForAttempt = !!genConfig.responseSchema;
 
-        var controller = new AbortController();
-        var timeoutId = setTimeout(function() { controller.abort(); }, 60000);
+        for (var schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
+          var controller = new AbortController();
+          var timeoutId = setTimeout(function() { controller.abort(); }, 60000);
 
-        try {
-          var response = await fetch(url, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": key
-            },
-            body: JSON.stringify(body),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
+          try {
+            var response = await fetch(url, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": key
+              },
+              body: JSON.stringify(buildBody(allowSchemaForAttempt)),
+              signal: controller.signal
+            });
+            clearTimeout(timeoutId);
 
-          if (response.ok) {
-            var data = await response.json();
-            if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0]) {
-              return data.candidates[0].content.parts[0].text;
+            if (response.ok) {
+              var data = await response.json();
+              var cand = data.candidates && data.candidates[0];
+              var finishReason = cand && cand.finishReason;
+              var parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
+              var text = parts
+                .filter(function(p) { return p && !p.thought && typeof p.text === "string"; })
+                .map(function(p) { return p.text; })
+                .join("");
+
+              if (!text) {
+                lastError = "استجابة فارغة من النموذج (" + modelName + (finishReason ? " - " + finishReason : "") + ")";
+                break;
+              }
+
+              if (finishReason === "SAFETY" || finishReason === "RECITATION" || finishReason === "PROHIBITED_CONTENT" || finishReason === "BLOCKLIST" || finishReason === "SPII") {
+                lastError = "تم حجب الاستجابة من النموذج (" + modelName + "): " + finishReason;
+                break;
+              }
+
+              if (genConfig.responseMimeType === "application/json") {
+                try {
+                  var parsedCheck = window.EducationalAIService._cleanAndParseJson(text);
+                  if (parsedCheck && parsedCheck._wasTruncated && !config.allowTruncated) {
+                    lastError = "انقطع رد النموذج (" + modelName + ") قبل الاكتمال (" + (finishReason || "TRUNCATED") + ")";
+                    console.warn("Truncated JSON from model, trying next:", modelName, finishReason);
+                    break;
+                  }
+                } catch (jsonCheckErr) {
+                  lastError = jsonCheckErr.message;
+                  console.warn("Invalid JSON from model, trying next:", modelName, finishReason, jsonCheckErr.message);
+                  break;
+                }
+              }
+
+              return text;
+            } else {
+              var errJson = await response.json().catch(function() { return {}; });
+              var errMsg = (errJson.error && errJson.error.message) || "";
+              var reason = (errJson.error && errJson.error.details && errJson.error.details[0] && errJson.error.details[0].reason) || "";
+
+              if (response.status === 401 || response.status === 403 || reason === "API_KEY_SERVICE_BLOCKED" || errMsg.includes("API key not valid")) {
+                throw new Error("مفتاح API غير صالح أو انتهت صلاحيته. يرجى تحديثه في صفحة الإعدادات.");
+              }
+
+              if (response.status === 404 && window.GeminiAIService && typeof window.GeminiAIService.invalidateModelsCache === "function") {
+                window.GeminiAIService.invalidateModelsCache();
+              }
+
+              if (response.status === 400 && allowSchemaForAttempt && /schema|response_schema/i.test(errMsg)) {
+                allowSchemaForAttempt = false;
+                continue;
+              }
+
+              lastError = errMsg || ("خطأ في النموذج: " + modelName + " (" + response.status + ")");
+
+              var isBusy = response.status === 503 || response.status === 429 || errMsg.includes("high demand") || errMsg.includes("quota");
+              if (isBusy) {
+                hadServerPressure = true;
+                if (i < candidateModels.length - 1) {
+                  await new Promise(function(resolve) { setTimeout(resolve, 2000); });
+                }
+              }
+              break;
             }
-          } else {
-            var errJson = await response.json().catch(function() { return {}; });
-            var errMsg = (errJson.error && errJson.error.message) || "";
-            var reason = (errJson.error && errJson.error.details && errJson.error.details[0] && errJson.error.details[0].reason) || "";
-
-            if (response.status === 401 || response.status === 403 || reason === "API_KEY_SERVICE_BLOCKED" || errMsg.includes("API key not valid")) {
-              throw new Error("مفتاح API غير صالح أو انتهت صلاحيته. يرجى تحديثه في صفحة الإعدادات.");
+          } catch (netErr) {
+            clearTimeout(timeoutId);
+            if (netErr.name === "AbortError") {
+              hadServerPressure = true;
+              lastError = "استغرق النموذج وقتاً أطول من المتوقع (تجاوز 60 ثانية): " + modelName;
+            } else {
+              if (netErr.message && netErr.message.includes("مفتاح API")) throw netErr;
+              lastError = netErr.message;
             }
-            lastError = errMsg || ("خطأ في النموذج: " + modelName);
-
-            // إذا كان سبب الخطأ ذروة ضغط مؤقتة (503 / 429)، ننتظر ثانيتين فقط قبل تجربة النموذج المستقر الأخير
-            var isBusy = response.status === 503 || response.status === 429 || errMsg.includes("high demand") || errMsg.includes("quota");
-            if (isBusy && i < candidateModels.length - 1) {
-              await new Promise(function(resolve) { setTimeout(resolve, 2000); });
-            }
-          }
-        } catch (netErr) {
-          clearTimeout(timeoutId);
-          if (netErr.name === "AbortError") {
-            lastError = "استغرق النموذج وقتاً أطول من المتوقع (تجاوز 60 ثانية): " + modelName;
-          } else {
-            if (netErr.message && netErr.message.includes("مفتاح API")) throw netErr;
-            lastError = netErr.message;
+            break;
           }
         }
       }
 
-      // إذا فشل النموذجان كلاهما، يتوقف النظام فوراً ويُظهر رسالة واضحة دون أي دوران
-      throw new Error("خوادم الذكاء الاصطناعي تشهد حالياً ذروة ضغط استثنائية لدى جوجل. يرجى الانتظار دقيقة واحدة ثم المحاولة مجدداً: " + lastError);
+      if (hadServerPressure) {
+        throw new Error("خوادم الذكاء الاصطناعي تشهد حالياً ذروة ضغط استثنائية لدى جوجل. يرجى الانتظار دقيقة واحدة ثم المحاولة مجدداً: " + lastError);
+      }
+      throw new Error(lastError || "تعذر الحصول على استجابة صالحة من نماذج الذكاء الاصطناعي المتاحة.");
     },
 
     // 4.1 توليد خطوة الملخص الموسع بمعمارية التوليد على مرحلتين وصمام فحص الاكتمال
@@ -420,10 +497,45 @@
             reflectionQuestions: ["سؤال تأملي عميق للتقييم الذاتي والنمو الشخصي للمشير", "سؤال نقاشي لدراسة الحالات والتطبيق العملي"]
           }, null, 2);
 
+        var outlineSchema = {
+          type: "OBJECT",
+          properties: {
+            overview: { type: "STRING" },
+            learningObjectives: { type: "ARRAY", items: { type: "STRING" } },
+            topics: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  id: { type: "STRING" },
+                  order: { type: "INTEGER" },
+                  title: { type: "STRING" },
+                  focusPoints: { type: "STRING" }
+                },
+                required: ["id", "order", "title", "focusPoints"]
+              }
+            },
+            keyTakeaways: { type: "ARRAY", items: { type: "STRING" } },
+            glossary: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  term: { type: "STRING" },
+                  definition: { type: "STRING" }
+                },
+                required: ["term", "definition"]
+              }
+            },
+            reflectionQuestions: { type: "ARRAY", items: { type: "STRING" } }
+          },
+          required: ["overview", "learningObjectives", "topics", "keyTakeaways", "glossary", "reflectionQuestions"]
+        };
+
         var outlineRaw = await window.EducationalAIService.callModel(
           outlinePrompt,
           "أنت مصمم مناهج تعليمية ومستشار في دراسات المشورة المسيحية. قم بالرد الحصري بهيكل JSON النقي المطلوب دون أي كود إضافي.",
-          { maxOutputTokens: 4096, temperature: 0.25, responseMimeType: "application/json" }
+          { maxOutputTokens: 8192, temperature: 0.25, responseMimeType: "application/json", responseSchema: outlineSchema }
         );
 
         var outline = window.EducationalAIService._cleanAndParseJson(outlineRaw);
@@ -598,10 +710,31 @@
           ]
         }, null, 2);
 
+      var slidesSchema = {
+        type: "OBJECT",
+        properties: {
+          items: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                slideNumber: { type: "INTEGER" },
+                title: { type: "STRING" },
+                icon: { type: "STRING" },
+                bullets: { type: "ARRAY", items: { type: "STRING" } },
+                presenterNotes: { type: "STRING" }
+              },
+              required: ["slideNumber", "title", "icon", "bullets", "presenterNotes"]
+            }
+          }
+        },
+        required: ["items"]
+      };
+
       var raw = await window.EducationalAIService.callModel(
         prompt,
         "أنت خبير في إعداد وتصميم شرائح العروض التقديمية الأكاديمية. أخرج حصراً كائن JSON النقي المطلوب.",
-        { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json" }
+        { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json", responseSchema: slidesSchema }
       );
 
       var parsed = window.EducationalAIService._cleanAndParseJson(raw);
@@ -693,10 +826,34 @@
           ]
         }, null, 2);
 
+      var quizSchema = {
+        type: "OBJECT",
+        properties: {
+          questions: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                id: { type: "STRING" },
+                question: { type: "STRING" },
+                options: { type: "ARRAY", items: { type: "STRING" } },
+                correctAnswerIndex: { type: "INTEGER" },
+                sourceQuote: { type: "STRING" },
+                timestamp: { type: "STRING" },
+                hint: { type: "STRING" },
+                explanation: { type: "STRING" }
+              },
+              required: ["id", "question", "options", "correctAnswerIndex", "sourceQuote", "timestamp", "hint", "explanation"]
+            }
+          }
+        },
+        required: ["questions"]
+      };
+
       var raw = await window.EducationalAIService.callModel(
         prompt,
         "أنت واضع اختبارات وأستاذ قياس وتقويم في علوم المشورة المسيحية. أخرج حصراً كائن JSON النقي المطلوب ملتزماً بسؤالين لكل نقطة معتمدة بالتمام.",
-        { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json" }
+        { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json", responseSchema: quizSchema }
       );
 
       var parsed = window.EducationalAIService._cleanAndParseJson(raw);
