@@ -55,10 +55,34 @@ window.LectureViewerModal = function(props) {
   var [packageGenElapsedSec, setPackageGenElapsedSec] = React.useState(0);
   var [savedCheckpoint, setSavedCheckpoint] = React.useState(null);
   var packageAbortRef = React.useRef(null);
+  var activeLectureIdRef = React.useRef(activeLecture ? activeLecture.id : null);
+  var isUnmountedRef = React.useRef(false);
   var [aiEditTarget, setAiEditTarget] = React.useState(null);
   var [aiEditPrompt, setAiEditPrompt] = React.useState("");
   var [isRefining, setIsRefining] = React.useState(false);
   var [isAiGenerating, setIsAiGenerating] = React.useState(false);
+
+  React.useEffect(function() {
+    isUnmountedRef.current = false;
+    return function() {
+      isUnmountedRef.current = true;
+      if (packageAbortRef.current) {
+        try { packageAbortRef.current.abort(); } catch (e) {}
+        packageAbortRef.current = null;
+      }
+    };
+  }, []);
+
+  React.useEffect(function() {
+    var nextId = activeLecture ? activeLecture.id : null;
+    if (activeLectureIdRef.current && nextId && activeLectureIdRef.current !== nextId && packageAbortRef.current) {
+      try { packageAbortRef.current.abort(); } catch (e) {}
+      packageAbortRef.current = null;
+      setIsAiGenerating(false);
+      setPackageGenStatus("");
+    }
+    activeLectureIdRef.current = nextId;
+  }, [activeLecture && activeLecture.id]);
 
   React.useEffect(function() {
     if (!showPackageModal || isAiGenerating || !activeLecture || !window.EducationalAIService || typeof window.EducationalAIService.getPackageCheckpoint !== "function") {
@@ -590,6 +614,10 @@ window.LectureViewerModal = function(props) {
       alert("خدمة الذكاء الاصطناعي التعليمية قيد التهيئة...");
       return;
     }
+    var targetLecId = activeLecture ? activeLecture.id : null;
+    var isStaleRun = function() {
+      return isUnmountedRef.current || activeLectureIdRef.current !== targetLecId;
+    };
     var shouldResume = (resumeMode === false) ? false : true;
     var abortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     packageAbortRef.current = abortCtrl;
@@ -666,16 +694,18 @@ window.LectureViewerModal = function(props) {
           selectedComponents: genSelected,
           signal: abortCtrl ? abortCtrl.signal : null,
           onModelAttempt: function(info) {
-            if (info && info.modelName) {
+            if (!isStaleRun() && info && info.modelName) {
               setPackageGenModelInfo(info);
             }
           },
           // حفظ مرحلي فوري أولاً بأول لضمان عدم ضياع أي مجهود مهما حدث
           onStepSuccess: async function(step, data) {
             if (step === "summary" && data.summary) {
-              setPackageGenStatus("جاري حفظ الدليل الدراسي والمخططات البصرية سحابياً...");
-              setPackageGenStepKey("save_summary");
-              setPackageGenPercent(function(prev) { return Math.max(prev, 72); });
+              if (!isStaleRun()) {
+                setPackageGenStatus("جاري حفظ الدليل الدراسي والمخططات البصرية سحابياً...");
+                setPackageGenStepKey("save_summary");
+                setPackageGenPercent(function(prev) { return Math.max(prev, 72); });
+              }
               if (!currentWorkingLecture.publishStatus) {
                 currentWorkingLecture.publishStatus = { summary: false, slides: false, mindMap: false, quiz: false };
               }
@@ -712,17 +742,20 @@ window.LectureViewerModal = function(props) {
               if (cloud && cloud.saveLecture) {
                 await cloud.saveLecture(currentWorkingLecture);
               }
-              if (onSelectLecture) onSelectLecture(currentWorkingLecture);
+              if (onSelectLecture && !isStaleRun()) onSelectLecture(currentWorkingLecture);
             }
           }
         },
         function(percent, msg, meta) {
+          if (isStaleRun()) return;
           if (typeof percent === "number") setPackageGenPercent(percent);
           if (msg) setPackageGenStatus(msg);
           if (meta && meta.stepKey) setPackageGenStepKey(meta.stepKey);
           if (meta && typeof meta.isLongLecture === "boolean") setPackageGenIsLong(meta.isLongLecture);
         }
       );
+
+      if (isStaleRun()) return;
 
       var updated = Object.assign({}, currentWorkingLecture);
       if (!updated.publishStatus) {
@@ -752,6 +785,7 @@ window.LectureViewerModal = function(props) {
           allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
         });
       }
+      if (isStaleRun()) return;
       if (onSelectLecture) onSelectLecture(updated);
       setShowPackageModal(false);
 
@@ -765,18 +799,21 @@ window.LectureViewerModal = function(props) {
         alert("✅ تم توليد وحفظ الحزمة التعليمية الشاملة بنجاح 100%! تم حفظ كافة الأركان كمسودة للمراجعة والاعتماد.");
       }
     } catch (err) {
+      if (isStaleRun()) return;
       if (err && err.isUserCancelled) {
         alert("⏹️ تم إيقاف توليد الحزمة بناءً على طلبك. أي ركن اكتمل قبل الإيقاف تم حفظه بأمان.");
       } else {
         alert("خطأ أثناء توليد الحزمة: " + err.message);
       }
     } finally {
-      packageAbortRef.current = null;
-      setIsAiGenerating(false);
-      setPackageGenStatus("");
-      setPackageGenPercent(0);
-      setPackageGenStepKey("");
-      setPackageGenModelInfo(null);
+      if (!isStaleRun()) {
+        packageAbortRef.current = null;
+        setIsAiGenerating(false);
+        setPackageGenStatus("");
+        setPackageGenPercent(0);
+        setPackageGenStepKey("");
+        setPackageGenModelInfo(null);
+      }
     }
   };
 

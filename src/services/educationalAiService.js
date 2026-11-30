@@ -452,7 +452,10 @@
       var lastError = "";
       var prevSwitchReason = "";
       var hadServerPressure = false;
+      var hadQuotaExhausted = false;
+      var isDailyOrZeroQuota = false;
       var timeoutMs = (typeof config.timeoutMs === "number" && config.timeoutMs >= 15000) ? config.timeoutMs : 90000;
+      var quotaCooldownMs = (typeof config.quotaCooldownMs === "number" && config.quotaCooldownMs >= 0) ? config.quotaCooldownMs : 15000;
       var userSignal = config.signal || null;
       var onModelAttempt = (typeof config.onModelAttempt === "function") ? config.onModelAttempt : null;
       var makeCancelledError = function() {
@@ -461,18 +464,43 @@
         cancelErr.isUserCancelled = true;
         return cancelErr;
       };
+      var waitWithSignal = function(ms) {
+        if (!ms || ms <= 0) return Promise.resolve();
+        return new Promise(function(resolve, reject) {
+          if (userSignal && userSignal.aborted) {
+            reject(makeCancelledError());
+            return;
+          }
+          var timer = setTimeout(function() {
+            if (userSignal && typeof userSignal.removeEventListener === "function") {
+              userSignal.removeEventListener("abort", onAbort);
+            }
+            resolve();
+          }, ms);
+          var onAbort = function() {
+            clearTimeout(timer);
+            reject(makeCancelledError());
+          };
+          if (userSignal && typeof userSignal.addEventListener === "function") {
+            userSignal.addEventListener("abort", onAbort, { once: true });
+          }
+        });
+      };
 
-      for (var i = 0; i < candidateModels.length; i++) {
+      var attemptList = candidateModels.slice();
+      var didQuotaCooldownRetry = false;
+
+      for (var i = 0; i < attemptList.length; i++) {
         if (userSignal && userSignal.aborted) {
           throw makeCancelledError();
         }
-        var modelName = candidateModels[i];
+        var modelName = attemptList[i];
         if (onModelAttempt) {
           try {
             onModelAttempt({
               modelName: modelName,
               attempt: i + 1,
-              totalAttempts: candidateModels.length,
+              totalAttempts: attemptList.length,
               prevErrorReason: prevSwitchReason
             });
           } catch (cbErr) {}
@@ -571,12 +599,27 @@
 
               lastError = errMsg || ("خطأ في النموذج: " + modelName + " (" + response.status + ")");
 
-              var isBusy = response.status === 503 || response.status === 429 || errMsg.includes("high demand") || errMsg.includes("quota");
-              if (isBusy) {
+              var isQuota = response.status === 429 || /quota|rate.?limit|exceeded/i.test(errMsg);
+              var isBusy = response.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg);
+              if (isQuota) {
+                hadQuotaExhausted = true;
+                if (/PerDay|limit:\s*0\b/i.test(errMsg)) {
+                  isDailyOrZeroQuota = true;
+                }
+                prevSwitchReason = "انتهاء حصة الطلبات المؤقتة للمفتاح (٤٢٩)";
+                if (i < attemptList.length - 1) {
+                  await waitWithSignal(Math.min(6000, quotaCooldownMs));
+                } else if (!didQuotaCooldownRetry && !isDailyOrZeroQuota && quotaCooldownMs > 0) {
+                  didQuotaCooldownRetry = true;
+                  prevSwitchReason = "انتهاء حصة الدقيقة (٤٢٩) — تم انتظار التهدئة لتجديد الحصة";
+                  await waitWithSignal(quotaCooldownMs);
+                  attemptList.push(attemptList[0]);
+                }
+              } else if (isBusy) {
                 hadServerPressure = true;
                 prevSwitchReason = "ضغط مؤقت على خوادم النموذج السابق (" + response.status + ")";
-                if (i < candidateModels.length - 1) {
-                  await new Promise(function(resolve) { setTimeout(resolve, 3000); });
+                if (i < attemptList.length - 1) {
+                  await waitWithSignal(3000);
                 }
               } else if (response.status !== 404) {
                 prevSwitchReason = "تعذر استجابة النموذج السابق (" + response.status + ")";
@@ -609,6 +652,13 @@
         }
       }
 
+      if (hadQuotaExhausted) {
+        throw new Error(
+          isDailyOrZeroQuota
+            ? ("انتهت الحصة اليومية المسموحة لمفتاح Gemini المجاني (429 Quota Exceeded). يُرجى الانتظار لتجديد الحصة أو ترقية خطة المفتاح: " + lastError)
+            : ("تم استنفاد حد الطلبات المؤقت في الدقيقة لمفتاح Gemini (429 Quota Exceeded). يُرجى الانتظار دقيقة واحدة ثم الضغط على [استكمال من حيث توقفنا]: " + lastError)
+        );
+      }
       if (hadServerPressure) {
         throw new Error("خوادم الذكاء الاصطناعي تشهد حالياً ذروة ضغط استثنائية لدى جوجل. يرجى الانتظار دقيقة واحدة ثم المحاولة مجدداً: " + lastError);
       }
