@@ -394,10 +394,19 @@
       }
     },
 
-    // 3. الاستدعاء المباشر للنموذج الأفضل عبر المفتاح مع دعم كامل لـ responseMimeType و responseSchema وفحص الاكتمال
+    // 3. الاستدعاء المباشر للنموذج الأفضل مع تدوير تلقائي للمفاتيح الاحتياطية ودعم responseSchema وفحص الاكتمال
     callModel: async function(prompt, systemInstruction, config) {
-      var key = await window.EducationalAIService.getApiKey();
-      if (!key) {
+      var keysPool = [];
+      if (window.GeminiAIService && typeof window.GeminiAIService.getApiKeysPool === "function") {
+        try {
+          keysPool = await window.GeminiAIService.getApiKeysPool();
+        } catch (ePool) {}
+      }
+      if (!keysPool || keysPool.length === 0) {
+        var fallbackKey = await window.EducationalAIService.getApiKey();
+        if (fallbackKey) keysPool = [fallbackKey];
+      }
+      if (!keysPool || keysPool.length === 0) {
         throw new Error("يرجى إدخال مفتاح واجهة برمجة التطبيقات في صفحة الإعدادات أو التأكد من إضافته بالمنصة.");
       }
 
@@ -438,22 +447,12 @@
         };
       };
 
-      // اختيار أفضل وأسرع النماذج المتاحة ديناميكياً عبر المركز الموحد دون تثبيت إصدارات قديمة
-      var candidateModels = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"];
-      if (window.GeminiAIService && typeof window.GeminiAIService.getCandidateModels === "function") {
-        try {
-          var ranked = await window.GeminiAIService.getCandidateModels(key, { mode: "json", limit: 4 });
-          if (Array.isArray(ranked) && ranked.length > 0) {
-            candidateModels = ranked;
-          }
-        } catch (discErr) {}
-      }
-
       var lastError = "";
       var prevSwitchReason = "";
       var hadServerPressure = false;
       var hadQuotaExhausted = false;
-      var isDailyOrZeroQuota = false;
+      var hadAnyNonDailyKey = false;
+      var hadInvalidKeyOnly = true;
       var timeoutMs = (typeof config.timeoutMs === "number" && config.timeoutMs >= 15000) ? config.timeoutMs : 90000;
       var quotaCooldownMs = (typeof config.quotaCooldownMs === "number" && config.quotaCooldownMs >= 0) ? config.quotaCooldownMs : 15000;
       var userSignal = config.signal || null;
@@ -487,176 +486,226 @@
         });
       };
 
-      var attemptList = candidateModels.slice();
-      var didQuotaCooldownRetry = false;
-
-      for (var i = 0; i < attemptList.length; i++) {
+      for (var kIdx = 0; kIdx < keysPool.length; kIdx++) {
         if (userSignal && userSignal.aborted) {
           throw makeCancelledError();
         }
-        var modelName = attemptList[i];
-        if (onModelAttempt) {
+        var activeKey = keysPool[kIdx];
+        var candidateModels = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"];
+        if (window.GeminiAIService && typeof window.GeminiAIService.getCandidateModels === "function") {
           try {
-            onModelAttempt({
-              modelName: modelName,
-              attempt: i + 1,
-              totalAttempts: attemptList.length,
-              prevErrorReason: prevSwitchReason
-            });
-          } catch (cbErr) {}
+            var ranked = await window.GeminiAIService.getCandidateModels(activeKey, { mode: "json", limit: 4 });
+            if (Array.isArray(ranked) && ranked.length > 0) {
+              candidateModels = ranked;
+            }
+          } catch (discErr) {}
         }
-        var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + key;
-        var allowSchemaForAttempt = !!genConfig.responseSchema;
 
-        for (var schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
+        var attemptList = candidateModels.slice();
+        var didQuotaCooldownRetry = false;
+        var keyQuotaHits = 0;
+        var switchToNextKey = false;
+
+        for (var i = 0; i < attemptList.length; i++) {
           if (userSignal && userSignal.aborted) {
             throw makeCancelledError();
           }
-          var controller = new AbortController();
-          var timedOut = false;
-          var timeoutId = setTimeout(function() {
-            timedOut = true;
-            controller.abort();
-          }, timeoutMs);
-          var onUserAbort = function() { controller.abort(); };
-          if (userSignal && typeof userSignal.addEventListener === "function") {
-            userSignal.addEventListener("abort", onUserAbort, { once: true });
+          var modelName = attemptList[i];
+          if (onModelAttempt) {
+            try {
+              onModelAttempt({
+                modelName: modelName,
+                attempt: i + 1,
+                totalAttempts: attemptList.length,
+                keyIndex: kIdx + 1,
+                totalKeys: keysPool.length,
+                prevErrorReason: prevSwitchReason
+              });
+            } catch (cbErr) {}
           }
+          var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + activeKey;
+          var allowSchemaForAttempt = !!genConfig.responseSchema;
 
-          try {
-            var response = await fetch(url, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": key
-              },
-              body: JSON.stringify(buildBody(allowSchemaForAttempt)),
-              signal: controller.signal
-            });
-            clearTimeout(timeoutId);
-            if (userSignal && typeof userSignal.removeEventListener === "function") {
-              userSignal.removeEventListener("abort", onUserAbort);
+          for (var schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
+            if (userSignal && userSignal.aborted) {
+              throw makeCancelledError();
+            }
+            var controller = new AbortController();
+            var timedOut = false;
+            var timeoutId = setTimeout(function() {
+              timedOut = true;
+              controller.abort();
+            }, timeoutMs);
+            var onUserAbort = function() { controller.abort(); };
+            if (userSignal && typeof userSignal.addEventListener === "function") {
+              userSignal.addEventListener("abort", onUserAbort, { once: true });
             }
 
-            if (response.ok) {
-              var data = await response.json();
-              var cand = data.candidates && data.candidates[0];
-              var finishReason = cand && cand.finishReason;
-              var parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
-              var text = parts
-                .filter(function(p) { return p && !p.thought && typeof p.text === "string"; })
-                .map(function(p) { return p.text; })
-                .join("");
-
-              if (!text) {
-                lastError = "استجابة فارغة من النموذج (" + modelName + (finishReason ? " - " + finishReason : "") + ")";
-                prevSwitchReason = "استجابة فارغة من النموذج السابق";
-                break;
+            try {
+              var response = await fetch(url, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-goog-api-key": activeKey
+                },
+                body: JSON.stringify(buildBody(allowSchemaForAttempt)),
+                signal: controller.signal
+              });
+              clearTimeout(timeoutId);
+              if (userSignal && typeof userSignal.removeEventListener === "function") {
+                userSignal.removeEventListener("abort", onUserAbort);
               }
 
-              if (finishReason === "SAFETY" || finishReason === "RECITATION" || finishReason === "PROHIBITED_CONTENT" || finishReason === "BLOCKLIST" || finishReason === "SPII") {
-                lastError = "تم حجب الاستجابة من النموذج (" + modelName + "): " + finishReason;
-                prevSwitchReason = "تصفية محتوى من النموذج السابق";
-                break;
-              }
+              if (response.ok) {
+                var data = await response.json();
+                var cand = data.candidates && data.candidates[0];
+                var finishReason = cand && cand.finishReason;
+                var parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
+                var text = parts
+                  .filter(function(p) { return p && !p.thought && typeof p.text === "string"; })
+                  .map(function(p) { return p.text; })
+                  .join("");
 
-              if (genConfig.responseMimeType === "application/json") {
-                try {
-                  var parsedCheck = window.EducationalAIService._cleanAndParseJson(text);
-                  if (parsedCheck && parsedCheck._wasTruncated && !config.allowTruncated) {
-                    lastError = "انقطع رد النموذج (" + modelName + ") قبل الاكتمال (" + (finishReason || "TRUNCATED") + ")";
-                    prevSwitchReason = "انقطاع رد النموذج السابق قبل الاكتمال";
-                    console.warn("Truncated JSON from model, trying next:", modelName, finishReason);
-                    break;
-                  }
-                } catch (jsonCheckErr) {
-                  lastError = jsonCheckErr.message;
-                  prevSwitchReason = "خطأ في صيغة بيانات النموذج السابق";
-                  console.warn("Invalid JSON from model, trying next:", modelName, finishReason, jsonCheckErr.message);
+                if (!text) {
+                  hadInvalidKeyOnly = false;
+                  lastError = "استجابة فارغة من النموذج (" + modelName + (finishReason ? " - " + finishReason : "") + ")";
+                  prevSwitchReason = "استجابة فارغة من النموذج السابق";
                   break;
                 }
-              }
 
-              return text;
-            } else {
-              var errJson = await response.json().catch(function() { return {}; });
-              var errMsg = (errJson.error && errJson.error.message) || "";
-              var reason = (errJson.error && errJson.error.details && errJson.error.details[0] && errJson.error.details[0].reason) || "";
-
-              if (response.status === 401 || response.status === 403 || reason === "API_KEY_SERVICE_BLOCKED" || errMsg.includes("API key not valid")) {
-                throw new Error("مفتاح API غير صالح أو انتهت صلاحيته. يرجى تحديثه في صفحة الإعدادات.");
-              }
-
-              if (response.status === 404 && window.GeminiAIService && typeof window.GeminiAIService.invalidateModelsCache === "function") {
-                window.GeminiAIService.invalidateModelsCache();
-                prevSwitchReason = "النموذج السابق غير متوفر حالياً (٤٠٤)";
-              }
-
-              if (response.status === 400 && allowSchemaForAttempt && /schema|response_schema/i.test(errMsg)) {
-                allowSchemaForAttempt = false;
-                continue;
-              }
-
-              lastError = errMsg || ("خطأ في النموذج: " + modelName + " (" + response.status + ")");
-
-              var isQuota = response.status === 429 || /quota|rate.?limit|exceeded/i.test(errMsg);
-              var isBusy = response.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg);
-              if (isQuota) {
-                hadQuotaExhausted = true;
-                if (/PerDay|limit:\s*0\b/i.test(errMsg)) {
-                  isDailyOrZeroQuota = true;
+                if (finishReason === "SAFETY" || finishReason === "RECITATION" || finishReason === "PROHIBITED_CONTENT" || finishReason === "BLOCKLIST" || finishReason === "SPII") {
+                  hadInvalidKeyOnly = false;
+                  lastError = "تم حجب الاستجابة من النموذج (" + modelName + "): " + finishReason;
+                  prevSwitchReason = "تصفية محتوى من النموذج السابق";
+                  break;
                 }
-                prevSwitchReason = "انتهاء حصة الطلبات المؤقتة للمفتاح (٤٢٩)";
-                if (i < attemptList.length - 1) {
-                  await waitWithSignal(Math.min(6000, quotaCooldownMs));
-                } else if (!didQuotaCooldownRetry && !isDailyOrZeroQuota && quotaCooldownMs > 0) {
-                  didQuotaCooldownRetry = true;
-                  prevSwitchReason = "انتهاء حصة الدقيقة (٤٢٩) — تم انتظار التهدئة لتجديد الحصة";
-                  await waitWithSignal(quotaCooldownMs);
-                  attemptList.push(attemptList[0]);
+
+                if (genConfig.responseMimeType === "application/json") {
+                  try {
+                    var parsedCheck = window.EducationalAIService._cleanAndParseJson(text);
+                    if (parsedCheck && parsedCheck._wasTruncated && !config.allowTruncated) {
+                      hadInvalidKeyOnly = false;
+                      lastError = "انقطع رد النموذج (" + modelName + ") قبل الاكتمال (" + (finishReason || "TRUNCATED") + ")";
+                      prevSwitchReason = "انقطاع رد النموذج السابق قبل الاكتمال";
+                      console.warn("Truncated JSON from model, trying next:", modelName, finishReason);
+                      break;
+                    }
+                  } catch (jsonCheckErr) {
+                    hadInvalidKeyOnly = false;
+                    lastError = jsonCheckErr.message;
+                    prevSwitchReason = "خطأ في صيغة بيانات النموذج السابق";
+                    console.warn("Invalid JSON from model, trying next:", modelName, finishReason, jsonCheckErr.message);
+                    break;
+                  }
                 }
-              } else if (isBusy) {
+
+                return text;
+              } else {
+                var errJson = await response.json().catch(function() { return {}; });
+                var errMsg = (errJson.error && errJson.error.message) || "";
+                var reason = (errJson.error && errJson.error.details && errJson.error.details[0] && errJson.error.details[0].reason) || "";
+
+                if (response.status === 401 || response.status === 403 || reason === "API_KEY_SERVICE_BLOCKED" || errMsg.includes("API key not valid")) {
+                  lastError = "مفتاح API رقم " + (kIdx + 1) + " غير صالح أو انتهت صلاحيته.";
+                  if (kIdx < keysPool.length - 1) {
+                    prevSwitchReason = "المفتاح رقم " + (kIdx + 1) + " غير صالح — جاري التبديل للمفتاح التالي";
+                    switchToNextKey = true;
+                    break;
+                  }
+                  if (hadInvalidKeyOnly) {
+                    throw new Error("مفتاح API غير صالح أو انتهت صلاحيته. يرجى تحديثه في صفحة الإعدادات.");
+                  }
+                  switchToNextKey = true;
+                  break;
+                }
+
+                hadInvalidKeyOnly = false;
+
+                if (response.status === 404 && window.GeminiAIService && typeof window.GeminiAIService.invalidateModelsCache === "function") {
+                  window.GeminiAIService.invalidateModelsCache();
+                  prevSwitchReason = "النموذج السابق غير متوفر حالياً (٤٠٤)";
+                }
+
+                if (response.status === 400 && allowSchemaForAttempt && /schema|response_schema/i.test(errMsg)) {
+                  allowSchemaForAttempt = false;
+                  continue;
+                }
+
+                lastError = errMsg || ("خطأ في النموذج: " + modelName + " (" + response.status + ")");
+
+                var isQuota = response.status === 429 || /quota|rate.?limit|exceeded/i.test(errMsg);
+                var isBusy = response.status === 503 || /high demand|overloaded|unavailable/i.test(errMsg);
+                if (isQuota) {
+                  hadQuotaExhausted = true;
+                  keyQuotaHits++;
+                  var isPerDayZero = /PerDay|limit:\s*0\b/i.test(errMsg);
+                  if (!isPerDayZero) hadAnyNonDailyKey = true;
+
+                  if (window.GeminiAIService && typeof window.GeminiAIService.markKeyCooldown === "function") {
+                    window.GeminiAIService.markKeyCooldown(activeKey, 65000);
+                  }
+
+                  // إذا وُجد مفتاح احتياطي آخر، ننتقل إليه فوراً بعد محاولتين (أو فوراً عند الحصة اليومية) دون إضاعة وقت
+                  if (kIdx < keysPool.length - 1 && (isPerDayZero || keyQuotaHits >= 2)) {
+                    prevSwitchReason = "نفدت حصة المفتاح " + (kIdx + 1) + " — جاري التبديل للمفتاح " + (kIdx + 2);
+                    switchToNextKey = true;
+                    break;
+                  }
+
+                  prevSwitchReason = "انتهاء حصة الطلبات المؤقتة للمفتاح (٤٢٩)";
+                  if (i < attemptList.length - 1) {
+                    await waitWithSignal(Math.min(5000, quotaCooldownMs));
+                  } else if (kIdx === keysPool.length - 1 && !didQuotaCooldownRetry && hadAnyNonDailyKey && quotaCooldownMs > 0) {
+                    didQuotaCooldownRetry = true;
+                    prevSwitchReason = "انتهاء حصة الدقيقة (٤٢٩) — تم انتظار التهدئة لتجديد الحصة";
+                    await waitWithSignal(quotaCooldownMs);
+                    attemptList.push(attemptList[0]);
+                  }
+                } else if (isBusy) {
+                  hadServerPressure = true;
+                  prevSwitchReason = "ضغط مؤقت على خوادم النموذج السابق (" + response.status + ")";
+                  if (i < attemptList.length - 1) {
+                    await waitWithSignal(3000);
+                  }
+                } else if (response.status !== 404) {
+                  prevSwitchReason = "تعذر استجابة النموذج السابق (" + response.status + ")";
+                }
+                break;
+              }
+            } catch (netErr) {
+              clearTimeout(timeoutId);
+              if (userSignal && typeof userSignal.removeEventListener === "function") {
+                userSignal.removeEventListener("abort", onUserAbort);
+              }
+              if ((userSignal && userSignal.aborted) || netErr.isUserCancelled) {
+                throw makeCancelledError();
+              }
+              hadInvalidKeyOnly = false;
+              if (netErr.name === "AbortError") {
                 hadServerPressure = true;
-                prevSwitchReason = "ضغط مؤقت على خوادم النموذج السابق (" + response.status + ")";
-                if (i < attemptList.length - 1) {
-                  await waitWithSignal(3000);
-                }
-              } else if (response.status !== 404) {
-                prevSwitchReason = "تعذر استجابة النموذج السابق (" + response.status + ")";
+                prevSwitchReason = timedOut
+                  ? "انتهاء مهلة الانتظار للنموذج السابق (" + Math.round(timeoutMs / 1000) + " ثانية)"
+                  : "انقطاع الاتصال بالنموذج السابق";
+                lastError = timedOut
+                  ? ("استغرق النموذج وقتاً أطول من المتوقع (تجاوز " + Math.round(timeoutMs / 1000) + " ثانية): " + modelName)
+                  : ("تم قطع الاتصال مع النموذج: " + modelName);
+              } else {
+                if (netErr.message && netErr.message.includes("مفتاح API")) throw netErr;
+                prevSwitchReason = "خطأ اتصال بالنموذج السابق";
+                lastError = netErr.message;
               }
               break;
             }
-          } catch (netErr) {
-            clearTimeout(timeoutId);
-            if (userSignal && typeof userSignal.removeEventListener === "function") {
-              userSignal.removeEventListener("abort", onUserAbort);
-            }
-            if ((userSignal && userSignal.aborted) || netErr.isUserCancelled) {
-              throw makeCancelledError();
-            }
-            if (netErr.name === "AbortError") {
-              hadServerPressure = true;
-              prevSwitchReason = timedOut
-                ? "انتهاء مهلة الانتظار للنموذج السابق (" + Math.round(timeoutMs / 1000) + " ثانية)"
-                : "انقطاع الاتصال بالنموذج السابق";
-              lastError = timedOut
-                ? ("استغرق النموذج وقتاً أطول من المتوقع (تجاوز " + Math.round(timeoutMs / 1000) + " ثانية): " + modelName)
-                : ("تم قطع الاتصال مع النموذج: " + modelName);
-            } else {
-              if (netErr.message && netErr.message.includes("مفتاح API")) throw netErr;
-              prevSwitchReason = "خطأ اتصال بالنموذج السابق";
-              lastError = netErr.message;
-            }
-            break;
           }
+          if (switchToNextKey) break;
         }
       }
 
       if (hadQuotaExhausted) {
         throw new Error(
-          isDailyOrZeroQuota
-            ? ("انتهت الحصة اليومية المسموحة لمفتاح Gemini المجاني (429 Quota Exceeded). يُرجى الانتظار لتجديد الحصة أو ترقية خطة المفتاح: " + lastError)
-            : ("تم استنفاد حد الطلبات المؤقت في الدقيقة لمفتاح Gemini (429 Quota Exceeded). يُرجى الانتظار دقيقة واحدة ثم الضغط على [استكمال من حيث توقفنا]: " + lastError)
+          !hadAnyNonDailyKey
+            ? ("انتهت الحصة اليومية المسموحة لمفاتيح Gemini المجانية المتاحة (429 Quota Exceeded). يُرجى إضافة مفتاح احتياطي من حساب جوجل آخر في الإعدادات أو الانتظار لتجديد الحصة: " + lastError)
+            : ("تم استنفاد حد الطلبات المؤقت في الدقيقة لمفاتيح Gemini المتاحة (429 Quota Exceeded). يُرجى الانتظار دقيقة واحدة ثم الضغط على [استكمال من حيث توقفنا]: " + lastError)
         );
       }
       if (hadServerPressure) {
@@ -1165,7 +1214,7 @@
         var targetTotal = secList.length * 2;
 
         // إذا كان عدد النقاط أكبر من 4 (تتطلب أكثر من 8 أسئلة)،
-        // نقسم التوليد إلى دفعتين متتاليتين مع فاصل تهدئة وحفظ مرحلي لمنع ذروة الضغط على الخادم
+        // نقسم التوليد إلى دفعتين متتاليتين مع تقليص حجم التفريغ المرسل لكل دفعة (~40% توفير للرموز)
         if (secList.length > 4) {
           var mid = Math.ceil(secList.length / 2);
           var batch1Sections = secList.slice(0, mid);
@@ -1173,6 +1222,15 @@
           var ckpt = options.checkpoint || null;
           var saveCkpt = (typeof options.onCheckpointUpdate === "function") ? options.onCheckpointUpdate : null;
           var onQuizProgress = (typeof options.onProgress === "function") ? options.onProgress : null;
+
+          var batch1Transcript = lectureContent;
+          var batch2Transcript = lectureContent;
+          if (lectureContent.length > 16000) {
+            var halfChar = Math.floor(lectureContent.length / 2);
+            var overlapChars = Math.min(5000, Math.floor(lectureContent.length * 0.12));
+            batch1Transcript = lectureContent.substring(0, Math.min(lectureContent.length, halfChar + overlapChars));
+            batch2Transcript = lectureContent.substring(Math.max(0, halfChar - overlapChars));
+          }
 
           var batch1Questions = null;
           if (ckpt && Array.isArray(ckpt.quizBatch1) && ckpt.quizBatch1.length > 0) {
@@ -1184,7 +1242,7 @@
             if (onQuizProgress) {
               onQuizProgress("جاري صياغة الدفعة 1/2 من أسئلة الكويز التفاعلي (" + (batch1Sections.length * 2) + " أسئلة)...", { stepKey: "quiz", percent: 82 });
             }
-            batch1Questions = await window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch1Sections, 1, options);
+            batch1Questions = await window.EducationalAIService._generateQuizSingleBatch(lectureTitle, batch1Transcript, customInstructions, batch1Sections, 1, options);
             if (saveCkpt && Array.isArray(batch1Questions) && batch1Questions.length > 0) {
               saveCkpt({ quizBatch1: batch1Questions });
             }
@@ -1208,7 +1266,7 @@
           if (onQuizProgress) {
             onQuizProgress("جاري صياغة الدفعة 2/2 من أسئلة الكويز التفاعلي (" + (batch2Sections.length * 2) + " أسئلة)...", { stepKey: "quiz", percent: 90 });
           }
-          var batch2Questions = await window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch2Sections, (batch1Sections.length * 2) + 1, options);
+          var batch2Questions = await window.EducationalAIService._generateQuizSingleBatch(lectureTitle, batch2Transcript, customInstructions, batch2Sections, (batch1Sections.length * 2) + 1, options);
 
           var merged = (batch1Questions || []).concat(batch2Questions || []);
           merged.forEach(function(q, i) {

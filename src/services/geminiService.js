@@ -2,6 +2,30 @@
 window.GeminiAIService = {
   // مفتاح تخزين السحابة
   storageKey: "counsel_ai_api_key",
+  backupKeysStorageKey: "counsel_ai_backup_keys",
+  _exhaustedKeysUntil: {},
+
+  // تحليل قائمة مفاتيح من نص متعدد الأسطر أو مصفوفة
+  _parseKeysList: function(raw) {
+    var list = [];
+    if (Array.isArray(raw)) {
+      list = raw;
+    } else if (typeof raw === "string") {
+      list = raw.split(/[\r\n,;]+/);
+    }
+    var unique = [];
+    list.forEach(function(item) {
+      var k = String(item || "").trim();
+      if (k && unique.indexOf(k) === -1) unique.push(k);
+    });
+    return unique;
+  },
+
+  // تسجيل مفتاح في فترة تهدئة مؤقتة عند انتهاء حصته (429) ليفضّل النظام المفاتيح الأخرى فوراً
+  markKeyCooldown: function(key, durationMs) {
+    if (!key) return;
+    window.GeminiAIService._exhaustedKeysUntil[key] = Date.now() + (durationMs || 65000);
+  },
 
   // استخراج المفتاح من فايربيز أولاً أو التخزين المحلي الآمن
   getApiKey: async function() {
@@ -28,20 +52,94 @@ window.GeminiAIService = {
     return "";
   },
 
-  // حفظ المفتاح في السحابة ومحلياً
-  saveApiKey: async function(key) {
+  // جلب المفاتيح الاحتياطية المخصصة للتدوير التلقائي
+  getBackupKeys: async function() {
+    var localList = [];
+    if (window.APP_UTILS && typeof window.APP_UTILS.getLocal === "function") {
+      localList = window.GeminiAIService._parseKeysList(window.APP_UTILS.getLocal(window.GeminiAIService.backupKeysStorageKey, []));
+      if (localList.length > 0) return localList;
+    }
+    try {
+      if (window.db) {
+        var doc = await window.db.collection("settings").doc("ai_config").get();
+        if (doc.exists && doc.data() && doc.data().backupKeys) {
+          var cloudList = window.GeminiAIService._parseKeysList(doc.data().backupKeys);
+          if (cloudList.length > 0 && window.APP_UTILS && typeof window.APP_UTILS.setLocal === "function") {
+            window.APP_UTILS.setLocal(window.GeminiAIService.backupKeysStorageKey, cloudList);
+          }
+          return cloudList;
+        }
+      }
+    } catch (e) {}
+    return [];
+  },
+
+  // جلب حوض المفاتيح المرتب: المفاتيح الجاهزة أولاً ثم المفاتيح التي في فترة تهدئة
+  getApiKeysPool: async function() {
+    var pool = [];
+    var pushUnique = function(k) {
+      var s = String(k || "").trim();
+      if (s && pool.indexOf(s) === -1) pool.push(s);
+    };
+
+    var primary = await window.GeminiAIService.getApiKey();
+    pushUnique(primary);
+
+    var backups = await window.GeminiAIService.getBackupKeys();
+    backups.forEach(pushUnique);
+
+    // جلب المفتاح السحابي والافتراضي كاحتياط إضافي إن كانا مختلفين
+    try {
+      if (window.db) {
+        var doc = await window.db.collection("settings").doc("ai_config").get();
+        if (doc.exists && doc.data()) {
+          if (doc.data().apiKey) pushUnique(doc.data().apiKey);
+          if (doc.data().backupKeys) {
+            window.GeminiAIService._parseKeysList(doc.data().backupKeys).forEach(pushUnique);
+          }
+        }
+      }
+    } catch (e) {}
+    if (window.APP_CONFIG && typeof window.APP_CONFIG.getDefaultApiKey === "function") {
+      pushUnique(window.APP_CONFIG.getDefaultApiKey());
+    }
+
+    var now = Date.now();
+    var cooldownMap = window.GeminiAIService._exhaustedKeysUntil || {};
+    var fresh = pool.filter(function(k) { return !(cooldownMap[k] && cooldownMap[k] > now); });
+    var cooling = pool.filter(function(k) { return cooldownMap[k] && cooldownMap[k] > now; });
+    return fresh.concat(cooling);
+  },
+
+  // حفظ المفتاح الأساسي والمفاتيح الاحتياطية في السحابة ومحلياً
+  saveApiKey: async function(key, backupKeysRaw) {
     var cleanedKey = (key || "").trim();
+    var hasBackupParam = (backupKeysRaw !== undefined);
+    var cleanedBackups = hasBackupParam ? window.GeminiAIService._parseKeysList(backupKeysRaw) : null;
+    if (cleanedBackups) {
+      cleanedBackups = cleanedBackups.filter(function(bk) { return bk !== cleanedKey; });
+    }
+
     // 1. الحفظ المحلي الفوري والمضمون 100%
     if (window.APP_UTILS) {
       window.APP_UTILS.setLocal(window.GeminiAIService.storageKey, cleanedKey);
+      if (cleanedBackups !== null) {
+        window.APP_UTILS.setLocal(window.GeminiAIService.backupKeysStorageKey, cleanedBackups);
+      }
     }
+    window.GeminiAIService._exhaustedKeysUntil = {};
+
     // 2. محاولة الحفظ السحابي في Firestore إن أمكن بدون تعطيل الحفظ المحلي
     try {
       if (window.db) {
-        await window.db.collection("settings").doc("ai_config").set({
+        var payload = {
           apiKey: cleanedKey,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        };
+        if (cleanedBackups !== null) {
+          payload.backupKeys = cleanedBackups;
+        }
+        await window.db.collection("settings").doc("ai_config").set(payload, { merge: true });
       }
     } catch (e) {
       console.warn("Firestore settings save skipped/restricted, saved locally:", e);

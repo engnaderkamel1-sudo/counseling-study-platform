@@ -17,6 +17,10 @@ window.SettingsPage = function(props) {
   var [apiKey, setApiKey] = React.useState(function() {
     return (utils ? utils.getLocal(cfg.storageKeys.apiKey, "") : "") || (utils ? utils.getLocal("counsel_ai_api_key", "") : "");
   });
+  var [backupKeysText, setBackupKeysText] = React.useState(function() {
+    var savedBackups = utils ? utils.getLocal("counsel_ai_backup_keys", []) : [];
+    return Array.isArray(savedBackups) ? savedBackups.join("\n") : "";
+  });
   var [savedToast, setSavedToast] = React.useState(false);
   var [copiedToast, setCopiedToast] = React.useState(false);
 
@@ -46,6 +50,12 @@ window.SettingsPage = function(props) {
             setApiKey(function(prev) { return prev || cloudKey; });
           }
         }
+        if (window.GeminiAIService && window.GeminiAIService.getBackupKeys) {
+          var cloudBackups = await window.GeminiAIService.getBackupKeys();
+          if (Array.isArray(cloudBackups) && cloudBackups.length > 0) {
+            setBackupKeysText(function(prev) { return prev && prev.trim() ? prev : cloudBackups.join("\n"); });
+          }
+        }
       } catch (e) {}
     };
     loadCloudKey();
@@ -71,7 +81,7 @@ window.SettingsPage = function(props) {
   var handleSaveKey = async function(e) {
     e.preventDefault();
     if (window.GeminiAIService && window.GeminiAIService.saveApiKey) {
-      await window.GeminiAIService.saveApiKey(apiKey);
+      await window.GeminiAIService.saveApiKey(apiKey, backupKeysText);
     }
     utils.setLocal(cfg.storageKeys.apiKey, apiKey.trim());
     setSavedToast(true);
@@ -156,16 +166,40 @@ window.SettingsPage = function(props) {
           type: "password",
           value: apiKey,
           onChange: function(e) { setApiKey(e.target.value); },
-          placeholder: "ضع المفتاح السحابي هنا...",
+          placeholder: "ضع المفتاح الأساسي هنا...",
           className: "w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
         }),
+        React.createElement(
+          "div",
+          { className: "p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 space-y-2" },
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between gap-2 flex-wrap" },
+            React.createElement("label", { className: "text-xs font-bold text-emerald-900 dark:text-emerald-200" }, "🔑 مفاتيح احتياطية من حسابات جوجل أخرى (تدوير تلقائي مجاني عند انتهاء الكوتا):"),
+            React.createElement(
+              "span",
+              { className: "px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200" },
+              ((apiKey && apiKey.trim() ? 1 : 0) + (backupKeysText ? backupKeysText.split(/[\r\n,;]+/).filter(function(x) { return x.trim(); }).length : 0)) + " مفاتيح مفعلة"
+            )
+          ),
+          React.createElement("textarea", {
+            rows: 3,
+            value: backupKeysText,
+            onChange: function(e) { setBackupKeysText(e.target.value); },
+            placeholder: "ضع كل مفتاح احتياطي في سطر مستقل (من حسابات جوجل مختلفة)...",
+            className: "w-full px-3.5 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          }),
+          React.createElement("p", { className: "text-[11px] text-emerald-700 dark:text-emerald-300 leading-relaxed" },
+            "💡 عند انتهاء حصة المفتاح الأول أثناء توليد الدليل أو الكويز، سينتقل النظام تلقائياً في أجزاء من الثانية للمفتاح الثاني ثم الثالث ويكمل دون توقف."
+          )
+        ),
         React.createElement(
           "div",
           { className: "flex flex-wrap items-center justify-between gap-2 pt-1" },
           React.createElement(
             "div",
             { className: "flex items-center gap-2" },
-            savedToast ? React.createElement("span", { className: "text-xs text-emerald-600 font-bold" }, "✓ تم حفظ المفتاح!") : null,
+            savedToast ? React.createElement("span", { className: "text-xs text-emerald-600 font-bold" }, "✓ تم حفظ المفاتيح!") : null,
             copiedToast ? React.createElement("span", { className: "text-xs text-blue-600 font-bold" }, "📋 تم نسخ المفتاح!") : null
           ),
           React.createElement(
@@ -175,11 +209,11 @@ window.SettingsPage = function(props) {
               type: "button",
               onClick: handleCopyKey,
               className: "bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 px-4 py-2 rounded-xl text-xs md:text-sm font-bold shadow-sm active:scale-95 transition-all flex items-center gap-1"
-            }, "📋 نسخ المفتاح"),
+            }, "📋 نسخ الأساسي"),
             React.createElement("button", {
               type: "submit",
               className: "bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs md:text-sm font-bold shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
-            }, "حفظ المفتاح")
+            }, "حفظ المفاتيح")
           )
         )
       )

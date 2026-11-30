@@ -2752,7 +2752,13 @@ window.LectureViewerModal = function(props) {
               React.createElement(
                 "div",
                 { className: "flex items-center justify-between text-[11px] text-indigo-700/80 dark:text-indigo-300/80" },
-                React.createElement("span", { className: "font-medium" }, "🤖 النموذج النشط: ", React.createElement("strong", { className: "font-mono" }, packageGenModelInfo.modelName)),
+                React.createElement(
+                  "span",
+                  { className: "font-medium" },
+                  "🤖 النموذج النشط: ",
+                  React.createElement("strong", { className: "font-mono" }, packageGenModelInfo.modelName),
+                  (packageGenModelInfo.totalKeys > 1) && React.createElement("span", { className: "mr-2 text-[10px] font-bold text-emerald-700 dark:text-emerald-300" }, "• 🔑 مفتاح " + packageGenModelInfo.keyIndex + "/" + packageGenModelInfo.totalKeys)
+                ),
                 React.createElement("span", { className: "font-bold" }, "المحاولة " + packageGenModelInfo.attempt + " من " + packageGenModelInfo.totalAttempts)
               ),
               packageGenModelInfo.attempt > 1 && packageGenModelInfo.prevErrorReason && React.createElement(
