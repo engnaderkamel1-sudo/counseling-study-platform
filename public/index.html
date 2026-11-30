@@ -695,13 +695,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"},{"hash":"c1d5ab9","date":"2026-11-07 11:43","message":"feat(lectures): add selective clear modal for educational package with transcript protection"},{"hash":"2a73cb4","date":"2026-11-07 11:26","message":"fix(parser): replace fragile regex JSON parser with bulletproof state-aware scanner for unescaped newlines and quotes"},{"hash":"7c74500","date":"2026-11-07 11:17","message":"fix(ai-service): upgrade to gemini-3.8-flash as recommended by Google and ban deprecated 2.5/1.5 models"},{"hash":"9db47c7","date":"2026-11-07 11:14","message":"fix(lectures): display session badge only for dates with multiple sessions"},{"hash":"8e7ae07","date":"2026-11-07 11:08","message":"perf(ai-service): prioritize gemini-flash-latest and extend timeout to 150s for comprehensive lectures"},{"hash":"cda5f71","date":"2026-11-07 11:03","message":"Update publish status logic and display \u0027content currently unavailable\u0027 message when empty"},{"hash":"2d7cc07","date":"2026-11-07 10:51","message":"Remove summaries and quizzes except for Lecture 1 (Dr. Magdy Isaac) and preserve all transcripts"},{"hash":"2029b70","date":"2026-11-07 10:39","message":"perf(ai-service): extend model timeout to 90s to accommodate comprehensive multi-section guides"},{"hash":"91e08d1","date":"2026-11-06 20:45","message":"fix(ai-service): lock candidate models to verified account flash models (2.5-flash and flash-latest)"},{"hash":"969d97a","date":"2026-11-06 20:33","message":"feat(ai-service): constrain model fallback to exactly 2 tiers with smart 2s high-demand backoff"},{"hash":"a65dfdf","date":"2026-11-06 19:54","message":"feat(ai-service): implement organic high-yield architecture with flash prioritization and 45s timeout"},{"hash":"6670d18","date":"2026-11-06 18:49","message":"feat(emergency): add standalone emergency safe reader for library, curriculum, and lectures"},{"hash":"1291860","date":"2026-11-06 17:06","message":"fix(syntax): correct string concatenation in prompt definition to fix invalid token error"},{"hash":"1ad537f","date":"2026-11-06 16:33","message":"fix(ai-service): upgrade json parser with state-machine for internal quotes and newlines"},{"hash":"bce01b7","date":"2026-11-06 16:06","message":"feat(ui): remove manual page/quiz count fields from package modal and adopt smart auto-generation standards"},{"hash":"24186a6","date":"2026-11-06 15:54","message":"build: re-bundle index.html and update service worker after merging syntax fixes from remote upload"}];
+window.APP_UPDATES_HISTORY = [{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"},{"hash":"c1d5ab9","date":"2026-11-07 11:43","message":"feat(lectures): add selective clear modal for educational package with transcript protection"},{"hash":"2a73cb4","date":"2026-11-07 11:26","message":"fix(parser): replace fragile regex JSON parser with bulletproof state-aware scanner for unescaped newlines and quotes"},{"hash":"7c74500","date":"2026-11-07 11:17","message":"fix(ai-service): upgrade to gemini-3.8-flash as recommended by Google and ban deprecated 2.5/1.5 models"},{"hash":"9db47c7","date":"2026-11-07 11:14","message":"fix(lectures): display session badge only for dates with multiple sessions"},{"hash":"8e7ae07","date":"2026-11-07 11:08","message":"perf(ai-service): prioritize gemini-flash-latest and extend timeout to 150s for comprehensive lectures"},{"hash":"cda5f71","date":"2026-11-07 11:03","message":"Update publish status logic and display \u0027content currently unavailable\u0027 message when empty"},{"hash":"2d7cc07","date":"2026-11-07 10:51","message":"Remove summaries and quizzes except for Lecture 1 (Dr. Magdy Isaac) and preserve all transcripts"},{"hash":"2029b70","date":"2026-11-07 10:39","message":"perf(ai-service): extend model timeout to 90s to accommodate comprehensive multi-section guides"},{"hash":"91e08d1","date":"2026-11-06 20:45","message":"fix(ai-service): lock candidate models to verified account flash models (2.5-flash and flash-latest)"},{"hash":"969d97a","date":"2026-11-06 20:33","message":"feat(ai-service): constrain model fallback to exactly 2 tiers with smart 2s high-demand backoff"},{"hash":"a65dfdf","date":"2026-11-06 19:54","message":"feat(ai-service): implement organic high-yield architecture with flash prioritization and 45s timeout"},{"hash":"6670d18","date":"2026-11-06 18:49","message":"feat(emergency): add standalone emergency safe reader for library, curriculum, and lectures"},{"hash":"1291860","date":"2026-11-06 17:06","message":"fix(syntax): correct string concatenation in prompt definition to fix invalid token error"},{"hash":"1ad537f","date":"2026-11-06 16:33","message":"fix(ai-service): upgrade json parser with state-machine for internal quotes and newlines"},{"hash":"bce01b7","date":"2026-11-06 16:06","message":"feat(ui): remove manual page/quiz count fields from package modal and adopt smart auto-generation standards"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1796030924",
-  buildTime: "2026-11-30T09:28:44",
+  version: "1.2.1796031089",
+  buildTime: "2026-11-30T09:31:29",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -14734,50 +14734,50 @@ window.CloudSyncService = {
       }
     };
 
-    // 1. جلب فوري ومباشر وسريع جداً عبر REST API يدعم الترقيم وتعدد الصفحات (Pagination)
+    // 1. جلب فوري ومباشر وسريع جداً عبر REST API يدعم الترقيم وتعدد الصفحات (Pagination) مع مهلة مستقلة لكل صفحة
     var fetchRestLectures = function(retryCount) {
-      var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 15000) : null;
       var fetchOpts = {
         cache: "no-store",
         headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
       };
       var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
       var baseUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures?key=" + apiKey + "&pageSize=100";
-      if (controller) fetchOpts.signal = controller.signal;
 
       var allDocs = [];
       var fetchPage = function(pageToken) {
+        var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 20000) : null;
+        var pageOpts = Object.assign({}, fetchOpts);
+        if (controller) pageOpts.signal = controller.signal;
         var pageUrl = pageToken ? (baseUrl + "&pageToken=" + encodeURIComponent(pageToken)) : baseUrl;
-        return fetch(pageUrl, fetchOpts)
+
+        return fetch(pageUrl, pageOpts)
           .then(function(res) {
+            if (timeoutId) clearTimeout(timeoutId);
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
           })
           .then(function(data) {
-            if (data && Array.isArray(data.documents)) {
+            if (data && Array.isArray(data.documents) && data.documents.length > 0) {
               allDocs = allDocs.concat(data.documents);
+              var partialList = allDocs.map(function(d) { return self.parseFirestoreDoc(d); }).filter(function(l) { return !l.isDeleted; });
+              if (partialList.length > 0) {
+                handleUpdate(partialList);
+              }
             }
             if (data && data.nextPageToken) {
               return fetchPage(data.nextPageToken);
             }
             return allDocs;
+          })
+          .catch(function(errPage) {
+            if (timeoutId) clearTimeout(timeoutId);
+            throw errPage;
           });
       };
 
       fetchPage(null)
-        .then(function(docs) {
-          if (timeoutId) clearTimeout(timeoutId);
-          if (Array.isArray(docs) && docs.length > 0) {
-            var restList = docs.map(function(d) { return self.parseFirestoreDoc(d); });
-            restList = restList.filter(function(l) { return !l.isDeleted; });
-            if (restList.length > 0) {
-              handleUpdate(restList);
-            }
-          }
-        })
         .catch(function(errRest) {
-          if (timeoutId) clearTimeout(timeoutId);
           console.warn("Direct REST lectures fetch notice:", errRest && errRest.message);
           // إعادة محاولة واحدة سريعة إذا لم يكن قد تم تسليم أي بيانات بعد
           if (!hasDelivered && (retryCount || 0) < 2) {
@@ -14825,14 +14825,66 @@ window.CloudSyncService = {
     };
   },
 
-  // حفظ أو تعديل محاضرة سحابياً
-  saveLecture: function(lecture) {
-    if (!window.db) return Promise.resolve();
+  // جلب مستند محاضرة واحدة مباشرة من فايربيز لضمان اكتمال التفريغ والبيانات فوراً
+  fetchLectureById: async function(lectureId) {
+    if (!lectureId) return null;
+    var self = this;
+    try {
+      if (window.db) {
+        var snap = await window.db.collection("lectures").doc(lectureId).get();
+        if (snap && snap.exists) {
+          return Object.assign({ id: snap.id }, snap.data());
+        }
+      }
+    } catch (eDb) {}
+    try {
+      var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
+      var url = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures/" + encodeURIComponent(lectureId) + "?key=" + apiKey;
+      var resp = await fetch(url, { cache: "no-store" });
+      if (resp.ok) {
+        var doc = await resp.json();
+        return self.parseFirestoreDoc(doc);
+      }
+    } catch (eRest) {}
+    return null;
+  },
+
+  // حفظ أو تعديل محاضرة سحابياً مع درع حماية صارم يمنع مسح التفريغ أو الملخص أو الكويز بقيم فارغة
+  saveLecture: function(lecture, options) {
+    if (!window.db || !lecture) return Promise.resolve();
+    var opts = options || {};
     var docId = lecture.id || ("lec-" + Date.now());
-    var data = Object.assign({}, lecture, {
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    return window.db.collection("lectures").doc(docId).set(data, { merge: true });
+    var cleanData = this.sanitizeForFirestore(lecture) || {};
+    cleanData.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+
+    // درع حماية التفريغ النصي: يُمنع مسح التفريغ في السحابة بقيمة فارغة إلا بتصريح صريح allowEmptyTranscript
+    if (opts.allowEmptyTranscript !== true) {
+      if (!cleanData.transcript || !String(cleanData.transcript).trim()) delete cleanData.transcript;
+      if (!cleanData.transcriptText || !String(cleanData.transcriptText).trim()) delete cleanData.transcriptText;
+    }
+
+    // درع حماية الدليل الدراسي والمخططات: يُمنع مسحها بقيمة فارغة إلا بتصريح صريح allowEmptySummary
+    if (opts.allowEmptySummary !== true) {
+      if (!cleanData.writtenSummary || !String(cleanData.writtenSummary).trim()) delete cleanData.writtenSummary;
+      if (!cleanData.summaryData) delete cleanData.summaryData;
+      if (!cleanData.summaryDataJson || !String(cleanData.summaryDataJson).trim()) delete cleanData.summaryDataJson;
+      if (!cleanData.visualsData) delete cleanData.visualsData;
+      if (!cleanData.visualsDataJson || !String(cleanData.visualsDataJson).trim()) delete cleanData.visualsDataJson;
+    }
+
+    // درع حماية الكويز: يُمنع مسح مصفوفة الأسئلة بقائمة فارغة إلا بتصريح صريح allowEmptyQuiz
+    if (opts.allowEmptyQuiz !== true) {
+      if (!Array.isArray(cleanData.quizQuestions) || cleanData.quizQuestions.length === 0) {
+        delete cleanData.quizQuestions;
+      }
+    }
+
+    // حماية رابط الفيديو من المسح العرضي
+    if (opts.allowEmptyMedia !== true) {
+      if (!cleanData.mediaUrl || !String(cleanData.mediaUrl).trim()) delete cleanData.mediaUrl;
+    }
+
+    return window.db.collection("lectures").doc(docId).set(cleanData, { merge: true });
   },
 
   // حفظ موضع الاستماع فقط (ثانية التوقف) لتوفير الباندويث
@@ -17316,10 +17368,16 @@ window.GeminiAIService = {
 
       // الخطوة 1: الدليل الدراسي المصور (الملخص الموسع مع المخططات البصرية المدمجة سياقياً)
       if (selected.summary !== false) {
-        if (activeCkpt && activeCkpt.summaryDone && options.existingSummary) {
+        var canReuseSummary = resumeFromCheckpoint &&
+          options.existingSummary &&
+          Array.isArray(options.existingSummary.sections) &&
+          options.existingSummary.sections.length > 0 &&
+          ((activeCkpt && activeCkpt.summaryDone) || options.skipSummaryIfExists);
+
+        if (canReuseSummary) {
           output.summary = options.existingSummary;
           if (onProgress) {
-            onProgress(75, "تم استرجاع الدليل الدراسي المحفوظ مسبقاً، جاري الانتقال للكويز...", { stepKey: "save_summary", isLongLecture: isLongLecture, resumed: true });
+            onProgress(75, "تم اعتماد الدليل الدراسي المحفوظ مسبقاً، جاري الانتقال مباشرة للكويز...", { stepKey: "save_summary", isLongLecture: isLongLecture, resumed: true });
           }
         } else {
           if (onProgress) {
@@ -32351,6 +32409,52 @@ window.LectureViewerModal = function(props) {
     setSavedCheckpoint(ck);
   }, [showPackageModal, isAiGenerating, activeLecture && activeLecture.id, genCustomPrompt]);
 
+  // استرجاع مباشر للمحاضرة من السحابة إذا فتحت وكان التفريغ أو الكويز لم يصل بعد بسبب حجم المجموعة
+  React.useEffect(function() {
+    if (!activeLecture || !activeLecture.id || !cloud || typeof cloud.fetchLectureById !== "function") return;
+    var hasTrans = Boolean((activeLecture.transcript && activeLecture.transcript.trim()) || (activeLecture.transcriptText && activeLecture.transcriptText.trim()));
+    var hasQuiz = Array.isArray(activeLecture.quizQuestions) && activeLecture.quizQuestions.length > 0;
+    if (hasTrans && hasQuiz) return;
+
+    var cancelled = false;
+    cloud.fetchLectureById(activeLecture.id).then(function(freshDoc) {
+      if (cancelled || !freshDoc || freshDoc.id !== activeLecture.id) return;
+      var changed = false;
+      var patched = Object.assign({}, activeLecture);
+      if (!hasTrans && ((freshDoc.transcript && freshDoc.transcript.trim()) || (freshDoc.transcriptText && freshDoc.transcriptText.trim()))) {
+        patched.transcript = freshDoc.transcript || freshDoc.transcriptText;
+        patched.transcriptText = freshDoc.transcriptText || freshDoc.transcript;
+        changed = true;
+      }
+      if (!hasQuiz && Array.isArray(freshDoc.quizQuestions) && freshDoc.quizQuestions.length > 0) {
+        patched.quizQuestions = freshDoc.quizQuestions;
+        changed = true;
+      }
+      if (!patched.summaryData && freshDoc.summaryData) {
+        patched.summaryData = freshDoc.summaryData;
+        changed = true;
+      }
+      if (changed && onSelectLecture) {
+        onSelectLecture(patched);
+      }
+    }).catch(function() {});
+    return function() { cancelled = true; };
+  }, [activeLecture && activeLecture.id]);
+
+  var getParsedActiveSummary = function(lec) {
+    if (!lec) return null;
+    if (lec.summaryData && Array.isArray(lec.summaryData.sections) && lec.summaryData.sections.length > 0) {
+      return lec.summaryData;
+    }
+    if (lec.summaryDataJson && typeof lec.summaryDataJson === "string" && lec.summaryDataJson.trim().length > 10) {
+      try {
+        var parsed = JSON.parse(lec.summaryDataJson);
+        if (parsed && Array.isArray(parsed.sections) && parsed.sections.length > 0) return parsed;
+      } catch (e) {}
+    }
+    return null;
+  };
+
   React.useEffect(function() {
     if (!isAiGenerating) return;
     setPackageGenElapsedSec(0);
@@ -32804,7 +32908,11 @@ window.LectureViewerModal = function(props) {
         visualsDataJson: JSON.stringify(parsed)
       });
       if (cloud && cloud.saveLecture) {
-        await cloud.saveLecture(updated);
+        await cloud.saveLecture(updated, {
+          allowEmptySummary: Boolean(clearItemsSelection.summary),
+          allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
+          allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
+        });
       }
       if (onSelectLecture) onSelectLecture(updated);
       alert("✅ تم استخراج وتحديث المخططات البصرية الشاملة بنجاح!");
@@ -32833,7 +32941,7 @@ window.LectureViewerModal = function(props) {
     try {
       var sourceContent = (activeLecture.transcript || activeLecture.transcriptText || "").trim();
 
-      // محاولة استخراج تفريغ اليوتيوب تلقائياً إن لم يكن موجوداً
+      // محاولة استخراج تفريغ اليوتيوب تلقائياً إن لم يكن موجوداً وحفظه فوراً بالسحابة
       if (!sourceContent && activeLecture.mediaUrl) {
         try {
           setPackageGenPercent(8);
@@ -32843,6 +32951,15 @@ window.LectureViewerModal = function(props) {
             activeLecture.transcript = transData.transcript;
             activeLecture.transcriptText = transData.transcriptText || transData.transcript;
             sourceContent = transData.transcript.trim();
+            if (cloud && cloud.saveLecture) {
+              try {
+                await cloud.saveLecture({
+                  id: activeLecture.id,
+                  transcript: activeLecture.transcript,
+                  transcriptText: activeLecture.transcriptText
+                });
+              } catch (eSaveTr) {}
+            }
           }
         } catch(tErr) {
           console.warn("Transcript auto-fetch in full package skipped:", tErr);
@@ -32864,6 +32981,14 @@ window.LectureViewerModal = function(props) {
         return;
       }
       var currentWorkingLecture = Object.assign({}, activeLecture);
+      var existingSummaryObj = getParsedActiveSummary(activeLecture);
+      var existingQuizLen = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
+      var cloudNeedsQuizOnly = Boolean(
+        existingSummaryObj &&
+        genSelected.summary !== false &&
+        genSelected.quiz !== false &&
+        (existingQuizLen === 0 || existingQuizLen < (existingSummaryObj.sections.length * 2))
+      );
 
       var result = await window.EducationalAIService.generateCompletePackage(
         activeLecture.title,
@@ -32871,7 +32996,8 @@ window.LectureViewerModal = function(props) {
         {
           lectureId: activeLecture.id,
           resumeFromCheckpoint: shouldResume,
-          existingSummary: activeLecture.summaryData || null,
+          skipSummaryIfExists: shouldResume && cloudNeedsQuizOnly,
+          existingSummary: existingSummaryObj,
           summaryPages: parseInt(genSummaryPages, 10) || 5,
           slidesCount: parseInt(genSlidesCount, 10) || 15,
           quizCount: parseInt(genQuizCount, 10) || 10,
@@ -32959,7 +33085,11 @@ window.LectureViewerModal = function(props) {
       // تم استبعاد توليد التفريغ من هنا ليكون التفريغ الحرفي حصرياً عبر Google Antigravity بأعلى دقة
 
       if (cloud && cloud.saveLecture) {
-        await cloud.saveLecture(updated);
+        await cloud.saveLecture(updated, {
+          allowEmptySummary: Boolean(clearItemsSelection.summary),
+          allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
+          allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
+        });
       }
       if (onSelectLecture) onSelectLecture(updated);
       setShowPackageModal(false);
@@ -33054,7 +33184,11 @@ window.LectureViewerModal = function(props) {
       updated.publishStatus = currentPublish;
 
       if (cloud && cloud.saveLecture) {
-        await cloud.saveLecture(updated);
+        await cloud.saveLecture(updated, {
+          allowEmptySummary: Boolean(clearItemsSelection.summary),
+          allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
+          allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
+        });
       }
       if (onSelectLecture) {
         onSelectLecture(updated);
@@ -34926,25 +35060,41 @@ window.LectureViewerModal = function(props) {
           );
         })(),
 
-        // تنبيه وجود نقطة استئناف محفوظة من محاولة سابقة
-        !isAiGenerating && savedCheckpoint && (function() {
+        // تنبيه وجود نقطة استئناف محفوظة أو دليل محفوظ سحابياً ينتظر الكويز
+        !isAiGenerating && (function() {
+          var existingSum = getParsedActiveSummary(activeLecture);
+          var existingQuizCount = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
+          var cloudSummaryNeedsQuiz = Boolean(
+            existingSum &&
+            genSelected.summary !== false &&
+            genSelected.quiz !== false &&
+            (existingQuizCount === 0 || existingQuizCount < (existingSum.sections.length * 2))
+          );
+
+          if (!savedCheckpoint && !cloudSummaryNeedsQuiz) return null;
+
           var doneParts = [];
           var nextStageLabel = "استكمال التوليد";
-          if (savedCheckpoint.outline) doneParts.push("المحاور");
-          if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) doneParts.push("النصف ١");
-          if (Array.isArray(savedCheckpoint.sectionsPart2) && savedCheckpoint.sectionsPart2.length > 0) doneParts.push("النصف ٢");
-          if (savedCheckpoint.summaryDone) {
-            doneParts = ["الدليل الدراسي كاملاً"];
-            if (Array.isArray(savedCheckpoint.quizBatch1) && savedCheckpoint.quizBatch1.length > 0) {
-              doneParts.push("الدفعة ١ من الكويز");
-              nextStageLabel = "الانتقال مباشرة للدفعة ٢ من الكويز (٩٠٪)";
-            } else {
-              nextStageLabel = "الانتقال مباشرة لأسئلة الكويز (٨٢٪)";
+          if (savedCheckpoint) {
+            if (savedCheckpoint.outline) doneParts.push("المحاور");
+            if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) doneParts.push("النصف ١");
+            if (Array.isArray(savedCheckpoint.sectionsPart2) && savedCheckpoint.sectionsPart2.length > 0) doneParts.push("النصف ٢");
+            if (savedCheckpoint.summaryDone || cloudSummaryNeedsQuiz) {
+              doneParts = ["الدليل الدراسي كاملاً"];
+              if (Array.isArray(savedCheckpoint.quizBatch1) && savedCheckpoint.quizBatch1.length > 0) {
+                doneParts.push("الدفعة ١ من الكويز");
+                nextStageLabel = "الانتقال مباشرة للدفعة ٢ من الكويز (٩٠٪)";
+              } else {
+                nextStageLabel = "الانتقال مباشرة لأسئلة الكويز (٨٢٪)";
+              }
+            } else if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) {
+              nextStageLabel = "البدء مباشرة من النصف ٢ (٦٥٪)";
+            } else if (savedCheckpoint.outline) {
+              nextStageLabel = "البدء مباشرة من النصف ١ (٤٥٪)";
             }
-          } else if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) {
-            nextStageLabel = "البدء مباشرة من النصف ٢ (٦٥٪)";
-          } else if (savedCheckpoint.outline) {
-            nextStageLabel = "البدء مباشرة من النصف ١ (٤٥٪)";
+          } else if (cloudSummaryNeedsQuiz) {
+            doneParts = ["الدليل الدراسي كاملاً في السحابة"];
+            nextStageLabel = "الانتقال مباشرة لتوليد الكويز (٨٢٪) دون إعادة التلخيص";
           }
           if (doneParts.length === 0) return null;
 
@@ -34955,7 +35105,7 @@ window.LectureViewerModal = function(props) {
               "div",
               { className: "flex items-center gap-2 text-xs font-black text-emerald-800 dark:text-emerald-200" },
               React.createElement("span", null, "💾"),
-              React.createElement("span", null, "تم حفظ التقدم السابق لهذه المحاضرة!")
+              React.createElement("span", null, "تم العثور على تقدم محفوظ لهذه المحاضرة!")
             ),
             React.createElement(
               "p",
@@ -34966,61 +35116,70 @@ window.LectureViewerModal = function(props) {
         })(),
 
         // أزرار التحكم السفلية
-        React.createElement(
-          "div",
-          { className: "flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800" },
-          (activeLecture.writtenSummary || activeLecture.summaryData || (activeLecture.summaryDataJson && activeLecture.summaryDataJson.trim().length > 10) || activeLecture.presentationSlides || activeLecture.slidesData || activeLecture.slidesDataJson || activeLecture.mindMapData || activeLecture.mindMapDataJson || (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) || activeLecture.transcript) && React.createElement(
-            "button",
-            {
-              type: "button",
-              disabled: isAiGenerating,
-              onClick: function() {
-                setShowPackageModal(false);
-                handleOpenClearPackageModal();
+        (function() {
+          var existingSumBtn = getParsedActiveSummary(activeLecture);
+          var existingQuizBtn = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
+          var hasResumeOption = Boolean(
+            savedCheckpoint ||
+            (existingSumBtn && genSelected.summary !== false && genSelected.quiz !== false && (existingQuizBtn === 0 || existingQuizBtn < (existingSumBtn.sections.length * 2)))
+          );
+
+          return React.createElement(
+            "div",
+            { className: "flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800" },
+            (activeLecture.writtenSummary || activeLecture.summaryData || (activeLecture.summaryDataJson && activeLecture.summaryDataJson.trim().length > 10) || activeLecture.presentationSlides || activeLecture.slidesData || activeLecture.slidesDataJson || activeLecture.mindMapData || activeLecture.mindMapDataJson || (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) || activeLecture.transcript) && React.createElement(
+              "button",
+              {
+                type: "button",
+                disabled: isAiGenerating,
+                onClick: function() {
+                  setShowPackageModal(false);
+                  handleOpenClearPackageModal();
+                },
+                className: "mr-auto px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
               },
-              className: "mr-auto px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
-            },
-            React.createElement("span", null, "🗑️"),
-            React.createElement("span", null, "مسح الحزمة")
-          ),
-          isAiGenerating ? React.createElement(
-            "button",
-            {
-              type: "button",
-              onClick: handleCancelPackageGen,
-              className: "px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300 transition-all cursor-pointer"
-            },
-            "⏹️ إيقاف التوليد"
-          ) : React.createElement(
-            "button",
-            {
-              type: "button",
-              onClick: function() { setShowPackageModal(false); },
-              className: "px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100"
-            },
-            "إلغاء"
-          ),
-          !isAiGenerating && savedCheckpoint && React.createElement(
-            "button",
-            {
-              type: "button",
-              onClick: function() { handleGenerateFullPackage(false); },
-              className: "px-4 py-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs font-bold transition-all cursor-pointer"
-            },
-            "🔄 البدء من جديد"
-          ),
-          React.createElement(
-            "button",
-            {
-              type: "button",
-              disabled: isAiGenerating,
-              onClick: function() { handleGenerateFullPackage(true); },
-              className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
-            },
-            React.createElement("span", null, isAiGenerating ? "🚀" : (savedCheckpoint ? "⚡" : "🚀")),
-            React.createElement("span", null, isAiGenerating ? ("جاري التوليد (" + Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5)) + "%)") : (savedCheckpoint ? "استكمال من حيث توقفنا" : "بدء التوليد الذكي الآن"))
-          )
-        )
+              React.createElement("span", null, "🗑️"),
+              React.createElement("span", null, "مسح الحزمة")
+            ),
+            isAiGenerating ? React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: handleCancelPackageGen,
+                className: "px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300 transition-all cursor-pointer"
+              },
+              "⏹️ إيقاف التوليد"
+            ) : React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setShowPackageModal(false); },
+                className: "px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100"
+              },
+              "إلغاء"
+            ),
+            !isAiGenerating && hasResumeOption && React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { handleGenerateFullPackage(false); },
+                className: "px-4 py-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs font-bold transition-all cursor-pointer"
+              },
+              "🔄 البدء من جديد"
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                disabled: isAiGenerating,
+                onClick: function() { handleGenerateFullPackage(true); },
+                className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              },
+              React.createElement("span", null, isAiGenerating ? "🚀" : (hasResumeOption ? "⚡" : "🚀")),
+              React.createElement("span", null, isAiGenerating ? ("جاري التوليد (" + Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5)) + "%)") : (hasResumeOption ? "استكمال من حيث توقفنا" : "بدء التوليد الذكي الآن"))
+            )
+          );
+        })()
       )
     ),
 

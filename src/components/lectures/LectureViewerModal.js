@@ -70,6 +70,52 @@ window.LectureViewerModal = function(props) {
     setSavedCheckpoint(ck);
   }, [showPackageModal, isAiGenerating, activeLecture && activeLecture.id, genCustomPrompt]);
 
+  // استرجاع مباشر للمحاضرة من السحابة إذا فتحت وكان التفريغ أو الكويز لم يصل بعد بسبب حجم المجموعة
+  React.useEffect(function() {
+    if (!activeLecture || !activeLecture.id || !cloud || typeof cloud.fetchLectureById !== "function") return;
+    var hasTrans = Boolean((activeLecture.transcript && activeLecture.transcript.trim()) || (activeLecture.transcriptText && activeLecture.transcriptText.trim()));
+    var hasQuiz = Array.isArray(activeLecture.quizQuestions) && activeLecture.quizQuestions.length > 0;
+    if (hasTrans && hasQuiz) return;
+
+    var cancelled = false;
+    cloud.fetchLectureById(activeLecture.id).then(function(freshDoc) {
+      if (cancelled || !freshDoc || freshDoc.id !== activeLecture.id) return;
+      var changed = false;
+      var patched = Object.assign({}, activeLecture);
+      if (!hasTrans && ((freshDoc.transcript && freshDoc.transcript.trim()) || (freshDoc.transcriptText && freshDoc.transcriptText.trim()))) {
+        patched.transcript = freshDoc.transcript || freshDoc.transcriptText;
+        patched.transcriptText = freshDoc.transcriptText || freshDoc.transcript;
+        changed = true;
+      }
+      if (!hasQuiz && Array.isArray(freshDoc.quizQuestions) && freshDoc.quizQuestions.length > 0) {
+        patched.quizQuestions = freshDoc.quizQuestions;
+        changed = true;
+      }
+      if (!patched.summaryData && freshDoc.summaryData) {
+        patched.summaryData = freshDoc.summaryData;
+        changed = true;
+      }
+      if (changed && onSelectLecture) {
+        onSelectLecture(patched);
+      }
+    }).catch(function() {});
+    return function() { cancelled = true; };
+  }, [activeLecture && activeLecture.id]);
+
+  var getParsedActiveSummary = function(lec) {
+    if (!lec) return null;
+    if (lec.summaryData && Array.isArray(lec.summaryData.sections) && lec.summaryData.sections.length > 0) {
+      return lec.summaryData;
+    }
+    if (lec.summaryDataJson && typeof lec.summaryDataJson === "string" && lec.summaryDataJson.trim().length > 10) {
+      try {
+        var parsed = JSON.parse(lec.summaryDataJson);
+        if (parsed && Array.isArray(parsed.sections) && parsed.sections.length > 0) return parsed;
+      } catch (e) {}
+    }
+    return null;
+  };
+
   React.useEffect(function() {
     if (!isAiGenerating) return;
     setPackageGenElapsedSec(0);
@@ -523,7 +569,11 @@ window.LectureViewerModal = function(props) {
         visualsDataJson: JSON.stringify(parsed)
       });
       if (cloud && cloud.saveLecture) {
-        await cloud.saveLecture(updated);
+        await cloud.saveLecture(updated, {
+          allowEmptySummary: Boolean(clearItemsSelection.summary),
+          allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
+          allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
+        });
       }
       if (onSelectLecture) onSelectLecture(updated);
       alert("✅ تم استخراج وتحديث المخططات البصرية الشاملة بنجاح!");
@@ -552,7 +602,7 @@ window.LectureViewerModal = function(props) {
     try {
       var sourceContent = (activeLecture.transcript || activeLecture.transcriptText || "").trim();
 
-      // محاولة استخراج تفريغ اليوتيوب تلقائياً إن لم يكن موجوداً
+      // محاولة استخراج تفريغ اليوتيوب تلقائياً إن لم يكن موجوداً وحفظه فوراً بالسحابة
       if (!sourceContent && activeLecture.mediaUrl) {
         try {
           setPackageGenPercent(8);
@@ -562,6 +612,15 @@ window.LectureViewerModal = function(props) {
             activeLecture.transcript = transData.transcript;
             activeLecture.transcriptText = transData.transcriptText || transData.transcript;
             sourceContent = transData.transcript.trim();
+            if (cloud && cloud.saveLecture) {
+              try {
+                await cloud.saveLecture({
+                  id: activeLecture.id,
+                  transcript: activeLecture.transcript,
+                  transcriptText: activeLecture.transcriptText
+                });
+              } catch (eSaveTr) {}
+            }
           }
         } catch(tErr) {
           console.warn("Transcript auto-fetch in full package skipped:", tErr);
@@ -583,6 +642,14 @@ window.LectureViewerModal = function(props) {
         return;
       }
       var currentWorkingLecture = Object.assign({}, activeLecture);
+      var existingSummaryObj = getParsedActiveSummary(activeLecture);
+      var existingQuizLen = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
+      var cloudNeedsQuizOnly = Boolean(
+        existingSummaryObj &&
+        genSelected.summary !== false &&
+        genSelected.quiz !== false &&
+        (existingQuizLen === 0 || existingQuizLen < (existingSummaryObj.sections.length * 2))
+      );
 
       var result = await window.EducationalAIService.generateCompletePackage(
         activeLecture.title,
@@ -590,7 +657,8 @@ window.LectureViewerModal = function(props) {
         {
           lectureId: activeLecture.id,
           resumeFromCheckpoint: shouldResume,
-          existingSummary: activeLecture.summaryData || null,
+          skipSummaryIfExists: shouldResume && cloudNeedsQuizOnly,
+          existingSummary: existingSummaryObj,
           summaryPages: parseInt(genSummaryPages, 10) || 5,
           slidesCount: parseInt(genSlidesCount, 10) || 15,
           quizCount: parseInt(genQuizCount, 10) || 10,
@@ -678,7 +746,11 @@ window.LectureViewerModal = function(props) {
       // تم استبعاد توليد التفريغ من هنا ليكون التفريغ الحرفي حصرياً عبر Google Antigravity بأعلى دقة
 
       if (cloud && cloud.saveLecture) {
-        await cloud.saveLecture(updated);
+        await cloud.saveLecture(updated, {
+          allowEmptySummary: Boolean(clearItemsSelection.summary),
+          allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
+          allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
+        });
       }
       if (onSelectLecture) onSelectLecture(updated);
       setShowPackageModal(false);
@@ -773,7 +845,11 @@ window.LectureViewerModal = function(props) {
       updated.publishStatus = currentPublish;
 
       if (cloud && cloud.saveLecture) {
-        await cloud.saveLecture(updated);
+        await cloud.saveLecture(updated, {
+          allowEmptySummary: Boolean(clearItemsSelection.summary),
+          allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
+          allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
+        });
       }
       if (onSelectLecture) {
         onSelectLecture(updated);
@@ -2645,25 +2721,41 @@ window.LectureViewerModal = function(props) {
           );
         })(),
 
-        // تنبيه وجود نقطة استئناف محفوظة من محاولة سابقة
-        !isAiGenerating && savedCheckpoint && (function() {
+        // تنبيه وجود نقطة استئناف محفوظة أو دليل محفوظ سحابياً ينتظر الكويز
+        !isAiGenerating && (function() {
+          var existingSum = getParsedActiveSummary(activeLecture);
+          var existingQuizCount = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
+          var cloudSummaryNeedsQuiz = Boolean(
+            existingSum &&
+            genSelected.summary !== false &&
+            genSelected.quiz !== false &&
+            (existingQuizCount === 0 || existingQuizCount < (existingSum.sections.length * 2))
+          );
+
+          if (!savedCheckpoint && !cloudSummaryNeedsQuiz) return null;
+
           var doneParts = [];
           var nextStageLabel = "استكمال التوليد";
-          if (savedCheckpoint.outline) doneParts.push("المحاور");
-          if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) doneParts.push("النصف ١");
-          if (Array.isArray(savedCheckpoint.sectionsPart2) && savedCheckpoint.sectionsPart2.length > 0) doneParts.push("النصف ٢");
-          if (savedCheckpoint.summaryDone) {
-            doneParts = ["الدليل الدراسي كاملاً"];
-            if (Array.isArray(savedCheckpoint.quizBatch1) && savedCheckpoint.quizBatch1.length > 0) {
-              doneParts.push("الدفعة ١ من الكويز");
-              nextStageLabel = "الانتقال مباشرة للدفعة ٢ من الكويز (٩٠٪)";
-            } else {
-              nextStageLabel = "الانتقال مباشرة لأسئلة الكويز (٨٢٪)";
+          if (savedCheckpoint) {
+            if (savedCheckpoint.outline) doneParts.push("المحاور");
+            if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) doneParts.push("النصف ١");
+            if (Array.isArray(savedCheckpoint.sectionsPart2) && savedCheckpoint.sectionsPart2.length > 0) doneParts.push("النصف ٢");
+            if (savedCheckpoint.summaryDone || cloudSummaryNeedsQuiz) {
+              doneParts = ["الدليل الدراسي كاملاً"];
+              if (Array.isArray(savedCheckpoint.quizBatch1) && savedCheckpoint.quizBatch1.length > 0) {
+                doneParts.push("الدفعة ١ من الكويز");
+                nextStageLabel = "الانتقال مباشرة للدفعة ٢ من الكويز (٩٠٪)";
+              } else {
+                nextStageLabel = "الانتقال مباشرة لأسئلة الكويز (٨٢٪)";
+              }
+            } else if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) {
+              nextStageLabel = "البدء مباشرة من النصف ٢ (٦٥٪)";
+            } else if (savedCheckpoint.outline) {
+              nextStageLabel = "البدء مباشرة من النصف ١ (٤٥٪)";
             }
-          } else if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) {
-            nextStageLabel = "البدء مباشرة من النصف ٢ (٦٥٪)";
-          } else if (savedCheckpoint.outline) {
-            nextStageLabel = "البدء مباشرة من النصف ١ (٤٥٪)";
+          } else if (cloudSummaryNeedsQuiz) {
+            doneParts = ["الدليل الدراسي كاملاً في السحابة"];
+            nextStageLabel = "الانتقال مباشرة لتوليد الكويز (٨٢٪) دون إعادة التلخيص";
           }
           if (doneParts.length === 0) return null;
 
@@ -2674,7 +2766,7 @@ window.LectureViewerModal = function(props) {
               "div",
               { className: "flex items-center gap-2 text-xs font-black text-emerald-800 dark:text-emerald-200" },
               React.createElement("span", null, "💾"),
-              React.createElement("span", null, "تم حفظ التقدم السابق لهذه المحاضرة!")
+              React.createElement("span", null, "تم العثور على تقدم محفوظ لهذه المحاضرة!")
             ),
             React.createElement(
               "p",
@@ -2685,61 +2777,70 @@ window.LectureViewerModal = function(props) {
         })(),
 
         // أزرار التحكم السفلية
-        React.createElement(
-          "div",
-          { className: "flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800" },
-          (activeLecture.writtenSummary || activeLecture.summaryData || (activeLecture.summaryDataJson && activeLecture.summaryDataJson.trim().length > 10) || activeLecture.presentationSlides || activeLecture.slidesData || activeLecture.slidesDataJson || activeLecture.mindMapData || activeLecture.mindMapDataJson || (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) || activeLecture.transcript) && React.createElement(
-            "button",
-            {
-              type: "button",
-              disabled: isAiGenerating,
-              onClick: function() {
-                setShowPackageModal(false);
-                handleOpenClearPackageModal();
+        (function() {
+          var existingSumBtn = getParsedActiveSummary(activeLecture);
+          var existingQuizBtn = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
+          var hasResumeOption = Boolean(
+            savedCheckpoint ||
+            (existingSumBtn && genSelected.summary !== false && genSelected.quiz !== false && (existingQuizBtn === 0 || existingQuizBtn < (existingSumBtn.sections.length * 2)))
+          );
+
+          return React.createElement(
+            "div",
+            { className: "flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800" },
+            (activeLecture.writtenSummary || activeLecture.summaryData || (activeLecture.summaryDataJson && activeLecture.summaryDataJson.trim().length > 10) || activeLecture.presentationSlides || activeLecture.slidesData || activeLecture.slidesDataJson || activeLecture.mindMapData || activeLecture.mindMapDataJson || (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) || activeLecture.transcript) && React.createElement(
+              "button",
+              {
+                type: "button",
+                disabled: isAiGenerating,
+                onClick: function() {
+                  setShowPackageModal(false);
+                  handleOpenClearPackageModal();
+                },
+                className: "mr-auto px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
               },
-              className: "mr-auto px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
-            },
-            React.createElement("span", null, "🗑️"),
-            React.createElement("span", null, "مسح الحزمة")
-          ),
-          isAiGenerating ? React.createElement(
-            "button",
-            {
-              type: "button",
-              onClick: handleCancelPackageGen,
-              className: "px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300 transition-all cursor-pointer"
-            },
-            "⏹️ إيقاف التوليد"
-          ) : React.createElement(
-            "button",
-            {
-              type: "button",
-              onClick: function() { setShowPackageModal(false); },
-              className: "px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100"
-            },
-            "إلغاء"
-          ),
-          !isAiGenerating && savedCheckpoint && React.createElement(
-            "button",
-            {
-              type: "button",
-              onClick: function() { handleGenerateFullPackage(false); },
-              className: "px-4 py-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs font-bold transition-all cursor-pointer"
-            },
-            "🔄 البدء من جديد"
-          ),
-          React.createElement(
-            "button",
-            {
-              type: "button",
-              disabled: isAiGenerating,
-              onClick: function() { handleGenerateFullPackage(true); },
-              className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
-            },
-            React.createElement("span", null, isAiGenerating ? "🚀" : (savedCheckpoint ? "⚡" : "🚀")),
-            React.createElement("span", null, isAiGenerating ? ("جاري التوليد (" + Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5)) + "%)") : (savedCheckpoint ? "استكمال من حيث توقفنا" : "بدء التوليد الذكي الآن"))
-          )
-        )
+              React.createElement("span", null, "🗑️"),
+              React.createElement("span", null, "مسح الحزمة")
+            ),
+            isAiGenerating ? React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: handleCancelPackageGen,
+                className: "px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300 transition-all cursor-pointer"
+              },
+              "⏹️ إيقاف التوليد"
+            ) : React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setShowPackageModal(false); },
+                className: "px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100"
+              },
+              "إلغاء"
+            ),
+            !isAiGenerating && hasResumeOption && React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { handleGenerateFullPackage(false); },
+                className: "px-4 py-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs font-bold transition-all cursor-pointer"
+              },
+              "🔄 البدء من جديد"
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                disabled: isAiGenerating,
+                onClick: function() { handleGenerateFullPackage(true); },
+                className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              },
+              React.createElement("span", null, isAiGenerating ? "🚀" : (hasResumeOption ? "⚡" : "🚀")),
+              React.createElement("span", null, isAiGenerating ? ("جاري التوليد (" + Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5)) + "%)") : (hasResumeOption ? "استكمال من حيث توقفنا" : "بدء التوليد الذكي الآن"))
+            )
+          );
+        })()
       )
     ),
 
