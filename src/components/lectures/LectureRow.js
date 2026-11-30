@@ -86,7 +86,7 @@ window.LectureRow = function(props) {
       // الأيقونات والمؤشرات
       React.createElement(
         "div",
-        { className: "flex items-center gap-1.5 text-[11px]" },
+        { className: "flex items-center flex-wrap gap-1.5 text-[11px]" },
         (lec.zoomUrl && !(utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes))) && React.createElement(
           "div",
           { className: "flex items-center gap-1" },
@@ -131,24 +131,60 @@ window.LectureRow = function(props) {
         })(),
         (function() {
           // صمام أمان صارم: يُمنع منعاً باتاً اعتبار أي ملخص أو إظهار شارة له إذا لم تكن المحاضرة مرفوعة برابط أو تفريغ حقيقي
+          var transcriptText = (lec.transcript || lec.transcriptText || "").trim();
+          var hasTranscript = transcriptText.length >= 100;
           var hasLectureContent = Boolean(
             (lec.mediaUrl && lec.mediaUrl.trim()) ||
-            (lec.transcript && lec.transcript.trim().length > 100)
+            hasTranscript
           );
           if (!hasLectureContent) return null;
+
+          var sectionsCount = 0;
+          if (lec.summaryData && Array.isArray(lec.summaryData.sections)) {
+            sectionsCount = lec.summaryData.sections.length;
+          } else if (lec.summaryDataJson && lec.summaryDataJson.trim().length > 30) {
+            try {
+              var parsedSum = JSON.parse(lec.summaryDataJson);
+              if (parsedSum && Array.isArray(parsedSum.sections)) {
+                sectionsCount = parsedSum.sections.length;
+              }
+            } catch (eSum) {}
+          }
 
           var hasRealSummary = Boolean(
             (lec.audioSummaryUrl && lec.audioSummaryUrl.trim()) ||
             (lec.writtenSummary && lec.writtenSummary.trim().length > 30) ||
-            (lec.summaryData && Array.isArray(lec.summaryData.sections) && lec.summaryData.sections.length > 0) ||
+            sectionsCount > 0 ||
             (lec.summaryDataJson && lec.summaryDataJson.trim().length > 30)
           );
-          if (!hasRealSummary) return null;
+          var quizCount = Array.isArray(lec.quizQuestions) ? lec.quizQuestions.length : 0;
+          var hasQuiz = quizCount > 0;
+          var expectedQuizCount = sectionsCount > 0 ? (sectionsCount * 2) : 0;
+          var isQuizShort = hasQuiz && expectedQuizCount > 0 && quizCount < expectedQuizCount;
           var isDraft = (lec.publishStatus && lec.publishStatus.summary === false);
-          if (currentUser.role !== "admin" && isDraft) return null;
-          return React.createElement(
+
+          // للطلاب: إظهار شارة الملخص المنشور فقط دون تفاصيل إدارية
+          if (currentUser.role !== "admin") {
+            if (!hasRealSummary || isDraft) return null;
+            return React.createElement(
+              "span",
+              {
+                title: "ملخص متاح",
+                className: "px-2 py-0.5 rounded-md font-bold border bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/50"
+              },
+              "ملخص"
+            );
+          }
+
+          // للمسؤول: إظهار شارة الملخص (إن وجد) + شارة حالة اكتمال الحزمة بوضوح من الخارج
+          var ckpt = (hasTranscript && window.EducationalAIService && typeof window.EducationalAIService.peekPackageCheckpoint === "function")
+            ? window.EducationalAIService.peekPackageCheckpoint(lec.id, transcriptText, lec.title)
+            : null;
+
+          var summaryBadge = hasRealSummary ? React.createElement(
             "span",
             {
+              key: "sum",
               title: isDraft ? "ملخص متاح (🔒 مسودة خاصة للمشرف)" : "ملخص متاح",
               className: "px-2 py-0.5 rounded-md font-bold border " +
                 (isDraft
@@ -156,7 +192,91 @@ window.LectureRow = function(props) {
                   : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800/50")
             },
             isDraft ? "ملخص (مسودة)" : "ملخص"
-          );
+          ) : null;
+
+          var pkgBadge = null;
+          var isFullyComplete = hasRealSummary && hasQuiz && !isQuizShort;
+
+          if (ckpt && !isFullyComplete) {
+            var ckptText = "⏳ حزمة غير مكتملة";
+            var ckptTitle = "توقف توليد الحزمة في المنتصف ويمكن الاستكمال من حيث توقفت";
+            if (ckpt.summaryDone || hasRealSummary) {
+              if (Array.isArray(ckpt.quizBatch1) && ckpt.quizBatch1.length > 0) {
+                ckptText = "⏳ غير مكتملة (ناقص: دفعة ٢ كويز)";
+                ckptTitle = "تم حفظ الدليل والدفعة ١ من الكويز — جاهز للاستكمال عند ٩٠٪";
+              } else {
+                ckptText = "⏳ غير مكتملة (ناقص: الكويز)";
+                ckptTitle = "تم حفظ الدليل الدراسي — جاهز للاستكمال عند الكويز (٨٢٪)";
+              }
+            } else if (Array.isArray(ckpt.sectionsPart1) && ckpt.sectionsPart1.length > 0) {
+              ckptText = "⏳ غير مكتملة (متوقف: النصف ٢)";
+              ckptTitle = "تم حفظ المحاور والنصف ١ — جاهز للاستكمال من ٦٥٪";
+            } else if (ckpt.outline) {
+              ckptText = "⏳ غير مكتملة (متوقف: النصف ١)";
+              ckptTitle = "تم حفظ خريطة المحاور — جاهز للاستكمال من ٤٥٪";
+            }
+            pkgBadge = React.createElement(
+              "span",
+              {
+                key: "pkg",
+                title: ckptTitle,
+                className: "px-2 py-0.5 rounded-md font-bold border bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-300 border-orange-300 dark:border-orange-700"
+              },
+              ckptText
+            );
+          } else if (hasRealSummary && !hasQuiz) {
+            pkgBadge = React.createElement(
+              "span",
+              {
+                key: "pkg",
+                title: "تم حفظ الدليل الدراسي، لكن الكويز التفاعلي لم يُولّد بعد",
+                className: "px-2 py-0.5 rounded-md font-bold border bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800"
+              },
+              "⚠️ حزمة غير مكتملة (ناقص: الكويز)"
+            );
+          } else if (!hasRealSummary && hasQuiz) {
+            pkgBadge = React.createElement(
+              "span",
+              {
+                key: "pkg",
+                title: "الكويز موجود، لكن الدليل الدراسي لم يُولّد بعد",
+                className: "px-2 py-0.5 rounded-md font-bold border bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800"
+              },
+              "⚠️ حزمة غير مكتملة (ناقص: الدليل)"
+            );
+          } else if (isQuizShort) {
+            pkgBadge = React.createElement(
+              "span",
+              {
+                key: "pkg",
+                title: "عدد أسئلة الكويز (" + quizCount + ") أقل من المطلوب (" + expectedQuizCount + ")",
+                className: "px-2 py-0.5 rounded-md font-bold border bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700"
+              },
+              "⚠️ كويز ناقص (" + quizCount + "/" + expectedQuizCount + ")"
+            );
+          } else if (hasTranscript && !hasRealSummary && !hasQuiz) {
+            pkgBadge = React.createElement(
+              "span",
+              {
+                key: "pkg",
+                title: "يتوفر تفريغ نصي لهذه المحاضرة ولم يبدأ توليد الحزمة التعليمية لها بعد",
+                className: "px-2 py-0.5 rounded-md font-bold border bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800"
+              },
+              "📋 بدون حزمة"
+            );
+          } else if (isFullyComplete) {
+            pkgBadge = React.createElement(
+              "span",
+              {
+                key: "pkg",
+                title: "الدليل الدراسي والكويز مكتملان (" + quizCount + " سؤال)",
+                className: "px-2 py-0.5 rounded-md font-bold border bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+              },
+              "✓ حزمة مكتملة"
+            );
+          }
+
+          return [summaryBadge, pkgBadge];
         })()
       ),
       // شارة الحالة

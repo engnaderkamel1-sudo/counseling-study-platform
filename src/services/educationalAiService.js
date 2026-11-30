@@ -109,6 +109,7 @@
         if (typeof localStorage === "undefined") return;
         var key = window.EducationalAIService._getCheckpointKey(lectureId, lectureTitle);
         var normContent = window.EducationalAIService._normalizeLectureContent(lectureContent);
+        var transcriptHash = window.EducationalAIService._computeContentHash(normContent);
         var contentHash = window.EducationalAIService._computeContentHash(normContent + "|" + String(customInstructions || "").trim());
         var existing = {};
         try {
@@ -121,12 +122,35 @@
 
         var next = Object.assign({}, existing, patch || {}, {
           version: 1,
+          transcriptHash: transcriptHash,
           contentHash: contentHash,
           updatedAt: Date.now()
         });
         localStorage.setItem(key, JSON.stringify(next));
       } catch (e) {
         console.warn("Checkpoint save skipped:", e);
+      }
+    },
+
+    // قراءة حالة نقطة الاستئناف للعرض الخارجي في بطاقة المحاضرة دون اشتراط مطابقة التوجيهات الاختيارية
+    peekPackageCheckpoint: function(lectureId, lectureContent, lectureTitle) {
+      try {
+        if (typeof localStorage === "undefined") return null;
+        var key = window.EducationalAIService._getCheckpointKey(lectureId, lectureTitle);
+        var raw = localStorage.getItem(key);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (!data || typeof data !== "object") return null;
+        var maxAgeMs = 7 * 24 * 60 * 60 * 1000;
+        if (data.updatedAt && (Date.now() - data.updatedAt) > maxAgeMs) return null;
+        if (data.transcriptHash && lectureContent) {
+          var normContent = window.EducationalAIService._normalizeLectureContent(lectureContent);
+          var tHash = window.EducationalAIService._computeContentHash(normContent);
+          if (data.transcriptHash !== tHash) return null;
+        }
+        return data;
+      } catch (e) {
+        return null;
       }
     },
 
