@@ -695,13 +695,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"},{"hash":"c1d5ab9","date":"2026-11-07 11:43","message":"feat(lectures): add selective clear modal for educational package with transcript protection"},{"hash":"2a73cb4","date":"2026-11-07 11:26","message":"fix(parser): replace fragile regex JSON parser with bulletproof state-aware scanner for unescaped newlines and quotes"},{"hash":"7c74500","date":"2026-11-07 11:17","message":"fix(ai-service): upgrade to gemini-3.8-flash as recommended by Google and ban deprecated 2.5/1.5 models"},{"hash":"9db47c7","date":"2026-11-07 11:14","message":"fix(lectures): display session badge only for dates with multiple sessions"},{"hash":"8e7ae07","date":"2026-11-07 11:08","message":"perf(ai-service): prioritize gemini-flash-latest and extend timeout to 150s for comprehensive lectures"},{"hash":"cda5f71","date":"2026-11-07 11:03","message":"Update publish status logic and display \u0027content currently unavailable\u0027 message when empty"},{"hash":"2d7cc07","date":"2026-11-07 10:51","message":"Remove summaries and quizzes except for Lecture 1 (Dr. Magdy Isaac) and preserve all transcripts"},{"hash":"2029b70","date":"2026-11-07 10:39","message":"perf(ai-service): extend model timeout to 90s to accommodate comprehensive multi-section guides"},{"hash":"91e08d1","date":"2026-11-06 20:45","message":"fix(ai-service): lock candidate models to verified account flash models (2.5-flash and flash-latest)"},{"hash":"969d97a","date":"2026-11-06 20:33","message":"feat(ai-service): constrain model fallback to exactly 2 tiers with smart 2s high-demand backoff"},{"hash":"a65dfdf","date":"2026-11-06 19:54","message":"feat(ai-service): implement organic high-yield architecture with flash prioritization and 45s timeout"},{"hash":"6670d18","date":"2026-11-06 18:49","message":"feat(emergency): add standalone emergency safe reader for library, curriculum, and lectures"},{"hash":"1291860","date":"2026-11-06 17:06","message":"fix(syntax): correct string concatenation in prompt definition to fix invalid token error"},{"hash":"1ad537f","date":"2026-11-06 16:33","message":"fix(ai-service): upgrade json parser with state-machine for internal quotes and newlines"},{"hash":"bce01b7","date":"2026-11-06 16:06","message":"feat(ui): remove manual page/quiz count fields from package modal and adopt smart auto-generation standards"},{"hash":"24186a6","date":"2026-11-06 15:54","message":"build: re-bundle index.html and update service worker after merging syntax fixes from remote upload"},{"hash":"0b4a077","date":"2026-11-06 15:43","message":"Add files via upload"}];
+window.APP_UPDATES_HISTORY = [{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"},{"hash":"c1d5ab9","date":"2026-11-07 11:43","message":"feat(lectures): add selective clear modal for educational package with transcript protection"},{"hash":"2a73cb4","date":"2026-11-07 11:26","message":"fix(parser): replace fragile regex JSON parser with bulletproof state-aware scanner for unescaped newlines and quotes"},{"hash":"7c74500","date":"2026-11-07 11:17","message":"fix(ai-service): upgrade to gemini-3.8-flash as recommended by Google and ban deprecated 2.5/1.5 models"},{"hash":"9db47c7","date":"2026-11-07 11:14","message":"fix(lectures): display session badge only for dates with multiple sessions"},{"hash":"8e7ae07","date":"2026-11-07 11:08","message":"perf(ai-service): prioritize gemini-flash-latest and extend timeout to 150s for comprehensive lectures"},{"hash":"cda5f71","date":"2026-11-07 11:03","message":"Update publish status logic and display \u0027content currently unavailable\u0027 message when empty"},{"hash":"2d7cc07","date":"2026-11-07 10:51","message":"Remove summaries and quizzes except for Lecture 1 (Dr. Magdy Isaac) and preserve all transcripts"},{"hash":"2029b70","date":"2026-11-07 10:39","message":"perf(ai-service): extend model timeout to 90s to accommodate comprehensive multi-section guides"},{"hash":"91e08d1","date":"2026-11-06 20:45","message":"fix(ai-service): lock candidate models to verified account flash models (2.5-flash and flash-latest)"},{"hash":"969d97a","date":"2026-11-06 20:33","message":"feat(ai-service): constrain model fallback to exactly 2 tiers with smart 2s high-demand backoff"},{"hash":"a65dfdf","date":"2026-11-06 19:54","message":"feat(ai-service): implement organic high-yield architecture with flash prioritization and 45s timeout"},{"hash":"6670d18","date":"2026-11-06 18:49","message":"feat(emergency): add standalone emergency safe reader for library, curriculum, and lectures"},{"hash":"1291860","date":"2026-11-06 17:06","message":"fix(syntax): correct string concatenation in prompt definition to fix invalid token error"},{"hash":"1ad537f","date":"2026-11-06 16:33","message":"fix(ai-service): upgrade json parser with state-machine for internal quotes and newlines"},{"hash":"bce01b7","date":"2026-11-06 16:06","message":"feat(ui): remove manual page/quiz count fields from package modal and adopt smart auto-generation standards"},{"hash":"24186a6","date":"2026-11-06 15:54","message":"build: re-bundle index.html and update service worker after merging syntax fixes from remote upload"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1796030355",
-  buildTime: "2026-11-30T09:19:15",
+  version: "1.2.1796030924",
+  buildTime: "2026-11-30T09:28:44",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -20656,6 +20656,395 @@ window.APP_UTILS.getPersistentAudioElement = function() {
   }
 };
 
+
+// Module: components/AutoUpdateWatcher.js
+// مكون مراقبة التحديثات التلقائية وفحص الإصدارات الجديدة
+(function() {
+  // تسجيل توقيت فتح التطبيق لأول مرة لحساب مهلة الـ 8 ثوانٍ
+  if (!window.__appLoadTime) {
+    window.__appLoadTime = Date.now();
+  }
+
+  window.AutoUpdateWatcher = function() {
+    var [updateAvailable, setUpdateAvailable] = React.useState(false);
+    var [showUpdatedToast, setShowUpdatedToast] = React.useState(false);
+    var [isUpdating, setIsUpdating] = React.useState(false);
+
+    // مفاتيح الذاكرة المحلية
+    var KEY_LAST_ASSET = "app_last_asset_src";
+    var KEY_JUST_UPDATED = "app_just_updated_at";
+    var KEY_AUTO_GUARD = "app_auto_reload_guard_at";
+
+    // 1. تحديد بصمة النسخة الحالية عند التشغيل
+    var getLocalFingerprint = function() {
+      try {
+        var scriptEl = document.querySelector('script[src*="assets/"]');
+        var linkEl = document.querySelector('link[rel="stylesheet"][href*="assets/"]');
+        var jsSrc = scriptEl ? scriptEl.getAttribute("src") : "";
+        var cssSrc = linkEl ? linkEl.getAttribute("href") : "";
+        var initialSrc = (jsSrc + "|" + cssSrc).trim();
+
+        // في حال توفر مسار الأصول مثل تطبيقات فيت وويب باك
+        if (initialSrc.indexOf("assets/") !== -1) {
+          return { type: "assets", val: initialSrc };
+        }
+
+        // في حال كان التطبيق مجمعاً كملف واحد عبر سكريبت البناء
+        if (window.APP_CONFIG && window.APP_CONFIG.version) {
+          return { type: "version", val: window.APP_CONFIG.version + "|" + (window.APP_CONFIG.buildTime || "") };
+        }
+
+        var metaVer = document.querySelector('meta[name="app-version"]');
+        if (metaVer && metaVer.content) {
+          return { type: "meta", val: metaVer.content };
+        }
+      } catch (e) {
+        console.warn("[AutoUpdate] Error reading local fingerprint:", e);
+      }
+      return { type: "default", val: "v1" };
+    };
+
+    // 2. تطبيق التحديث الفعلي
+    var applyUpdate = function(isAuto) {
+      if (isUpdating) return;
+      setIsUpdating(true);
+      try {
+        var now = Date.now().toString();
+        localStorage.setItem(KEY_JUST_UPDATED, now);
+        if (isAuto) {
+          localStorage.setItem(KEY_AUTO_GUARD, now);
+        }
+
+        // إشعار مشغل الخدمة بتجاوز الانتظار
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+        }
+
+        // تفريغ ذاكرة الكاش بالكامل للمتصفح
+        if (window.caches && caches.keys) {
+          caches.keys().then(function(keys) {
+            return Promise.all(
+              keys.map(function(k) { return caches.delete(k); })
+            );
+          }).catch(function(e) {
+            console.warn("[AutoUpdate] Cache clear error:", e);
+          }).finally(function() {
+            proceedRedirect();
+          });
+        } else {
+          proceedRedirect();
+        }
+      } catch (e) {
+        console.warn("[AutoUpdate] Apply update error:", e);
+        proceedRedirect();
+      }
+
+      function proceedRedirect() {
+        try {
+          var targetUrl = new URL(window.location.href);
+          targetUrl.searchParams.set('_v', Date.now().toString());
+          targetUrl.searchParams.delete('_updateCheck');
+          window.location.href = targetUrl.toString();
+        } catch (err) {
+          window.location.reload();
+        }
+      }
+    };
+
+    // 3. التحقق من توفر تحديث عند الخادم
+    var checkForUpdate = function() {
+      if (updateAvailable || isUpdating) return;
+
+      var current = getLocalFingerprint();
+      var checkUrl = '/?_updateCheck=' + Date.now();
+
+      fetch(checkUrl, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
+        }
+      })
+      .then(function(res) {
+        if (!res.ok) throw new Error("Network response not ok");
+        return res.text();
+      })
+      .then(function(htmlText) {
+        if (!htmlText) return;
+
+        var hasUpdate = false;
+
+        if (current.type === "assets") {
+          var jsMatch = htmlText.match(/<script[^>]+src=["']([^"']*assets\/[^"']+)["']/i);
+          var cssMatch = htmlText.match(/<link[^>]+href=["']([^"']*assets\/[^"']+)["']/i);
+          var remoteJs = jsMatch ? jsMatch[1] : "";
+          var remoteCss = cssMatch ? cssMatch[1] : "";
+          var remoteSrc = (remoteJs + "|" + remoteCss).trim();
+
+          if (remoteSrc && remoteSrc.indexOf("assets/") !== -1 && remoteSrc !== current.val) {
+            hasUpdate = true;
+          }
+        } else {
+          var verMatch = htmlText.match(/version:\s*["']([^"']+)["']/);
+          var remoteVer = verMatch ? verMatch[1] : "";
+          var buildTimeMatch = htmlText.match(/buildTime:\s*["']([^"']+)["']/);
+          var remoteBuildTime = buildTimeMatch ? buildTimeMatch[1] : "";
+          var remoteVal = (remoteVer + "|" + remoteBuildTime).trim();
+
+          if (remoteVal && remoteVal !== "|" && remoteVal !== current.val) {
+            hasUpdate = true;
+          }
+        }
+
+        // فحص مكمل لملف الإصدار
+        if (!hasUpdate) {
+          fetch('/version.json?_t=' + Date.now(), {
+            cache: 'no-store',
+            headers: { 'Cache-Control': 'no-cache' }
+          })
+          .then(function(vRes) {
+            if (vRes.ok) return vRes.json();
+            return null;
+          })
+          .then(function(vData) {
+            if (vData && vData.version) {
+              var currentVer = window.APP_CONFIG && window.APP_CONFIG.version ? window.APP_CONFIG.version : "";
+              if (currentVer && vData.version !== currentVer) {
+                handleUpdateFound();
+              }
+            }
+          })
+          .catch(function() {});
+        } else {
+          handleUpdateFound();
+        }
+      })
+      .catch(function(err) {
+        console.debug("[AutoUpdate] Check skipped:", err);
+      });
+    };
+
+    // معالجة اكتشاف التحديث والتفريق بين أول 8 ثوانٍ والعمل المتقدم
+    var handleUpdateFound = function() {
+      var timeSinceLoad = Date.now() - (window.__appLoadTime || Date.now());
+      var isEarly = timeSinceLoad < 8000;
+
+      var lastGuard = parseInt(localStorage.getItem(KEY_AUTO_GUARD) || '0', 10);
+      var canAutoReload = (Date.now() - lastGuard) > 60000;
+
+      if (isEarly && canAutoReload) {
+        console.log("[AutoUpdate] Early update detected. Applying auto-reload...");
+        applyUpdate(true);
+      } else {
+        console.log("[AutoUpdate] Mid-session update detected. Showing banner...");
+        setUpdateAvailable(true);
+      }
+    };
+
+    // 4. التأثير الأولي عند تحميل المكون
+    React.useEffect(function() {
+      // أ. فحص رسالة التأكيد بعد إعادة التحميل السابقة
+      try {
+        var justUpdated = localStorage.getItem(KEY_JUST_UPDATED);
+        if (justUpdated) {
+          var updatedTime = parseInt(justUpdated, 10);
+          if (Date.now() - updatedTime < 30000) {
+            localStorage.removeItem(KEY_JUST_UPDATED);
+            setShowUpdatedToast(true);
+          } else {
+            localStorage.removeItem(KEY_JUST_UPDATED);
+          }
+        }
+
+        // تنظيف عنوان المتصفح من معاملات كسر الكاش
+        var url = new URL(window.location.href);
+        if (url.searchParams.has('_v') || url.searchParams.has('_updateCheck')) {
+          url.searchParams.delete('_v');
+          url.searchParams.delete('_updateCheck');
+          try {
+            window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+          } catch (e) {}
+        }
+      } catch (e) {
+        console.warn("[AutoUpdate] Init check error:", e);
+      }
+
+      // ب. فحص بصمة النسخة الحالية ومقارنتها بالذاكرة المحلية
+      try {
+        var cur = getLocalFingerprint();
+        var lastAsset = localStorage.getItem(KEY_LAST_ASSET);
+        if (cur && cur.val) {
+          if (lastAsset && lastAsset !== cur.val) {
+            setShowUpdatedToast(true);
+          }
+          localStorage.setItem(KEY_LAST_ASSET, cur.val);
+        }
+      } catch (e) {}
+
+      // جـ. إخفاء رسالة التأكيد تلقائياً بعد 4.5 ثوانٍ
+      var toastTimer = null;
+      if (showUpdatedToast) {
+        toastTimer = setTimeout(function() {
+          setShowUpdatedToast(false);
+        }, 4500);
+      }
+
+      // د. جدولة فحوصات الخادم
+      // 1) فحص فوري بعد 500 مللي ثانية
+      var t1 = setTimeout(function() {
+        checkForUpdate();
+      }, 500);
+
+      // 2) فحص متابعة بعد 30 ثانية
+      var t2 = setTimeout(function() {
+        checkForUpdate();
+      }, 30000);
+
+      // 3) فحص دوري كل دقيقتين
+      var interval = setInterval(function() {
+        checkForUpdate();
+      }, 120000);
+
+      // 4) فحص فوري عند عودة المستخدم للتطبيق
+      var handleVisibilityChange = function() {
+        if (document.visibilityState === 'visible') {
+          checkForUpdate();
+        }
+      };
+      var handleFocus = function() {
+        checkForUpdate();
+      };
+
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('focus', handleFocus);
+
+      return function() {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearInterval(interval);
+        if (toastTimer) clearTimeout(toastTimer);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('focus', handleFocus);
+      };
+    }, [showUpdatedToast]);
+
+    // عرض واجهة المستخدم
+    var h = React.createElement;
+
+    // 1. شريط التأكيد العلوي الأنيق بعد التحديث
+    var renderUpdatedToast = function() {
+      if (!showUpdatedToast) return null;
+      return h(
+        "div",
+        {
+          className: "fixed top-3 inset-x-3 sm:inset-x-auto sm:right-6 sm:max-w-md z-[99999] pointer-events-auto transition-all transform animate-fade-in duration-300",
+          role: "alert",
+          dir: "rtl"
+        },
+        h(
+          "div",
+          {
+            className: "flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-emerald-600/95 dark:bg-emerald-700/95 text-white shadow-xl backdrop-blur-md border border-emerald-400/30 text-sm font-medium font-cairo"
+          },
+          h(
+            "div",
+            { className: "flex items-center gap-2.5 min-w-0" },
+            h("span", { className: "text-lg shrink-0" }, "✨"),
+            h("span", { className: "truncate font-semibold" }, "تم تحديث التطبيق لأحدث نسخة")
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setShowUpdatedToast(false); },
+              className: "shrink-0 p-1 rounded-lg text-emerald-100 hover:text-white hover:bg-emerald-500/30 transition-colors text-xs font-bold",
+              title: "إغلاق"
+            },
+            "✕"
+          )
+        )
+      );
+    };
+
+    // 2. بطاقة تنبيه التحديث العائمة أسفل الشاشة
+    var renderUpdateCard = function() {
+      if (!updateAvailable) return null;
+      return h(
+        "div",
+        {
+          className: "fixed bottom-4 inset-x-3 sm:inset-x-auto sm:right-6 sm:w-96 z-[99999] pointer-events-auto transition-all transform animate-bounce-in",
+          role: "dialog",
+          dir: "rtl"
+        },
+        h(
+          "div",
+          {
+            className: "bg-slate-900/95 dark:bg-slate-900/95 text-white border border-slate-700 shadow-2xl rounded-2xl p-4 backdrop-blur-lg flex flex-col gap-3 font-cairo"
+          },
+          h(
+            "div",
+            { className: "flex items-start justify-between gap-3" },
+            h(
+              "div",
+              { className: "flex items-center gap-2.5" },
+              h(
+                "div",
+                { className: "w-9 h-9 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center text-lg shrink-0" },
+                "🚀"
+              ),
+              h(
+                "div",
+                null,
+                h("h4", { className: "font-bold text-sm text-slate-100" }, "تحديث جديد متوفر"),
+                h("p", { className: "text-xs text-slate-400 mt-0.5 leading-relaxed" }, "تتوفر نسخة جديدة ومحسنة جاهزة للتثبيت فوراً.")
+              )
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setUpdateAvailable(false); },
+                className: "text-slate-400 hover:text-slate-200 text-xs p-1 rounded-md transition-colors",
+                title: "إغلاق"
+              },
+              "✕"
+            )
+          ),
+          h(
+            "div",
+            { className: "flex items-center justify-end gap-2 pt-1 border-t border-slate-800" },
+            h(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setUpdateAvailable(false); },
+                className: "px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              },
+              "لاحقاً"
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                disabled: isUpdating,
+                onClick: function() { applyUpdate(false); },
+                className: "px-4 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 active:scale-95 text-white transition-all shadow-md shadow-blue-600/30 flex items-center gap-1.5"
+              },
+              isUpdating ? "جارِ التحديث..." : "تحديث الآن ⚡"
+            )
+          )
+        )
+      );
+    };
+
+    return h(
+      React.Fragment,
+      null,
+      renderUpdatedToast(),
+      renderUpdateCard()
+    );
+  };
+})();
 
 // Module: components/SplashScreen.js
 // مكون شاشة البداية والترحيب الأنيقة (Splash Screen)
@@ -47619,32 +48008,46 @@ function App() {
     }
   };
 
+  // مكون مراقبة وفحص التحديثات التلقائية يعمل دائماً في الخلفية
+  var autoUpdateElement = (window.AutoUpdateWatcher) ? React.createElement(window.AutoUpdateWatcher, null) : null;
+
   // شاشة البداية والترحيب بآية اليوم ومؤشر التحميل لمدة 5 ثوانٍ
   if (showSplash) {
-    return React.createElement(window.SplashScreen, {
-      onFinish: function() {
-        setShowSplash(false);
-      }
-    });
+    return React.createElement(
+      React.Fragment,
+      null,
+      autoUpdateElement,
+      React.createElement(window.SplashScreen, {
+        onFinish: function() {
+          setShowSplash(false);
+        }
+      })
+    );
   }
 
   // حائط الصد الأمني: إذا لم يسجل المستخدم دخوله، تظهر شاشة الدخول الإلزامية
   if (!currentUser) {
     return React.createElement(
-      "div",
-      { className: "min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-3 font-cairo" },
-      React.createElement(window.AuthModal, {
-        isOpen: true,
-        isBlocking: true,
-        onClose: null,
-        onLoginSuccess: handleLoginSuccess
-      })
+      React.Fragment,
+      null,
+      autoUpdateElement,
+      React.createElement(
+        "div",
+        { className: "min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-3 font-cairo" },
+        React.createElement(window.AuthModal, {
+          isOpen: true,
+          isBlocking: true,
+          onClose: null,
+          onLoginSuccess: handleLoginSuccess
+        })
+      )
     );
   }
 
   return React.createElement(
     "div",
     { className: "min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-cairo" },
+    autoUpdateElement,
 
     React.createElement(window.Sidebar, {
       activeTab: activeTab,

@@ -885,32 +885,46 @@ function App() {
     }
   };
 
+  // مكون مراقبة وفحص التحديثات التلقائية يعمل دائماً في الخلفية
+  var autoUpdateElement = (window.AutoUpdateWatcher) ? React.createElement(window.AutoUpdateWatcher, null) : null;
+
   // شاشة البداية والترحيب بآية اليوم ومؤشر التحميل لمدة 5 ثوانٍ
   if (showSplash) {
-    return React.createElement(window.SplashScreen, {
-      onFinish: function() {
-        setShowSplash(false);
-      }
-    });
+    return React.createElement(
+      React.Fragment,
+      null,
+      autoUpdateElement,
+      React.createElement(window.SplashScreen, {
+        onFinish: function() {
+          setShowSplash(false);
+        }
+      })
+    );
   }
 
   // حائط الصد الأمني: إذا لم يسجل المستخدم دخوله، تظهر شاشة الدخول الإلزامية
   if (!currentUser) {
     return React.createElement(
-      "div",
-      { className: "min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-3 font-cairo" },
-      React.createElement(window.AuthModal, {
-        isOpen: true,
-        isBlocking: true,
-        onClose: null,
-        onLoginSuccess: handleLoginSuccess
-      })
+      React.Fragment,
+      null,
+      autoUpdateElement,
+      React.createElement(
+        "div",
+        { className: "min-h-screen bg-slate-900 text-slate-100 flex items-center justify-center p-3 font-cairo" },
+        React.createElement(window.AuthModal, {
+          isOpen: true,
+          isBlocking: true,
+          onClose: null,
+          onLoginSuccess: handleLoginSuccess
+        })
+      )
     );
   }
 
   return React.createElement(
     "div",
     { className: "min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-cairo" },
+    autoUpdateElement,
 
     React.createElement(window.Sidebar, {
       activeTab: activeTab,

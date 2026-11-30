@@ -1,5 +1,5 @@
 // Service Worker for Counseling Study Platform PWA
-const CACHE_NAME = 'counseling-pwa-v1796030355';
+const CACHE_NAME = 'counseling-pwa-v1796030924';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -29,6 +29,12 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('google') ||
     url.hostname.includes('hf.space')
   ) {
+    return;
+  }
+
+  // استثناء طلبات فحص التحديثات وكسر الكاش وملف الإصدار لتمر إلى الشبكة فوراً دون أي تخزين
+  if (url.searchParams.has('_updateCheck') || url.searchParams.has('_v') || url.pathname === '/version.json') {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
     return;
   }
 
@@ -87,6 +93,9 @@ self.addEventListener('notificationclick', (event) => {
 
 // استلام ومزامنة قائمة المحاضرات من التطبيق لتخزينها في الكاش المخصص للتنبيهات
 self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
   if (event.data && event.data.type === 'SYNC_ZOOM_LECTURES') {
     const lectures = event.data.lectures;
     if (Array.isArray(lectures)) {

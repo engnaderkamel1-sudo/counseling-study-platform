@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$Watch
 )
 
@@ -31,6 +31,7 @@ function Build-App {
         "services/edgeTtsService.js",
         "utils/helpers.js",
         "utils/embedHelpers.js",
+        "components/AutoUpdateWatcher.js",
         "components/SplashScreen.js",
         "components/Sidebar.js",
         "components/Header.js",
@@ -130,6 +131,18 @@ function Build-App {
             [System.IO.File]::WriteAllText($tempPub, $finalHtml, $utf8NoBom)
             Move-Item -Path $tempPub -Destination (Join-Path $publicDir "index.html") -Force
         }
+    }
+
+    # توليد ملف بصمة الإصدار الخفيف version.json لدعم الفحص اللحظي السريع
+    $versionObj = [PSCustomObject]@{
+        version = "1.2." + $buildTimestamp
+        buildTime = $buildIso
+        buildTimestamp = $buildTimestamp
+    }
+    $versionJson = ($versionObj | ConvertTo-Json -Compress)
+    [System.IO.File]::WriteAllText((Join-Path $appDir "version.json"), $versionJson, $utf8NoBom)
+    if (Test-Path $publicDir) {
+        [System.IO.File]::WriteAllText((Join-Path $publicDir "version.json"), $versionJson, $utf8NoBom)
     }
 
     # تحديث رقم كاش الـ Service Worker فوراً مع كل بناء لتحديث المتصفح تلقائياً

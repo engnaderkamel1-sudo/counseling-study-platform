@@ -16,50 +16,50 @@ window.CloudSyncService = {
       }
     };
 
-    // 1. جلب فوري ومباشر وسريع جداً عبر REST API يدعم الترقيم وتعدد الصفحات (Pagination)
+    // 1. جلب فوري ومباشر وسريع جداً عبر REST API يدعم الترقيم وتعدد الصفحات (Pagination) مع مهلة مستقلة لكل صفحة
     var fetchRestLectures = function(retryCount) {
-      var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 15000) : null;
       var fetchOpts = {
         cache: "no-store",
         headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
       };
       var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
       var baseUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures?key=" + apiKey + "&pageSize=100";
-      if (controller) fetchOpts.signal = controller.signal;
 
       var allDocs = [];
       var fetchPage = function(pageToken) {
+        var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 20000) : null;
+        var pageOpts = Object.assign({}, fetchOpts);
+        if (controller) pageOpts.signal = controller.signal;
         var pageUrl = pageToken ? (baseUrl + "&pageToken=" + encodeURIComponent(pageToken)) : baseUrl;
-        return fetch(pageUrl, fetchOpts)
+
+        return fetch(pageUrl, pageOpts)
           .then(function(res) {
+            if (timeoutId) clearTimeout(timeoutId);
             if (!res.ok) throw new Error("HTTP " + res.status);
             return res.json();
           })
           .then(function(data) {
-            if (data && Array.isArray(data.documents)) {
+            if (data && Array.isArray(data.documents) && data.documents.length > 0) {
               allDocs = allDocs.concat(data.documents);
+              var partialList = allDocs.map(function(d) { return self.parseFirestoreDoc(d); }).filter(function(l) { return !l.isDeleted; });
+              if (partialList.length > 0) {
+                handleUpdate(partialList);
+              }
             }
             if (data && data.nextPageToken) {
               return fetchPage(data.nextPageToken);
             }
             return allDocs;
+          })
+          .catch(function(errPage) {
+            if (timeoutId) clearTimeout(timeoutId);
+            throw errPage;
           });
       };
 
       fetchPage(null)
-        .then(function(docs) {
-          if (timeoutId) clearTimeout(timeoutId);
-          if (Array.isArray(docs) && docs.length > 0) {
-            var restList = docs.map(function(d) { return self.parseFirestoreDoc(d); });
-            restList = restList.filter(function(l) { return !l.isDeleted; });
-            if (restList.length > 0) {
-              handleUpdate(restList);
-            }
-          }
-        })
         .catch(function(errRest) {
-          if (timeoutId) clearTimeout(timeoutId);
           console.warn("Direct REST lectures fetch notice:", errRest && errRest.message);
           // إعادة محاولة واحدة سريعة إذا لم يكن قد تم تسليم أي بيانات بعد
           if (!hasDelivered && (retryCount || 0) < 2) {
@@ -107,14 +107,66 @@ window.CloudSyncService = {
     };
   },
 
-  // حفظ أو تعديل محاضرة سحابياً
-  saveLecture: function(lecture) {
-    if (!window.db) return Promise.resolve();
+  // جلب مستند محاضرة واحدة مباشرة من فايربيز لضمان اكتمال التفريغ والبيانات فوراً
+  fetchLectureById: async function(lectureId) {
+    if (!lectureId) return null;
+    var self = this;
+    try {
+      if (window.db) {
+        var snap = await window.db.collection("lectures").doc(lectureId).get();
+        if (snap && snap.exists) {
+          return Object.assign({ id: snap.id }, snap.data());
+        }
+      }
+    } catch (eDb) {}
+    try {
+      var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
+      var url = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures/" + encodeURIComponent(lectureId) + "?key=" + apiKey;
+      var resp = await fetch(url, { cache: "no-store" });
+      if (resp.ok) {
+        var doc = await resp.json();
+        return self.parseFirestoreDoc(doc);
+      }
+    } catch (eRest) {}
+    return null;
+  },
+
+  // حفظ أو تعديل محاضرة سحابياً مع درع حماية صارم يمنع مسح التفريغ أو الملخص أو الكويز بقيم فارغة
+  saveLecture: function(lecture, options) {
+    if (!window.db || !lecture) return Promise.resolve();
+    var opts = options || {};
     var docId = lecture.id || ("lec-" + Date.now());
-    var data = Object.assign({}, lecture, {
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    return window.db.collection("lectures").doc(docId).set(data, { merge: true });
+    var cleanData = this.sanitizeForFirestore(lecture) || {};
+    cleanData.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+
+    // درع حماية التفريغ النصي: يُمنع مسح التفريغ في السحابة بقيمة فارغة إلا بتصريح صريح allowEmptyTranscript
+    if (opts.allowEmptyTranscript !== true) {
+      if (!cleanData.transcript || !String(cleanData.transcript).trim()) delete cleanData.transcript;
+      if (!cleanData.transcriptText || !String(cleanData.transcriptText).trim()) delete cleanData.transcriptText;
+    }
+
+    // درع حماية الدليل الدراسي والمخططات: يُمنع مسحها بقيمة فارغة إلا بتصريح صريح allowEmptySummary
+    if (opts.allowEmptySummary !== true) {
+      if (!cleanData.writtenSummary || !String(cleanData.writtenSummary).trim()) delete cleanData.writtenSummary;
+      if (!cleanData.summaryData) delete cleanData.summaryData;
+      if (!cleanData.summaryDataJson || !String(cleanData.summaryDataJson).trim()) delete cleanData.summaryDataJson;
+      if (!cleanData.visualsData) delete cleanData.visualsData;
+      if (!cleanData.visualsDataJson || !String(cleanData.visualsDataJson).trim()) delete cleanData.visualsDataJson;
+    }
+
+    // درع حماية الكويز: يُمنع مسح مصفوفة الأسئلة بقائمة فارغة إلا بتصريح صريح allowEmptyQuiz
+    if (opts.allowEmptyQuiz !== true) {
+      if (!Array.isArray(cleanData.quizQuestions) || cleanData.quizQuestions.length === 0) {
+        delete cleanData.quizQuestions;
+      }
+    }
+
+    // حماية رابط الفيديو من المسح العرضي
+    if (opts.allowEmptyMedia !== true) {
+      if (!cleanData.mediaUrl || !String(cleanData.mediaUrl).trim()) delete cleanData.mediaUrl;
+    }
+
+    return window.db.collection("lectures").doc(docId).set(cleanData, { merge: true });
   },
 
   // حفظ موضع الاستماع فقط (ثانية التوقف) لتوفير الباندويث

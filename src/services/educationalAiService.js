@@ -1305,10 +1305,16 @@
 
       // الخطوة 1: الدليل الدراسي المصور (الملخص الموسع مع المخططات البصرية المدمجة سياقياً)
       if (selected.summary !== false) {
-        if (activeCkpt && activeCkpt.summaryDone && options.existingSummary) {
+        var canReuseSummary = resumeFromCheckpoint &&
+          options.existingSummary &&
+          Array.isArray(options.existingSummary.sections) &&
+          options.existingSummary.sections.length > 0 &&
+          ((activeCkpt && activeCkpt.summaryDone) || options.skipSummaryIfExists);
+
+        if (canReuseSummary) {
           output.summary = options.existingSummary;
           if (onProgress) {
-            onProgress(75, "تم استرجاع الدليل الدراسي المحفوظ مسبقاً، جاري الانتقال للكويز...", { stepKey: "save_summary", isLongLecture: isLongLecture, resumed: true });
+            onProgress(75, "تم اعتماد الدليل الدراسي المحفوظ مسبقاً، جاري الانتقال مباشرة للكويز...", { stepKey: "save_summary", isLongLecture: isLongLecture, resumed: true });
           }
         } else {
           if (onProgress) {
