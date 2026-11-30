@@ -1091,18 +1091,52 @@
         var targetTotal = secList.length * 2;
 
         // إذا كان عدد النقاط أكبر من 4 (تتطلب أكثر من 8 أسئلة)،
-        // نقسم التوليد إلى دفعتين متوازيتين لنضمن سؤالين لكل نقطة بدون إجهاد النموذج
+        // نقسم التوليد إلى دفعتين متتاليتين مع فاصل تهدئة وحفظ مرحلي لمنع ذروة الضغط على الخادم
         if (secList.length > 4) {
           var mid = Math.ceil(secList.length / 2);
           var batch1Sections = secList.slice(0, mid);
           var batch2Sections = secList.slice(mid);
+          var ckpt = options.checkpoint || null;
+          var saveCkpt = (typeof options.onCheckpointUpdate === "function") ? options.onCheckpointUpdate : null;
+          var onQuizProgress = (typeof options.onProgress === "function") ? options.onProgress : null;
 
-          var results = await Promise.all([
-            window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch1Sections, 1, options),
-            window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch2Sections, (batch1Sections.length * 2) + 1, options)
-          ]);
+          var batch1Questions = null;
+          if (ckpt && Array.isArray(ckpt.quizBatch1) && ckpt.quizBatch1.length > 0) {
+            batch1Questions = ckpt.quizBatch1;
+            if (onQuizProgress) {
+              onQuizProgress("تم استرجاع الدفعة 1/2 من أسئلة الكويز المحفوظة، جاري الانتقال للدفعة 2/2...", { stepKey: "quiz", percent: 88, resumed: true });
+            }
+          } else {
+            if (onQuizProgress) {
+              onQuizProgress("جاري صياغة الدفعة 1/2 من أسئلة الكويز التفاعلي (" + (batch1Sections.length * 2) + " أسئلة)...", { stepKey: "quiz", percent: 82 });
+            }
+            batch1Questions = await window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch1Sections, 1, options);
+            if (saveCkpt && Array.isArray(batch1Questions) && batch1Questions.length > 0) {
+              saveCkpt({ quizBatch1: batch1Questions });
+            }
+            // استراحة قصيرة بين الدفعتين لتجنب ضغط الطلبات المتزامنة على جوجل
+            if (options.signal && options.signal.aborted) {
+              var cancelErr = new Error("تم إيقاف عملية التوليد بناءً على طلبك.");
+              cancelErr.name = "AbortError";
+              cancelErr.isUserCancelled = true;
+              throw cancelErr;
+            }
+            await new Promise(function(resolve) { setTimeout(resolve, 1500); });
+          }
 
-          var merged = (results[0] || []).concat(results[1] || []);
+          if (options.signal && options.signal.aborted) {
+            var cancelErr2 = new Error("تم إيقاف عملية التوليد بناءً على طلبك.");
+            cancelErr2.name = "AbortError";
+            cancelErr2.isUserCancelled = true;
+            throw cancelErr2;
+          }
+
+          if (onQuizProgress) {
+            onQuizProgress("جاري صياغة الدفعة 2/2 من أسئلة الكويز التفاعلي (" + (batch2Sections.length * 2) + " أسئلة)...", { stepKey: "quiz", percent: 90 });
+          }
+          var batch2Questions = await window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch2Sections, (batch1Sections.length * 2) + 1, options);
+
+          var merged = (batch1Questions || []).concat(batch2Questions || []);
           merged.forEach(function(q, i) {
             q.id = "q-" + (i + 1);
           });
@@ -1314,13 +1348,20 @@
           onProgress(82, "جاري صياغة أسئلة الكويز التفاعلي عضوياً (سؤالان لكل محور: " + organicQuizCount + " أسئلة)...", { stepKey: "quiz", isLongLecture: isLongLecture });
         }
         try {
+          var quizCallOpts = Object.assign({}, callOpts, {
+            onProgress: function(qMsg, qMeta) {
+              if (!onProgress) return;
+              var qPct = (qMeta && typeof qMeta.percent === "number") ? qMeta.percent : 85;
+              onProgress(qPct, qMsg, { stepKey: "quiz", isLongLecture: isLongLecture });
+            }
+          });
           output.quiz = await window.EducationalAIService.generateQuizOnly(
             lectureTitle,
             lectureContent,
             organicQuizCount,
             customInstructions,
             secList,
-            callOpts
+            quizCallOpts
           );
 
           if (typeof options.onStepSuccess === "function") {

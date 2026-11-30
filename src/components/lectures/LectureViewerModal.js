@@ -2654,7 +2654,12 @@ window.LectureViewerModal = function(props) {
           if (Array.isArray(savedCheckpoint.sectionsPart2) && savedCheckpoint.sectionsPart2.length > 0) doneParts.push("النصف ٢");
           if (savedCheckpoint.summaryDone) {
             doneParts = ["الدليل الدراسي كاملاً"];
-            nextStageLabel = "الانتقال مباشرة لأسئلة الكويز (٨٢٪)";
+            if (Array.isArray(savedCheckpoint.quizBatch1) && savedCheckpoint.quizBatch1.length > 0) {
+              doneParts.push("الدفعة ١ من الكويز");
+              nextStageLabel = "الانتقال مباشرة للدفعة ٢ من الكويز (٩٠٪)";
+            } else {
+              nextStageLabel = "الانتقال مباشرة لأسئلة الكويز (٨٢٪)";
+            }
           } else if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) {
             nextStageLabel = "البدء مباشرة من النصف ٢ (٦٥٪)";
           } else if (savedCheckpoint.outline) {
