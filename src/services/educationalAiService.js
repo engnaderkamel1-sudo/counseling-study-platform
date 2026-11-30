@@ -49,6 +49,95 @@
       return "";
     },
 
+    // 1.5 نظام حفظ النقاط المرحلية واستئناف التوليد من حيث توقف (Checkpoint / Resume)
+    _normalizeLectureContent: function(lectureContent) {
+      if (typeof lectureContent !== "string") return "";
+      return lectureContent
+        .replace(/محاضرة\s+أونلاين\s+عبر\s+زووم\s*\([^)]*\)\s*[-–—]?/gi, "")
+        .replace(/عبر\s+زووم/gi, "")
+        .replace(/\(من\s+\d+\s+إلى\s+\d+\s+(مساءً|صباحاً|ظهراً)\)/gi, "")
+        .trim();
+    },
+
+    _computeContentHash: function(text) {
+      var str = String(text || "");
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return (h >>> 0).toString(16);
+    },
+
+    _getCheckpointKey: function(lectureId, lectureTitle) {
+      var rawId = (lectureId || lectureTitle || "default");
+      var safe = String(rawId).replace(/[^a-zA-Z0-9_\-]/g, "_");
+      if (safe.replace(/_/g, "").length === 0) {
+        safe = "h_" + window.EducationalAIService._computeContentHash(String(rawId));
+      }
+      return "counsel_pkg_ckpt_" + safe;
+    },
+
+    getPackageCheckpoint: function(lectureId, lectureContent, customInstructions, lectureTitle) {
+      try {
+        if (typeof localStorage === "undefined") return null;
+        var key = window.EducationalAIService._getCheckpointKey(lectureId, lectureTitle);
+        var raw = localStorage.getItem(key);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (!data || typeof data !== "object") return null;
+
+        var maxAgeMs = 7 * 24 * 60 * 60 * 1000;
+        if (data.updatedAt && (Date.now() - data.updatedAt) > maxAgeMs) {
+          localStorage.removeItem(key);
+          return null;
+        }
+
+        var normContent = window.EducationalAIService._normalizeLectureContent(lectureContent);
+        var expectedHash = window.EducationalAIService._computeContentHash(normContent + "|" + String(customInstructions || "").trim());
+        if (data.contentHash && data.contentHash !== expectedHash) {
+          return null;
+        }
+        return data;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    savePackageCheckpoint: function(lectureId, lectureContent, customInstructions, patch, lectureTitle) {
+      try {
+        if (typeof localStorage === "undefined") return;
+        var key = window.EducationalAIService._getCheckpointKey(lectureId, lectureTitle);
+        var normContent = window.EducationalAIService._normalizeLectureContent(lectureContent);
+        var contentHash = window.EducationalAIService._computeContentHash(normContent + "|" + String(customInstructions || "").trim());
+        var existing = {};
+        try {
+          var prevRaw = localStorage.getItem(key);
+          if (prevRaw) {
+            var prevObj = JSON.parse(prevRaw);
+            if (prevObj && prevObj.contentHash === contentHash) existing = prevObj;
+          }
+        } catch (ePrev) {}
+
+        var next = Object.assign({}, existing, patch || {}, {
+          version: 1,
+          contentHash: contentHash,
+          updatedAt: Date.now()
+        });
+        localStorage.setItem(key, JSON.stringify(next));
+      } catch (e) {
+        console.warn("Checkpoint save skipped:", e);
+      }
+    },
+
+    clearPackageCheckpoint: function(lectureId, lectureTitle) {
+      try {
+        if (typeof localStorage === "undefined") return;
+        var key = window.EducationalAIService._getCheckpointKey(lectureId, lectureTitle);
+        localStorage.removeItem(key);
+      } catch (e) {}
+    },
+
     // 2. محرك تنظيف وترميم JSON التلقائي فائق الصلابة والمتعدد الطبقات
     _cleanAndParseJson: function(rawText) {
       if (!rawText || typeof rawText !== "string") {
@@ -337,7 +426,9 @@
       }
 
       var lastError = "";
+      var prevSwitchReason = "";
       var hadServerPressure = false;
+      var timeoutMs = (typeof config.timeoutMs === "number" && config.timeoutMs >= 15000) ? config.timeoutMs : 90000;
       var userSignal = config.signal || null;
       var onModelAttempt = (typeof config.onModelAttempt === "function") ? config.onModelAttempt : null;
       var makeCancelledError = function() {
@@ -357,7 +448,8 @@
             onModelAttempt({
               modelName: modelName,
               attempt: i + 1,
-              totalAttempts: candidateModels.length
+              totalAttempts: candidateModels.length,
+              prevErrorReason: prevSwitchReason
             });
           } catch (cbErr) {}
         }
@@ -373,7 +465,7 @@
           var timeoutId = setTimeout(function() {
             timedOut = true;
             controller.abort();
-          }, 60000);
+          }, timeoutMs);
           var onUserAbort = function() { controller.abort(); };
           if (userSignal && typeof userSignal.addEventListener === "function") {
             userSignal.addEventListener("abort", onUserAbort, { once: true });
@@ -406,11 +498,13 @@
 
               if (!text) {
                 lastError = "استجابة فارغة من النموذج (" + modelName + (finishReason ? " - " + finishReason : "") + ")";
+                prevSwitchReason = "استجابة فارغة من النموذج السابق";
                 break;
               }
 
               if (finishReason === "SAFETY" || finishReason === "RECITATION" || finishReason === "PROHIBITED_CONTENT" || finishReason === "BLOCKLIST" || finishReason === "SPII") {
                 lastError = "تم حجب الاستجابة من النموذج (" + modelName + "): " + finishReason;
+                prevSwitchReason = "تصفية محتوى من النموذج السابق";
                 break;
               }
 
@@ -419,11 +513,13 @@
                   var parsedCheck = window.EducationalAIService._cleanAndParseJson(text);
                   if (parsedCheck && parsedCheck._wasTruncated && !config.allowTruncated) {
                     lastError = "انقطع رد النموذج (" + modelName + ") قبل الاكتمال (" + (finishReason || "TRUNCATED") + ")";
+                    prevSwitchReason = "انقطاع رد النموذج السابق قبل الاكتمال";
                     console.warn("Truncated JSON from model, trying next:", modelName, finishReason);
                     break;
                   }
                 } catch (jsonCheckErr) {
                   lastError = jsonCheckErr.message;
+                  prevSwitchReason = "خطأ في صيغة بيانات النموذج السابق";
                   console.warn("Invalid JSON from model, trying next:", modelName, finishReason, jsonCheckErr.message);
                   break;
                 }
@@ -441,6 +537,7 @@
 
               if (response.status === 404 && window.GeminiAIService && typeof window.GeminiAIService.invalidateModelsCache === "function") {
                 window.GeminiAIService.invalidateModelsCache();
+                prevSwitchReason = "النموذج السابق غير متوفر حالياً (٤٠٤)";
               }
 
               if (response.status === 400 && allowSchemaForAttempt && /schema|response_schema/i.test(errMsg)) {
@@ -453,9 +550,12 @@
               var isBusy = response.status === 503 || response.status === 429 || errMsg.includes("high demand") || errMsg.includes("quota");
               if (isBusy) {
                 hadServerPressure = true;
+                prevSwitchReason = "ضغط مؤقت على خوادم النموذج السابق (" + response.status + ")";
                 if (i < candidateModels.length - 1) {
-                  await new Promise(function(resolve) { setTimeout(resolve, 2000); });
+                  await new Promise(function(resolve) { setTimeout(resolve, 3000); });
                 }
+              } else if (response.status !== 404) {
+                prevSwitchReason = "تعذر استجابة النموذج السابق (" + response.status + ")";
               }
               break;
             }
@@ -469,11 +569,15 @@
             }
             if (netErr.name === "AbortError") {
               hadServerPressure = true;
+              prevSwitchReason = timedOut
+                ? "انتهاء مهلة الانتظار للنموذج السابق (" + Math.round(timeoutMs / 1000) + " ثانية)"
+                : "انقطاع الاتصال بالنموذج السابق";
               lastError = timedOut
-                ? ("استغرق النموذج وقتاً أطول من المتوقع (تجاوز 60 ثانية): " + modelName)
+                ? ("استغرق النموذج وقتاً أطول من المتوقع (تجاوز " + Math.round(timeoutMs / 1000) + " ثانية): " + modelName)
                 : ("تم قطع الاتصال مع النموذج: " + modelName);
             } else {
               if (netErr.message && netErr.message.includes("مفتاح API")) throw netErr;
+              prevSwitchReason = "خطأ اتصال بالنموذج السابق";
               lastError = netErr.message;
             }
             break;
@@ -575,26 +679,37 @@
           required: ["overview", "learningObjectives", "topics", "keyTakeaways", "glossary", "reflectionQuestions"]
         };
 
-        var outlineRaw = await window.EducationalAIService.callModel(
-          outlinePrompt,
-          "أنت مصمم مناهج تعليمية ومستشار في دراسات المشورة المسيحية. قم بالرد الحصري بهيكل JSON النقي المطلوب دون أي كود إضافي.",
-          {
-            maxOutputTokens: 8192,
-            temperature: 0.25,
-            responseMimeType: "application/json",
-            responseSchema: outlineSchema,
-            signal: options.signal,
-            onModelAttempt: options.onModelAttempt
+        var ckpt = options.checkpoint || null;
+        var saveCkpt = (typeof options.onCheckpointUpdate === "function") ? options.onCheckpointUpdate : null;
+        var outline = null;
+
+        if (ckpt && ckpt.outline && Array.isArray(ckpt.outline.topics) && ckpt.outline.topics.length >= 3) {
+          outline = ckpt.outline;
+          if (typeof onProgress === "function") {
+            onProgress("تم استرجاع خريطة المحاور المحفوظة مسبقاً، جاري المتابعة...", { stepKey: "outline", percent: 28, resumed: true });
           }
-        );
+        } else {
+          var outlineRaw = await window.EducationalAIService.callModel(
+            outlinePrompt,
+            "أنت مصمم مناهج تعليمية ومستشار في دراسات المشورة المسيحية. قم بالرد الحصري بهيكل JSON النقي المطلوب دون أي كود إضافي.",
+            {
+              maxOutputTokens: 8192,
+              temperature: 0.25,
+              responseMimeType: "application/json",
+              responseSchema: outlineSchema,
+              signal: options.signal,
+              onModelAttempt: options.onModelAttempt
+            }
+          );
 
-        var outline = window.EducationalAIService._cleanAndParseJson(outlineRaw);
-        var topics = Array.isArray(outline.topics) && outline.topics.length > 0 ? outline.topics : [];
-
-        if (topics.length < 3) {
-          throw new Error("تعذر استخراج خريطة محاور كافية لتغطية المحاضرة بالكامل؛ يرجى المحاولة مرة ثانية.");
+          outline = window.EducationalAIService._cleanAndParseJson(outlineRaw);
+          if (!Array.isArray(outline.topics) || outline.topics.length < 3) {
+            throw new Error("تعذر استخراج خريطة محاور كافية لتغطية المحاضرة بالكامل؛ يرجى المحاولة مرة ثانية.");
+          }
+          if (saveCkpt) saveCkpt({ outline: outline, isLongLecture: true });
         }
 
+        var topics = outline.topics;
         var mid = Math.ceil(topics.length / 2);
         var part1Topics = topics.slice(0, mid);
         var part2Topics = topics.slice(mid);
@@ -648,15 +763,37 @@
           return (parsedBatch && Array.isArray(parsedBatch.sections)) ? parsedBatch.sections : [];
         };
 
-        if (typeof onProgress === "function") {
-          onProgress("المرحلة 2/3: صياغة المتن والمخططات البصرية للنصف الأول من المحاور...", { stepKey: "summary_p1", percent: 45 });
+        var sectionsPart1 = null;
+        if (ckpt && Array.isArray(ckpt.sectionsPart1) && ckpt.sectionsPart1.length > 0) {
+          sectionsPart1 = ckpt.sectionsPart1;
+          if (typeof onProgress === "function") {
+            onProgress("تم استرجاع النصف الأول المحفوظ مسبقاً، جاري الانتقال للنصف الثاني...", { stepKey: "summary_p1", percent: 55, resumed: true });
+          }
+        } else {
+          if (typeof onProgress === "function") {
+            onProgress("المرحلة 2/3: صياغة المتن والمخططات البصرية للنصف الأول من المحاور...", { stepKey: "summary_p1", percent: 45 });
+          }
+          sectionsPart1 = await generateSectionsBatch(part1Topics);
+          if (saveCkpt && Array.isArray(sectionsPart1) && sectionsPart1.length > 0) {
+            saveCkpt({ sectionsPart1: sectionsPart1 });
+          }
         }
-        var sectionsPart1 = await generateSectionsBatch(part1Topics);
 
-        if (typeof onProgress === "function") {
-          onProgress("المرحلة 3/3: صياغة المتن والمخططات البصرية للنصف الثاني وخاتمة المحاضرة...", { stepKey: "summary_p2", percent: 65 });
+        var sectionsPart2 = null;
+        if (ckpt && Array.isArray(ckpt.sectionsPart2) && ckpt.sectionsPart2.length > 0) {
+          sectionsPart2 = ckpt.sectionsPart2;
+          if (typeof onProgress === "function") {
+            onProgress("تم استرجاع النصف الثاني المحفوظ مسبقاً، جاري التجميع والحفظ...", { stepKey: "summary_p2", percent: 70, resumed: true });
+          }
+        } else {
+          if (typeof onProgress === "function") {
+            onProgress("المرحلة 3/3: صياغة المتن والمخططات البصرية للنصف الثاني وخاتمة المحاضرة...", { stepKey: "summary_p2", percent: 65 });
+          }
+          sectionsPart2 = await generateSectionsBatch(part2Topics);
+          if (saveCkpt && Array.isArray(sectionsPart2) && sectionsPart2.length > 0) {
+            saveCkpt({ sectionsPart2: sectionsPart2 });
+          }
         }
-        var sectionsPart2 = await generateSectionsBatch(part2Topics);
 
         var combinedSections = sectionsPart1.concat(sectionsPart2);
 
@@ -1084,9 +1221,23 @@
       var customInstructions = (options.customInstructions || "").trim();
       var selected = options.selectedComponents || { summary: true, visuals: true, quiz: true };
       var isLongLecture = lectureContent.length > 18000;
+      var lectureId = options.lectureId || lectureTitle;
+      var resumeFromCheckpoint = options.resumeFromCheckpoint !== false;
+
+      if (!resumeFromCheckpoint) {
+        window.EducationalAIService.clearPackageCheckpoint(lectureId, lectureTitle);
+      }
+      var activeCkpt = resumeFromCheckpoint
+        ? window.EducationalAIService.getPackageCheckpoint(lectureId, lectureContent, customInstructions, lectureTitle)
+        : null;
+
       var callOpts = {
         signal: options.signal || null,
-        onModelAttempt: options.onModelAttempt || null
+        onModelAttempt: options.onModelAttempt || null,
+        checkpoint: activeCkpt,
+        onCheckpointUpdate: function(patch) {
+          window.EducationalAIService.savePackageCheckpoint(lectureId, lectureContent, customInstructions, patch, lectureTitle);
+        }
       };
 
       var output = {};
@@ -1096,54 +1247,62 @@
 
       // الخطوة 1: الدليل الدراسي المصور (الملخص الموسع مع المخططات البصرية المدمجة سياقياً)
       if (selected.summary !== false) {
-        if (onProgress) {
-          onProgress(18, "بدء إعداد الدليل الدراسي المصور والمخططات البصرية...", { stepKey: isLongLecture ? "outline" : "summary_full", isLongLecture: isLongLecture });
-        }
-        try {
-          output.summary = await window.EducationalAIService.generateSummaryOnly(
-            lectureTitle,
-            lectureContent,
-            summaryPages,
-            customInstructions,
-            function(subMsg, subMeta) {
-              if (!onProgress) return;
-              var pct = (subMeta && typeof subMeta.percent === "number") ? subMeta.percent : 35;
-              var stepKey = (subMeta && subMeta.stepKey) ? subMeta.stepKey : "summary_full";
-              onProgress(pct, subMsg, { stepKey: stepKey, isLongLecture: isLongLecture });
-            },
-            callOpts
-          );
-          // استخراج مصفوفة المخططات المدمجة لضمان التوافق مع أي عوارض سابقة
-          if (output.summary && Array.isArray(output.summary.sections)) {
-            var extractedCharts = [];
-            output.summary.sections.forEach(function(sec) {
-              if (sec.visualDiagram && sec.visualDiagram.type) {
-                extractedCharts.push(sec.visualDiagram);
-              }
-            });
-            if (extractedCharts.length > 0) {
-              output.visuals = { charts: extractedCharts };
-            }
+        if (activeCkpt && activeCkpt.summaryDone && options.existingSummary) {
+          output.summary = options.existingSummary;
+          if (onProgress) {
+            onProgress(75, "تم استرجاع الدليل الدراسي المحفوظ مسبقاً، جاري الانتقال للكويز...", { stepKey: "save_summary", isLongLecture: isLongLecture, resumed: true });
           }
-
-          // حفظ فوري للركن الأول بمجرد اكتماله لضمان عدم ضياع المجهود
-          if (typeof options.onStepSuccess === "function") {
-            if (onProgress) {
-              onProgress(72, "جاري حفظ الدليل الدراسي والمخططات البصرية سحابياً...", { stepKey: "save_summary", isLongLecture: isLongLecture });
-            }
-            try {
-              await options.onStepSuccess("summary", {
-                summary: output.summary,
-                visuals: output.visuals
+        } else {
+          if (onProgress) {
+            onProgress(18, "بدء إعداد الدليل الدراسي المصور والمخططات البصرية...", { stepKey: isLongLecture ? "outline" : "summary_full", isLongLecture: isLongLecture });
+          }
+          try {
+            output.summary = await window.EducationalAIService.generateSummaryOnly(
+              lectureTitle,
+              lectureContent,
+              summaryPages,
+              customInstructions,
+              function(subMsg, subMeta) {
+                if (!onProgress) return;
+                var pct = (subMeta && typeof subMeta.percent === "number") ? subMeta.percent : 35;
+                var stepKey = (subMeta && subMeta.stepKey) ? subMeta.stepKey : "summary_full";
+                onProgress(pct, subMsg, { stepKey: stepKey, isLongLecture: isLongLecture });
+              },
+              callOpts
+            );
+            // استخراج مصفوفة المخططات المدمجة لضمان التوافق مع أي عوارض سابقة
+            if (output.summary && Array.isArray(output.summary.sections)) {
+              var extractedCharts = [];
+              output.summary.sections.forEach(function(sec) {
+                if (sec.visualDiagram && sec.visualDiagram.type) {
+                  extractedCharts.push(sec.visualDiagram);
+                }
               });
-            } catch (stepSaveErr) {
-              console.warn("Auto-save for summary step encountered warning:", stepSaveErr);
+              if (extractedCharts.length > 0) {
+                output.visuals = { charts: extractedCharts };
+              }
             }
+
+            // حفظ فوري للركن الأول بمجرد اكتماله لضمان عدم ضياع المجهود
+            if (typeof options.onStepSuccess === "function") {
+              if (onProgress) {
+                onProgress(72, "جاري حفظ الدليل الدراسي والمخططات البصرية سحابياً...", { stepKey: "save_summary", isLongLecture: isLongLecture });
+              }
+              try {
+                await options.onStepSuccess("summary", {
+                  summary: output.summary,
+                  visuals: output.visuals
+                });
+              } catch (stepSaveErr) {
+                console.warn("Auto-save for summary step encountered warning:", stepSaveErr);
+              }
+            }
+            window.EducationalAIService.savePackageCheckpoint(lectureId, lectureContent, customInstructions, { summaryDone: true }, lectureTitle);
+          } catch (sumErr) {
+            if (sumErr && sumErr.isUserCancelled) throw sumErr;
+            console.error("Summary step error:", sumErr);
+            throw new Error("فشل إعداد الدليل الدراسي: " + sumErr.message);
           }
-        } catch (sumErr) {
-          if (sumErr && sumErr.isUserCancelled) throw sumErr;
-          console.error("Summary step error:", sumErr);
-          throw new Error("فشل إعداد الدليل الدراسي: " + sumErr.message);
         }
       }
 
@@ -1182,6 +1341,9 @@
         }
       }
 
+      if (!output.quizError) {
+        window.EducationalAIService.clearPackageCheckpoint(lectureId, lectureTitle);
+      }
       if (onProgress) {
         onProgress(100, "تم استكمال الحزمة التعليمية الشاملة بنجاح 100%!", { stepKey: "done", isLongLecture: isLongLecture });
       }

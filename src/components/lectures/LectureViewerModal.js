@@ -53,11 +53,22 @@ window.LectureViewerModal = function(props) {
   var [packageGenIsLong, setPackageGenIsLong] = React.useState(false);
   var [packageGenModelInfo, setPackageGenModelInfo] = React.useState(null);
   var [packageGenElapsedSec, setPackageGenElapsedSec] = React.useState(0);
+  var [savedCheckpoint, setSavedCheckpoint] = React.useState(null);
   var packageAbortRef = React.useRef(null);
   var [aiEditTarget, setAiEditTarget] = React.useState(null);
   var [aiEditPrompt, setAiEditPrompt] = React.useState("");
   var [isRefining, setIsRefining] = React.useState(false);
   var [isAiGenerating, setIsAiGenerating] = React.useState(false);
+
+  React.useEffect(function() {
+    if (!showPackageModal || isAiGenerating || !activeLecture || !window.EducationalAIService || typeof window.EducationalAIService.getPackageCheckpoint !== "function") {
+      if (!showPackageModal) setSavedCheckpoint(null);
+      return;
+    }
+    var src = (activeLecture.transcript || activeLecture.transcriptText || "").trim();
+    var ck = window.EducationalAIService.getPackageCheckpoint(activeLecture.id, src, genCustomPrompt, activeLecture.title);
+    setSavedCheckpoint(ck);
+  }, [showPackageModal, isAiGenerating, activeLecture && activeLecture.id, genCustomPrompt]);
 
   React.useEffect(function() {
     if (!isAiGenerating) return;
@@ -524,11 +535,12 @@ window.LectureViewerModal = function(props) {
     }
   };
 
-  var handleGenerateFullPackage = async function() {
+  var handleGenerateFullPackage = async function(resumeMode) {
     if (!window.EducationalAIService) {
       alert("خدمة الذكاء الاصطناعي التعليمية قيد التهيئة...");
       return;
     }
+    var shouldResume = (resumeMode === false) ? false : true;
     var abortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     packageAbortRef.current = abortCtrl;
     setIsAiGenerating(true);
@@ -536,7 +548,7 @@ window.LectureViewerModal = function(props) {
     setPackageGenStepKey("prepare");
     setPackageGenIsLong(false);
     setPackageGenModelInfo(null);
-    setPackageGenStatus("جاري استماع النموذج وتحليل المحاضرة وتوليد الأركان المحددة بالذكاء الاصطناعي...");
+    setPackageGenStatus(shouldResume && savedCheckpoint ? "جاري استعادة الخطوات المحفوظة والاستكمال..." : "جاري استماع النموذج وتحليل المحاضرة وتوليد الأركان المحددة بالذكاء الاصطناعي...");
     try {
       var sourceContent = (activeLecture.transcript || activeLecture.transcriptText || "").trim();
 
@@ -576,6 +588,9 @@ window.LectureViewerModal = function(props) {
         activeLecture.title,
         sourceContent,
         {
+          lectureId: activeLecture.id,
+          resumeFromCheckpoint: shouldResume,
+          existingSummary: activeLecture.summaryData || null,
           summaryPages: parseInt(genSummaryPages, 10) || 5,
           slidesCount: parseInt(genSlidesCount, 10) || 15,
           quizCount: parseInt(genQuizCount, 10) || 10,
@@ -2611,12 +2626,55 @@ window.LectureViewerModal = function(props) {
                 );
               })
             ),
-            // شارة النموذج النشط حالياً ورقم المحاولة
+            // شارة النموذج النشط حالياً ورقم المحاولة وسبب التبديل إن وجد
             packageGenModelInfo && packageGenModelInfo.modelName && React.createElement(
               "div",
-              { className: "flex items-center justify-between text-[11px] text-indigo-700/80 dark:text-indigo-300/80 pt-1 border-t border-indigo-200/60 dark:border-indigo-800/60" },
-              React.createElement("span", { className: "font-medium" }, "🤖 النموذج النشط: ", React.createElement("strong", { className: "font-mono" }, packageGenModelInfo.modelName)),
-              React.createElement("span", { className: "font-bold" }, "المحاولة " + packageGenModelInfo.attempt + " من " + packageGenModelInfo.totalAttempts)
+              { className: "pt-1.5 border-t border-indigo-200/60 dark:border-indigo-800/60 space-y-1" },
+              React.createElement(
+                "div",
+                { className: "flex items-center justify-between text-[11px] text-indigo-700/80 dark:text-indigo-300/80" },
+                React.createElement("span", { className: "font-medium" }, "🤖 النموذج النشط: ", React.createElement("strong", { className: "font-mono" }, packageGenModelInfo.modelName)),
+                React.createElement("span", { className: "font-bold" }, "المحاولة " + packageGenModelInfo.attempt + " من " + packageGenModelInfo.totalAttempts)
+              ),
+              packageGenModelInfo.attempt > 1 && packageGenModelInfo.prevErrorReason && React.createElement(
+                "div",
+                { className: "text-[10px] font-medium text-amber-700 dark:text-amber-300" },
+                "↪ سبب الانتقال: " + packageGenModelInfo.prevErrorReason
+              )
+            )
+          );
+        })(),
+
+        // تنبيه وجود نقطة استئناف محفوظة من محاولة سابقة
+        !isAiGenerating && savedCheckpoint && (function() {
+          var doneParts = [];
+          var nextStageLabel = "استكمال التوليد";
+          if (savedCheckpoint.outline) doneParts.push("المحاور");
+          if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) doneParts.push("النصف ١");
+          if (Array.isArray(savedCheckpoint.sectionsPart2) && savedCheckpoint.sectionsPart2.length > 0) doneParts.push("النصف ٢");
+          if (savedCheckpoint.summaryDone) {
+            doneParts = ["الدليل الدراسي كاملاً"];
+            nextStageLabel = "الانتقال مباشرة لأسئلة الكويز (٨٢٪)";
+          } else if (Array.isArray(savedCheckpoint.sectionsPart1) && savedCheckpoint.sectionsPart1.length > 0) {
+            nextStageLabel = "البدء مباشرة من النصف ٢ (٦٥٪)";
+          } else if (savedCheckpoint.outline) {
+            nextStageLabel = "البدء مباشرة من النصف ١ (٤٥٪)";
+          }
+          if (doneParts.length === 0) return null;
+
+          return React.createElement(
+            "div",
+            { className: "p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1.5" },
+            React.createElement(
+              "div",
+              { className: "flex items-center gap-2 text-xs font-black text-emerald-800 dark:text-emerald-200" },
+              React.createElement("span", null, "💾"),
+              React.createElement("span", null, "تم حفظ التقدم السابق لهذه المحاضرة!")
+            ),
+            React.createElement(
+              "p",
+              { className: "text-[11px] font-medium text-emerald-700 dark:text-emerald-300" },
+              "المراحل المنجزة: " + doneParts.join(" ✓ • ") + " ✓ — " + nextStageLabel
             )
           );
         })(),
@@ -2624,7 +2682,7 @@ window.LectureViewerModal = function(props) {
         // أزرار التحكم السفلية
         React.createElement(
           "div",
-          { className: "flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800" },
+          { className: "flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800" },
           (activeLecture.writtenSummary || activeLecture.summaryData || (activeLecture.summaryDataJson && activeLecture.summaryDataJson.trim().length > 10) || activeLecture.presentationSlides || activeLecture.slidesData || activeLecture.slidesDataJson || activeLecture.mindMapData || activeLecture.mindMapDataJson || (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) || activeLecture.transcript) && React.createElement(
             "button",
             {
@@ -2656,16 +2714,25 @@ window.LectureViewerModal = function(props) {
             },
             "إلغاء"
           ),
+          !isAiGenerating && savedCheckpoint && React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { handleGenerateFullPackage(false); },
+              className: "px-4 py-2.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-xs font-bold transition-all cursor-pointer"
+            },
+            "🔄 البدء من جديد"
+          ),
           React.createElement(
             "button",
             {
               type: "button",
               disabled: isAiGenerating,
-              onClick: handleGenerateFullPackage,
-              className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50"
+              onClick: function() { handleGenerateFullPackage(true); },
+              className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             },
-            React.createElement("span", null, "🚀"),
-            React.createElement("span", null, isAiGenerating ? ("جاري التوليد (" + Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5)) + "%)") : "بدء التوليد الذكي الآن")
+            React.createElement("span", null, isAiGenerating ? "🚀" : (savedCheckpoint ? "⚡" : "🚀")),
+            React.createElement("span", null, isAiGenerating ? ("جاري التوليد (" + Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5)) + "%)") : (savedCheckpoint ? "استكمال من حيث توقفنا" : "بدء التوليد الذكي الآن"))
           )
         )
       )
