@@ -71,6 +71,7 @@ window.LecturesPage = function(props) {
   var [newWrittenSummary, setNewWrittenSummary] = React.useState("");
   var [newQuizText, setNewQuizText] = React.useState("");
   var [newNotes, setNewNotes] = React.useState("");
+  var [isAddingNextPart, setIsAddingNextPart] = React.useState(false);
 
   // حقول زوم للمحاضرة الجديدة
   var [newZoomUrl, setNewZoomUrl] = React.useState("");
@@ -363,6 +364,94 @@ window.LecturesPage = function(props) {
     setNewZoomTimeStr("");
     setSelectedFile(null);
 
+    setIsAddingNextPart(false);
+    if (activeLecture) setActiveLecture(null);
+    setShowAddModal(true);
+  };
+
+  var _extractPartNumberAndBase = function(rawTitle) {
+    var title = (rawTitle || "").trim();
+    var partMap = {
+      "الأول": 1, "الاول": 1,
+      "الثاني": 2, "التاني": 2,
+      "الثالث": 3, "التالت": 3,
+      "الرابع": 4, "الخامس": 5,
+      "السادس": 6, "السابع": 7,
+      "الثامن": 8, "التاسع": 9, "العاشر": 10
+    };
+    var re = /\s*[-–—]?\s*\(?\s*الجزء\s+(الأول|الاول|الثاني|التاني|الثالث|التالت|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|\d+)\s*\)?\s*$/i;
+    var m = title.match(re);
+    var partNum = 1;
+    var baseTitle = title;
+    if (m) {
+      var token = (m[1] || "").trim();
+      partNum = partMap[token] || parseInt(token, 10) || 1;
+      baseTitle = title.replace(re, "").trim();
+    }
+    return { baseTitle: baseTitle || title, partNum: partNum };
+  };
+
+  var _formatPartLabel = function(num) {
+    var labels = {
+      1: "الجزء الأول",
+      2: "الجزء الثاني",
+      3: "الجزء الثالث",
+      4: "الجزء الرابع",
+      5: "الجزء الخامس",
+      6: "الجزء السادس",
+      7: "الجزء السابع",
+      8: "الجزء الثامن",
+      9: "الجزء التاسع",
+      10: "الجزء العاشر"
+    };
+    return labels[num] || ("الجزء " + num);
+  };
+
+  var handleAddNextPartForLecture = function(targetLec) {
+    if (!targetLec) return;
+    var targetDate = (targetLec.date || "").trim() || new Date().toISOString().split("T")[0];
+    var sameDateLectures = lectures.filter(function(l) {
+      return (l.date || "").trim() === targetDate;
+    });
+    var maxSession = 1;
+    sameDateLectures.forEach(function(l) {
+      var s = parseInt(l.sessionOrder) || 1;
+      if (s > maxSession) maxSession = s;
+    });
+
+    var parsedInfo = _extractPartNumberAndBase(targetLec.title);
+    var maxPartNum = parsedInfo.partNum || 1;
+    sameDateLectures.forEach(function(l) {
+      var info = _extractPartNumberAndBase(l.title);
+      if (info.baseTitle === parsedInfo.baseTitle && info.partNum > maxPartNum) {
+        maxPartNum = info.partNum;
+      }
+    });
+    var nextPartTitle = parsedInfo.baseTitle + " - " + _formatPartLabel(maxPartNum + 1);
+
+    var firstHandout = (Array.isArray(targetLec.handouts) && targetLec.handouts.length > 0) ? targetLec.handouts[0] : null;
+    var copiedHandoutUrl = (targetLec.handoutUrl || (firstHandout && firstHandout.url) || "").trim();
+    var copiedHandoutName = (targetLec.handoutName || (firstHandout && firstHandout.name) || "").trim();
+
+    setNewDate(targetDate);
+    setNewSessionOrder(maxSession + 1);
+    setNewSubject(targetLec.subject || "");
+    setNewSpeaker(targetLec.speaker || "");
+    setNewTitle(nextPartTitle);
+    setNewMediaUrl("");
+    setNewHandoutUrl(copiedHandoutUrl);
+    setNewHandoutName(copiedHandoutName);
+    setNewAudioSummaryUrl("");
+    setNewWrittenSummary("");
+    setNewQuizText("");
+    setNewNotes("");
+    setNewZoomUrl("");
+    setNewMeetingId("");
+    setNewPasscode("");
+    setNewZoomTimeStr("");
+    setSelectedFile(null);
+
+    setIsAddingNextPart(true);
     if (activeLecture) setActiveLecture(null);
     setShowAddModal(true);
   };
@@ -444,6 +533,7 @@ window.LecturesPage = function(props) {
       window.NotificationService.broadcastNewLectureNotification(newLec);
     }
     setShowAddModal(false);
+    setIsAddingNextPart(false);
     setIsUploading(false);
     setSelectedFile(null);
     setNewTitle("");
@@ -697,7 +787,7 @@ window.LecturesPage = function(props) {
         currentUser.role === "admin" && React.createElement(
           "button",
           {
-            onClick: function() { setShowAddModal(true); },
+            onClick: function() { setIsAddingNextPart(false); setShowAddModal(true); },
             className: "bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs md:text-sm shadow-md flex items-center gap-2"
           },
           React.createElement("span", null, "➕"),
@@ -1131,7 +1221,8 @@ window.LecturesPage = function(props) {
           onEdit: function(item) { openEditModal(item); },
           onDelete: function(item) { handleDeleteLecture(item); },
           onClearZoom: function(item) { handleClearZoomLink(item); },
-          onAddSession: handleAddSessionForLecture
+          onAddSession: handleAddSessionForLecture,
+          onAddNextPart: handleAddNextPartForLecture
         });
       })
     ) : React.createElement(
@@ -1173,14 +1264,16 @@ window.LecturesPage = function(props) {
         });
       },
       hasMultipleSessions: activeLecture && ((dateSessionsCount[(activeLecture.date || "").trim()] || 0) > 1),
-      onAddSession: handleAddSessionForLecture
+      onAddSession: handleAddSessionForLecture,
+      onAddNextPart: handleAddNextPartForLecture
     }),
 
     // نافذة إضافة محاضرة جديدة (للمسؤول فقط)
     showAddModal && React.createElement(window.AddLectureModal, {
       isOpen: showAddModal,
-      onClose: function() { setShowAddModal(false); },
+      onClose: function() { setShowAddModal(false); setIsAddingNextPart(false); },
       onSubmit: handleAddLecture,
+      isNextPartMode: isAddingNextPart,
       newMediaUrl: newMediaUrl,
       setNewMediaUrl: setNewMediaUrl,
       selectedFile: selectedFile,

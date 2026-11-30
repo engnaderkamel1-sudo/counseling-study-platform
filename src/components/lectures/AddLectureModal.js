@@ -64,12 +64,18 @@ window.AddLectureModal = function(props) {
       React.createElement(
         "div",
         { className: "flex items-center justify-between border-b pb-3" },
-        React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white" }, "تسجيل محاضرة جديدة"),
+        React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white" }, props.isNextPartMode ? "➕ إضافة جزء تالٍ لنفس المحاضرة" : "تسجيل محاضرة جديدة"),
         !isUploading && React.createElement("button", { onClick: function() { if (onClose) onClose(); }, className: "text-slate-400" }, "✕")
       ),
       React.createElement(
         "form",
         { onSubmit: onSubmit, className: "space-y-3" },
+
+        props.isNextPartMode && React.createElement(
+          "div",
+          { className: "p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 font-bold leading-relaxed" },
+          "🔗 تم نسخ بيانات المحاضر والمادة والتاريخ والعنوان والهاند آوت تلقائياً من الجزء السابق. الصق رابط الفيديو الجديد فقط ثم اضغط حفظ!"
+        ),
 
         // قسم بارز في البداية: رابط زوم واللصق الذكي المباشر من واتساب
         React.createElement(
@@ -176,10 +182,11 @@ window.AddLectureModal = function(props) {
           React.createElement("label", { className: "block text-xs font-semibold mb-1" }, "رابط تسجيل المحاضرة على YouTube أو Google Drive (اختياري)"),
           React.createElement("input", {
             type: "url",
+            autoFocus: !!props.isNextPartMode,
             value: newMediaUrl,
             onChange: function(e) { setNewMediaUrl(e.target.value); },
             placeholder: "https://www.youtube.com/watch?v=...",
-            className: "w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+            className: "w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white " + (props.isNextPartMode ? "border-emerald-500 ring-2 ring-emerald-500/20" : "")
           })
         ),
 
@@ -334,7 +341,23 @@ window.AddLectureModal = function(props) {
         React.createElement(
           "div",
           null,
-          React.createElement("label", { className: "block text-xs font-semibold mb-1" }, "📂 رابط ملف الهاند آوت / العرض (Google Drive أو مباشر)"),
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between mb-1" },
+            React.createElement("label", { className: "block text-xs font-semibold" }, "📂 رابط ملف الهاند آوت / العرض (Google Drive أو مباشر)"),
+            newHandoutUrl && React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() {
+                  setNewHandoutUrl("");
+                  setNewHandoutName("");
+                },
+                className: "text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+              },
+              "✕ مسح الهاند آوت"
+            )
+          ),
           React.createElement("input", {
             type: "url",
             value: newHandoutUrl,

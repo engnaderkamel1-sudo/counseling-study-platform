@@ -52,6 +52,7 @@ window.LectureViewerModal = function(props) {
   var [packageGenStepKey, setPackageGenStepKey] = React.useState("");
   var [packageGenIsLong, setPackageGenIsLong] = React.useState(false);
   var [packageGenModelInfo, setPackageGenModelInfo] = React.useState(null);
+  var [packageGenFailureReason, setPackageGenFailureReason] = React.useState("");
   var [packageGenElapsedSec, setPackageGenElapsedSec] = React.useState(0);
   var [savedCheckpoint, setSavedCheckpoint] = React.useState(null);
   var packageAbortRef = React.useRef(null);
@@ -670,6 +671,8 @@ window.LectureViewerModal = function(props) {
         return;
       }
       var currentWorkingLecture = Object.assign({}, activeLecture);
+      var summarySavedInStep = false;
+      setPackageGenFailureReason("");
       var existingSummaryObj = getParsedActiveSummary(activeLecture);
       var existingQuizLen = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
       var cloudNeedsQuizOnly = Boolean(
@@ -740,7 +743,11 @@ window.LectureViewerModal = function(props) {
               currentWorkingLecture.writtenSummary = fullSummaryText.trim();
               currentWorkingLecture.publishStatus.summary = false;
               if (cloud && cloud.saveLecture) {
-                await cloud.saveLecture(currentWorkingLecture);
+                await Promise.race([
+                  cloud.saveLecture(currentWorkingLecture),
+                  new Promise(function(resolve) { setTimeout(resolve, 12000); })
+                ]);
+                summarySavedInStep = true;
               }
               if (onSelectLecture && !isStaleRun()) onSelectLecture(currentWorkingLecture);
             }
@@ -751,6 +758,7 @@ window.LectureViewerModal = function(props) {
           if (typeof percent === "number") setPackageGenPercent(percent);
           if (msg) setPackageGenStatus(msg);
           if (meta && meta.stepKey) setPackageGenStepKey(meta.stepKey);
+          if (meta && meta.quizError) setPackageGenFailureReason(meta.quizError);
           if (meta && typeof meta.isLongLecture === "boolean") setPackageGenIsLong(meta.isLongLecture);
         }
       );
@@ -778,12 +786,18 @@ window.LectureViewerModal = function(props) {
 
       // تم استبعاد توليد التفريغ من هنا ليكون التفريغ الحرفي حصرياً عبر Google Antigravity بأعلى دقة
 
-      if (cloud && cloud.saveLecture) {
-        await cloud.saveLecture(updated, {
-          allowEmptySummary: Boolean(clearItemsSelection.summary),
-          allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
-          allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
-        });
+      var hasNewQuiz = Boolean(result.quiz && Array.isArray(result.quiz.questions) && result.quiz.questions.length > 0);
+      if (result.quizError) setPackageGenFailureReason(result.quizError);
+
+      if (cloud && cloud.saveLecture && (!result.quizError || !summarySavedInStep || hasNewQuiz)) {
+        await Promise.race([
+          cloud.saveLecture(updated, {
+            allowEmptySummary: Boolean(clearItemsSelection.summary),
+            allowEmptyQuiz: Boolean(clearItemsSelection.quiz),
+            allowEmptyTranscript: Boolean(clearItemsSelection.transcript)
+          }),
+          new Promise(function(resolve) { setTimeout(resolve, 12000); })
+        ]);
       }
       if (isStaleRun()) return;
       if (onSelectLecture) onSelectLecture(updated);
@@ -813,6 +827,7 @@ window.LectureViewerModal = function(props) {
         setPackageGenPercent(0);
         setPackageGenStepKey("");
         setPackageGenModelInfo(null);
+        setPackageGenFailureReason("");
       }
     }
   };
@@ -1025,6 +1040,17 @@ window.LectureViewerModal = function(props) {
             className: "px-3 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-emerald-600 dark:hover:bg-emerald-700 text-xs font-bold transition-all flex items-center gap-1 shadow-2xs"
           },
           "تعديل البيانات والروابط"
+        ),
+        props.onAddNextPart && React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { props.onAddNextPart(activeLecture); },
+            className: "px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-bold transition-all flex items-center gap-1 shadow-2xs border border-emerald-200 dark:border-emerald-900",
+            title: "إضافة جزء تالٍ لنفس المحاضرة (ينسخ المحاضر والعنوان والهاند آوت تلقائياً)"
+          },
+          React.createElement("span", null, "➕"),
+          React.createElement("span", null, "إضافة جزء تالٍ لنفس المحاضرة")
         ),
         props.onAddSession && React.createElement(
           "button",
@@ -2765,6 +2791,11 @@ window.LectureViewerModal = function(props) {
                 "div",
                 { className: "text-[10px] font-medium text-amber-700 dark:text-amber-300" },
                 "↪ سبب الانتقال: " + packageGenModelInfo.prevErrorReason
+              ),
+              isQuizFailed && packageGenFailureReason && React.createElement(
+                "div",
+                { className: "text-[11px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-lg px-2 py-1 mt-1" },
+                "⚠️ سبب توقف الكويز: " + packageGenFailureReason
               )
             )
           );
