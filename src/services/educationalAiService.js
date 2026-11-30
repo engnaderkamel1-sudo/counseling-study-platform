@@ -338,15 +338,46 @@
 
       var lastError = "";
       var hadServerPressure = false;
+      var userSignal = config.signal || null;
+      var onModelAttempt = (typeof config.onModelAttempt === "function") ? config.onModelAttempt : null;
+      var makeCancelledError = function() {
+        var cancelErr = new Error("تم إيقاف عملية التوليد بناءً على طلبك.");
+        cancelErr.name = "AbortError";
+        cancelErr.isUserCancelled = true;
+        return cancelErr;
+      };
 
       for (var i = 0; i < candidateModels.length; i++) {
+        if (userSignal && userSignal.aborted) {
+          throw makeCancelledError();
+        }
         var modelName = candidateModels[i];
+        if (onModelAttempt) {
+          try {
+            onModelAttempt({
+              modelName: modelName,
+              attempt: i + 1,
+              totalAttempts: candidateModels.length
+            });
+          } catch (cbErr) {}
+        }
         var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + key;
         var allowSchemaForAttempt = !!genConfig.responseSchema;
 
         for (var schemaAttempt = 0; schemaAttempt < 2; schemaAttempt++) {
+          if (userSignal && userSignal.aborted) {
+            throw makeCancelledError();
+          }
           var controller = new AbortController();
-          var timeoutId = setTimeout(function() { controller.abort(); }, 60000);
+          var timedOut = false;
+          var timeoutId = setTimeout(function() {
+            timedOut = true;
+            controller.abort();
+          }, 60000);
+          var onUserAbort = function() { controller.abort(); };
+          if (userSignal && typeof userSignal.addEventListener === "function") {
+            userSignal.addEventListener("abort", onUserAbort, { once: true });
+          }
 
           try {
             var response = await fetch(url, {
@@ -359,6 +390,9 @@
               signal: controller.signal
             });
             clearTimeout(timeoutId);
+            if (userSignal && typeof userSignal.removeEventListener === "function") {
+              userSignal.removeEventListener("abort", onUserAbort);
+            }
 
             if (response.ok) {
               var data = await response.json();
@@ -427,9 +461,17 @@
             }
           } catch (netErr) {
             clearTimeout(timeoutId);
+            if (userSignal && typeof userSignal.removeEventListener === "function") {
+              userSignal.removeEventListener("abort", onUserAbort);
+            }
+            if ((userSignal && userSignal.aborted) || netErr.isUserCancelled) {
+              throw makeCancelledError();
+            }
             if (netErr.name === "AbortError") {
               hadServerPressure = true;
-              lastError = "استغرق النموذج وقتاً أطول من المتوقع (تجاوز 60 ثانية): " + modelName;
+              lastError = timedOut
+                ? ("استغرق النموذج وقتاً أطول من المتوقع (تجاوز 60 ثانية): " + modelName)
+                : ("تم قطع الاتصال مع النموذج: " + modelName);
             } else {
               if (netErr.message && netErr.message.includes("مفتاح API")) throw netErr;
               lastError = netErr.message;
@@ -446,7 +488,8 @@
     },
 
     // 4.1 توليد خطوة الملخص الموسع بمعمارية التوليد على مرحلتين وصمام فحص الاكتمال
-    generateSummaryOnly: async function(lectureTitle, lectureContent, targetPages, customInstructions, onProgress) {
+    generateSummaryOnly: async function(lectureTitle, lectureContent, targetPages, customInstructions, onProgress, options) {
+      options = options || {};
       var pages = parseInt(targetPages, 10) || 7;
       if (typeof lectureContent === "string") {
         lectureContent = lectureContent
@@ -464,7 +507,7 @@
       // للمحاضرات الطويلة (> 18000 حرف ~ أكثر من 25 دقيقة): نطبق معمارية التوليد المتسلسل على مرحلتين لمنع سقف الرموز
       if (isLongLecture) {
         if (typeof onProgress === "function") {
-          onProgress("المرحلة 1/3: استخراج خريطة المحاور والتغطية الشاملة لكافة دقائق المحاضرة...");
+          onProgress("المرحلة 1/3: استخراج خريطة المحاور والتغطية الشاملة لكافة دقائق المحاضرة...", { stepKey: "outline", percent: 25 });
         }
 
         var outlinePrompt = "أنت كبير معماريي ومصممي المعرفة الأكاديمية في معهد المشورة المسيحية الأرثوذكسية.\n" +
@@ -535,7 +578,14 @@
         var outlineRaw = await window.EducationalAIService.callModel(
           outlinePrompt,
           "أنت مصمم مناهج تعليمية ومستشار في دراسات المشورة المسيحية. قم بالرد الحصري بهيكل JSON النقي المطلوب دون أي كود إضافي.",
-          { maxOutputTokens: 8192, temperature: 0.25, responseMimeType: "application/json", responseSchema: outlineSchema }
+          {
+            maxOutputTokens: 8192,
+            temperature: 0.25,
+            responseMimeType: "application/json",
+            responseSchema: outlineSchema,
+            signal: options.signal,
+            onModelAttempt: options.onModelAttempt
+          }
         );
 
         var outline = window.EducationalAIService._cleanAndParseJson(outlineRaw);
@@ -586,19 +636,25 @@
           var rawRes = await window.EducationalAIService.callModel(
             batchPrompt,
             "أنت مصمم مناهج تعليمية ومستشار في دراسات المشورة المسيحية. قم بالرد الحصري بهيكل JSON النقي المطلوب دون أي كود إضافي.",
-            { maxOutputTokens: 8192, temperature: 0.25, responseMimeType: "application/json" }
+            {
+              maxOutputTokens: 8192,
+              temperature: 0.25,
+              responseMimeType: "application/json",
+              signal: options.signal,
+              onModelAttempt: options.onModelAttempt
+            }
           );
           var parsedBatch = window.EducationalAIService._cleanAndParseJson(rawRes);
           return (parsedBatch && Array.isArray(parsedBatch.sections)) ? parsedBatch.sections : [];
         };
 
         if (typeof onProgress === "function") {
-          onProgress("المرحلة 2/3: صياغة المتن والمخططات البصرية للنصف الأول من المحاور...");
+          onProgress("المرحلة 2/3: صياغة المتن والمخططات البصرية للنصف الأول من المحاور...", { stepKey: "summary_p1", percent: 45 });
         }
         var sectionsPart1 = await generateSectionsBatch(part1Topics);
 
         if (typeof onProgress === "function") {
-          onProgress("المرحلة 3/3: صياغة المتن والمخططات البصرية للنصف الثاني وخاتمة المحاضرة...");
+          onProgress("المرحلة 3/3: صياغة المتن والمخططات البصرية للنصف الثاني وخاتمة المحاضرة...", { stepKey: "summary_p2", percent: 65 });
         }
         var sectionsPart2 = await generateSectionsBatch(part2Topics);
 
@@ -666,10 +722,20 @@
           reflectionQuestions: ["سؤال تأملي عميق للتقييم الذاتي والنمو الشخصي للمشير", "سؤال نقاشي لدراسة الحالات والتطبيق العملي"]
         }, null, 2);
 
+      if (typeof onProgress === "function") {
+        onProgress("جاري صياغة الدليل الدراسي المصور والمخططات البصرية...", { stepKey: "summary_full", percent: 40 });
+      }
+
       var raw = await window.EducationalAIService.callModel(
         prompt,
         "أنت مصمم مناهج تعليمية ومستشار في دراسات المشورة المسيحية. قم بالرد الحصري بهيكل JSON النقي المطلوب دون أي كود إضافي.",
-        { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json" }
+        {
+          maxOutputTokens: 8192,
+          temperature: 0.3,
+          responseMimeType: "application/json",
+          signal: options.signal,
+          onModelAttempt: options.onModelAttempt
+        }
       );
 
       var parsed = window.EducationalAIService._cleanAndParseJson(raw);
@@ -780,7 +846,8 @@
     },
 
     // 4.4 توليد خطوة أسئلة الكويز التفاعلي بشكل مستقل مع القطعة المرجعية وزر المساعدة
-    _generateQuizSingleBatch: async function(lectureTitle, lectureContent, customInstructions, batchSections, startIdNum) {
+    _generateQuizSingleBatch: async function(lectureTitle, lectureContent, customInstructions, batchSections, startIdNum, options) {
+      options = options || {};
       startIdNum = startIdNum || 1;
       batchSections = Array.isArray(batchSections) ? batchSections : [];
       var targetCount = batchSections.length * 2;
@@ -853,14 +920,22 @@
       var raw = await window.EducationalAIService.callModel(
         prompt,
         "أنت واضع اختبارات وأستاذ قياس وتقويم في علوم المشورة المسيحية. أخرج حصراً كائن JSON النقي المطلوب ملتزماً بسؤالين لكل نقطة معتمدة بالتمام.",
-        { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json", responseSchema: quizSchema }
+        {
+          maxOutputTokens: 8192,
+          temperature: 0.3,
+          responseMimeType: "application/json",
+          responseSchema: quizSchema,
+          signal: options.signal,
+          onModelAttempt: options.onModelAttempt
+        }
       );
 
       var parsed = window.EducationalAIService._cleanAndParseJson(raw);
       return Array.isArray(parsed.questions) ? parsed.questions : (Array.isArray(parsed) ? parsed : []);
     },
 
-    generateQuizOnly: async function(lectureTitle, lectureContent, quizCount, customInstructions, sectionsReference) {
+    generateQuizOnly: async function(lectureTitle, lectureContent, quizCount, customInstructions, sectionsReference, options) {
+      options = options || {};
       if (typeof lectureContent === "string") {
         lectureContent = lectureContent
           .replace(/محاضرة\s+أونلاين\s+عبر\s+زووم\s*\([^)]*\)\s*[-–—]?/gi, "")
@@ -886,8 +961,8 @@
           var batch2Sections = secList.slice(mid);
 
           var results = await Promise.all([
-            window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch1Sections, 1),
-            window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch2Sections, (batch1Sections.length * 2) + 1)
+            window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch1Sections, 1, options),
+            window.EducationalAIService._generateQuizSingleBatch(lectureTitle, lectureContent, customInstructions, batch2Sections, (batch1Sections.length * 2) + 1, options)
           ]);
 
           var merged = (results[0] || []).concat(results[1] || []);
@@ -902,7 +977,8 @@
           lectureContent,
           customInstructions,
           secList,
-          1
+          1,
+          options
         );
         singleQuestions.forEach(function(q, i) {
           q.id = "q-" + (i + 1);
@@ -918,7 +994,13 @@
       var rawFallback = await window.EducationalAIService.callModel(
         prompt,
         "أنت واضع اختبارات وأستاذ قياس وتقويم في علوم المشورة المسيحية. أخرج حصراً كائن JSON النقي المطلوب.",
-        { maxOutputTokens: 8192, temperature: 0.3, responseMimeType: "application/json" }
+        {
+          maxOutputTokens: 8192,
+          temperature: 0.3,
+          responseMimeType: "application/json",
+          signal: options.signal,
+          onModelAttempt: options.onModelAttempt
+        }
       );
       var parsedFallback = window.EducationalAIService._cleanAndParseJson(rawFallback);
       var fallbackQs = Array.isArray(parsedFallback.questions) ? parsedFallback.questions : (Array.isArray(parsedFallback) ? parsedFallback : []);
@@ -1001,18 +1083,35 @@
       var quizCount = parseInt(options.quizCount, 10) || 10;
       var customInstructions = (options.customInstructions || "").trim();
       var selected = options.selectedComponents || { summary: true, visuals: true, quiz: true };
+      var isLongLecture = lectureContent.length > 18000;
+      var callOpts = {
+        signal: options.signal || null,
+        onModelAttempt: options.onModelAttempt || null
+      };
 
       var output = {};
+      if (onProgress) {
+        onProgress(10, "جاري فحص تفريغ المحاضرة وتجهيز خطة التوليد...", { stepKey: "prepare", isLongLecture: isLongLecture });
+      }
 
       // الخطوة 1: الدليل الدراسي المصور (الملخص الموسع مع المخططات البصرية المدمجة سياقياً)
       if (selected.summary !== false) {
-        if (onProgress) onProgress(35, "جاري صياغة الدليل الدراسي المصور وبناء المخططات البصرية عضوياً... [1/2]");
+        if (onProgress) {
+          onProgress(18, "بدء إعداد الدليل الدراسي المصور والمخططات البصرية...", { stepKey: isLongLecture ? "outline" : "summary_full", isLongLecture: isLongLecture });
+        }
         try {
           output.summary = await window.EducationalAIService.generateSummaryOnly(
             lectureTitle,
             lectureContent,
             summaryPages,
-            customInstructions
+            customInstructions,
+            function(subMsg, subMeta) {
+              if (!onProgress) return;
+              var pct = (subMeta && typeof subMeta.percent === "number") ? subMeta.percent : 35;
+              var stepKey = (subMeta && subMeta.stepKey) ? subMeta.stepKey : "summary_full";
+              onProgress(pct, subMsg, { stepKey: stepKey, isLongLecture: isLongLecture });
+            },
+            callOpts
           );
           // استخراج مصفوفة المخططات المدمجة لضمان التوافق مع أي عوارض سابقة
           if (output.summary && Array.isArray(output.summary.sections)) {
@@ -1029,6 +1128,9 @@
 
           // حفظ فوري للركن الأول بمجرد اكتماله لضمان عدم ضياع المجهود
           if (typeof options.onStepSuccess === "function") {
+            if (onProgress) {
+              onProgress(72, "جاري حفظ الدليل الدراسي والمخططات البصرية سحابياً...", { stepKey: "save_summary", isLongLecture: isLongLecture });
+            }
             try {
               await options.onStepSuccess("summary", {
                 summary: output.summary,
@@ -1039,6 +1141,7 @@
             }
           }
         } catch (sumErr) {
+          if (sumErr && sumErr.isUserCancelled) throw sumErr;
           console.error("Summary step error:", sumErr);
           throw new Error("فشل إعداد الدليل الدراسي: " + sumErr.message);
         }
@@ -1048,17 +1151,23 @@
       if (selected.quiz !== false) {
         var secList = (output.summary && Array.isArray(output.summary.sections)) ? output.summary.sections : [];
         var organicQuizCount = secList.length > 0 ? (secList.length * 2) : (parseInt(options.quizCount, 10) || 8);
-        if (onProgress) onProgress(80, "جاري صياغة أسئلة الكويز التفاعلي عضوياً (سؤالان لكل محور: " + organicQuizCount + " أسئلة)... [2/2]");
+        if (onProgress) {
+          onProgress(82, "جاري صياغة أسئلة الكويز التفاعلي عضوياً (سؤالان لكل محور: " + organicQuizCount + " أسئلة)...", { stepKey: "quiz", isLongLecture: isLongLecture });
+        }
         try {
           output.quiz = await window.EducationalAIService.generateQuizOnly(
             lectureTitle,
             lectureContent,
             organicQuizCount,
             customInstructions,
-            secList
+            secList,
+            callOpts
           );
 
           if (typeof options.onStepSuccess === "function") {
+            if (onProgress) {
+              onProgress(94, "جاري حفظ أسئلة الكويز التفاعلي سحابياً...", { stepKey: "save_quiz", isLongLecture: isLongLecture });
+            }
             try {
               await options.onStepSuccess("quiz", { quiz: output.quiz });
             } catch (stepQuizSaveErr) {
@@ -1066,13 +1175,16 @@
             }
           }
         } catch (quizErr) {
+          if (quizErr && quizErr.isUserCancelled) throw quizErr;
           console.error("Quiz step error:", quizErr);
           // عزل الخطأ وتسجيله دون إيقاف الحزمة حتى تظل الأركان السابقة محفوظة بنجاح
           output.quizError = quizErr.message;
         }
       }
 
-      if (onProgress) onProgress(100, "تم استكمال الحزمة التعليمية الشاملة بنجاح 100%!");
+      if (onProgress) {
+        onProgress(100, "تم استكمال الحزمة التعليمية الشاملة بنجاح 100%!", { stepKey: "done", isLongLecture: isLongLecture });
+      }
       return output;
     },
 

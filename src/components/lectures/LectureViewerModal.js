@@ -48,10 +48,40 @@ window.LectureViewerModal = function(props) {
   var [genSelected, setGenSelected] = React.useState({ transcript: true, summary: true, visuals: true, quiz: true });
   var [isFetchingYouTubeTranscript, setIsFetchingYouTubeTranscript] = React.useState(false);
   var [packageGenStatus, setPackageGenStatus] = React.useState("");
+  var [packageGenPercent, setPackageGenPercent] = React.useState(0);
+  var [packageGenStepKey, setPackageGenStepKey] = React.useState("");
+  var [packageGenIsLong, setPackageGenIsLong] = React.useState(false);
+  var [packageGenModelInfo, setPackageGenModelInfo] = React.useState(null);
+  var [packageGenElapsedSec, setPackageGenElapsedSec] = React.useState(0);
+  var packageAbortRef = React.useRef(null);
   var [aiEditTarget, setAiEditTarget] = React.useState(null);
   var [aiEditPrompt, setAiEditPrompt] = React.useState("");
   var [isRefining, setIsRefining] = React.useState(false);
   var [isAiGenerating, setIsAiGenerating] = React.useState(false);
+
+  React.useEffect(function() {
+    if (!isAiGenerating) return;
+    setPackageGenElapsedSec(0);
+    var startedAt = Date.now();
+    var timerId = setInterval(function() {
+      setPackageGenElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+    }, 1000);
+    return function() { clearInterval(timerId); };
+  }, [isAiGenerating]);
+
+  var formatElapsedClock = function(totalSec) {
+    var s = Math.max(0, parseInt(totalSec, 10) || 0);
+    var mins = Math.floor(s / 60);
+    var secs = s % 60;
+    return (mins < 10 ? "0" + mins : String(mins)) + ":" + (secs < 10 ? "0" + secs : String(secs));
+  };
+
+  var handleCancelPackageGen = function() {
+    if (packageAbortRef.current) {
+      packageAbortRef.current.abort();
+      setPackageGenStatus("جاري إيقاف عملية التوليد وإلغاء الطلب...");
+    }
+  };
   var [quizUserAnswers, setQuizUserAnswers] = React.useState({});
   var [quizSubmitted, setQuizSubmitted] = React.useState(false);
   var [selectedHandoutIndex, setSelectedHandoutIndex] = React.useState(0);
@@ -499,7 +529,13 @@ window.LectureViewerModal = function(props) {
       alert("خدمة الذكاء الاصطناعي التعليمية قيد التهيئة...");
       return;
     }
+    var abortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    packageAbortRef.current = abortCtrl;
     setIsAiGenerating(true);
+    setPackageGenPercent(5);
+    setPackageGenStepKey("prepare");
+    setPackageGenIsLong(false);
+    setPackageGenModelInfo(null);
     setPackageGenStatus("جاري استماع النموذج وتحليل المحاضرة وتوليد الأركان المحددة بالذكاء الاصطناعي...");
     try {
       var sourceContent = (activeLecture.transcript || activeLecture.transcriptText || "").trim();
@@ -507,6 +543,7 @@ window.LectureViewerModal = function(props) {
       // محاولة استخراج تفريغ اليوتيوب تلقائياً إن لم يكن موجوداً
       if (!sourceContent && activeLecture.mediaUrl) {
         try {
+          setPackageGenPercent(8);
           setPackageGenStatus("جاري فحص وجلب تفريغ فيديو اليوتيوب للمحاضرة...");
           var transData = await fetchTranscriptSmart(activeLecture.mediaUrl);
           if (transData.success && transData.transcript) {
@@ -544,10 +581,18 @@ window.LectureViewerModal = function(props) {
           quizCount: parseInt(genQuizCount, 10) || 10,
           customInstructions: genCustomPrompt,
           selectedComponents: genSelected,
+          signal: abortCtrl ? abortCtrl.signal : null,
+          onModelAttempt: function(info) {
+            if (info && info.modelName) {
+              setPackageGenModelInfo(info);
+            }
+          },
           // حفظ مرحلي فوري أولاً بأول لضمان عدم ضياع أي مجهود مهما حدث
           onStepSuccess: async function(step, data) {
             if (step === "summary" && data.summary) {
               setPackageGenStatus("جاري حفظ الدليل الدراسي والمخططات البصرية سحابياً...");
+              setPackageGenStepKey("save_summary");
+              setPackageGenPercent(function(prev) { return Math.max(prev, 72); });
               if (!currentWorkingLecture.publishStatus) {
                 currentWorkingLecture.publishStatus = { summary: false, slides: false, mindMap: false, quiz: false };
               }
@@ -588,8 +633,11 @@ window.LectureViewerModal = function(props) {
             }
           }
         },
-        function(percent, msg) {
-          setPackageGenStatus(msg);
+        function(percent, msg, meta) {
+          if (typeof percent === "number") setPackageGenPercent(percent);
+          if (msg) setPackageGenStatus(msg);
+          if (meta && meta.stepKey) setPackageGenStepKey(meta.stepKey);
+          if (meta && typeof meta.isLongLecture === "boolean") setPackageGenIsLong(meta.isLongLecture);
         }
       );
 
@@ -630,10 +678,18 @@ window.LectureViewerModal = function(props) {
         alert("✅ تم توليد وحفظ الحزمة التعليمية الشاملة بنجاح 100%! تم حفظ كافة الأركان كمسودة للمراجعة والاعتماد.");
       }
     } catch (err) {
-      alert("خطأ أثناء توليد الحزمة: " + err.message);
+      if (err && err.isUserCancelled) {
+        alert("⏹️ تم إيقاف توليد الحزمة بناءً على طلبك. أي ركن اكتمل قبل الإيقاف تم حفظه بأمان.");
+      } else {
+        alert("خطأ أثناء توليد الحزمة: " + err.message);
+      }
     } finally {
+      packageAbortRef.current = null;
       setIsAiGenerating(false);
       setPackageGenStatus("");
+      setPackageGenPercent(0);
+      setPackageGenStepKey("");
+      setPackageGenModelInfo(null);
     }
   };
 
@@ -2485,13 +2541,85 @@ window.LectureViewerModal = function(props) {
           )
         ),
 
-        // حالة التحميل أثناء التوليد
-        isAiGenerating && React.createElement(
-          "div",
-          { className: "p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center gap-2.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 animate-pulse" },
-          React.createElement("span", { className: "w-3 h-3 rounded-full bg-indigo-600 animate-ping" }),
-          React.createElement("span", null, packageGenStatus || "جاري التوليد...")
-        ),
+        // لوحة المتابعة الحية أثناء التوليد (شريط تقدم مئوي + عداد ثوانٍ + خطوات مرئية + النموذج النشط)
+        isAiGenerating && (function() {
+          var stepsList = [{ key: "prepare", label: "تهيئة" }];
+          if (genSelected.summary !== false) {
+            if (packageGenIsLong) {
+              stepsList.push({ key: "outline", label: "المحاور" });
+              stepsList.push({ key: "summary_p1", label: "النصف ١" });
+              stepsList.push({ key: "summary_p2", label: "النصف ٢" });
+            } else {
+              stepsList.push({ key: "summary_full", label: "الدليل والمخططات" });
+            }
+            stepsList.push({ key: "save_summary", label: "حفظ الدليل" });
+          }
+          if (genSelected.quiz !== false) {
+            stepsList.push({ key: "quiz", label: "الكويز" });
+            stepsList.push({ key: "save_quiz", label: "حفظ الكويز" });
+          }
+          var currentIdx = stepsList.findIndex(function(st) { return st.key === packageGenStepKey; });
+          if (packageGenStepKey === "done") currentIdx = stepsList.length;
+          var safePct = Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5));
+
+          return React.createElement(
+            "div",
+            { className: "p-4 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 space-y-3" },
+            // صف العنوان + العداد الزمني + النسبة المئوية
+            React.createElement(
+              "div",
+              { className: "flex items-center justify-between gap-2" },
+              React.createElement(
+                "div",
+                { className: "flex items-center gap-2 min-w-0" },
+                React.createElement("span", { className: "w-2.5 h-2.5 rounded-full bg-indigo-600 animate-ping shrink-0" }),
+                React.createElement("span", { className: "text-xs font-bold text-indigo-800 dark:text-indigo-200 truncate" }, packageGenStatus || "جاري التوليد...")
+              ),
+              React.createElement(
+                "div",
+                { className: "flex items-center gap-2 shrink-0" },
+                React.createElement("span", { className: "px-2 py-0.5 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-indigo-200/70 dark:border-indigo-700 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-300" }, "⏱ " + formatElapsedClock(packageGenElapsedSec)),
+                React.createElement("span", { className: "text-xs font-black text-indigo-700 dark:text-indigo-300 font-mono" }, safePct + "%")
+              )
+            ),
+            // شريط التقدم المئوي المتحرك
+            React.createElement(
+              "div",
+              { className: "w-full h-2.5 rounded-full bg-indigo-100 dark:bg-slate-800 overflow-hidden shadow-inner" },
+              React.createElement("div", {
+                className: "h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 animate-pulse",
+                style: { width: safePct + "%", transition: "width 0.5s ease" }
+              })
+            ),
+            // خطوات التوليد المرئية
+            React.createElement(
+              "div",
+              { className: "flex flex-wrap items-center gap-1.5" },
+              stepsList.map(function(st, idx) {
+                var isDone = currentIdx > idx;
+                var isCurrent = currentIdx === idx;
+                var pillClass = isDone
+                  ? "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
+                  : isCurrent
+                    ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
+                    : "bg-white/70 text-slate-400 border-slate-200 dark:bg-slate-900/50 dark:text-slate-500 dark:border-slate-700";
+                var prefix = isDone ? "✓ " : (isCurrent ? "● " : "○ ");
+                return React.createElement(
+                  "span",
+                  { key: st.key, className: "px-2 py-0.5 rounded-full border text-[10px] font-bold transition-all " + pillClass },
+                  prefix + st.label
+                );
+              })
+            ),
+            // شارة النموذج النشط حالياً ورقم المحاولة
+            packageGenModelInfo && packageGenModelInfo.modelName && React.createElement(
+              "div",
+              { className: "flex items-center justify-between text-[11px] text-indigo-700/80 dark:text-indigo-300/80 pt-1 border-t border-indigo-200/60 dark:border-indigo-800/60" },
+              React.createElement("span", { className: "font-medium" }, "🤖 النموذج النشط: ", React.createElement("strong", { className: "font-mono" }, packageGenModelInfo.modelName)),
+              React.createElement("span", { className: "font-bold" }, "المحاولة " + packageGenModelInfo.attempt + " من " + packageGenModelInfo.totalAttempts)
+            )
+          );
+        })(),
 
         // أزرار التحكم السفلية
         React.createElement(
@@ -2506,16 +2634,23 @@ window.LectureViewerModal = function(props) {
                 setShowPackageModal(false);
                 handleOpenClearPackageModal();
               },
-              className: "mr-auto px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
+              className: "mr-auto px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
             },
             React.createElement("span", null, "🗑️"),
             React.createElement("span", null, "مسح الحزمة")
           ),
-          React.createElement(
+          isAiGenerating ? React.createElement(
             "button",
             {
               type: "button",
-              disabled: isAiGenerating,
+              onClick: handleCancelPackageGen,
+              className: "px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300 transition-all cursor-pointer"
+            },
+            "⏹️ إيقاف التوليد"
+          ) : React.createElement(
+            "button",
+            {
+              type: "button",
               onClick: function() { setShowPackageModal(false); },
               className: "px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100"
             },
@@ -2530,7 +2665,7 @@ window.LectureViewerModal = function(props) {
               className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white text-xs font-bold shadow-md flex items-center gap-2 disabled:opacity-50"
             },
             React.createElement("span", null, "🚀"),
-            React.createElement("span", null, isAiGenerating ? "جاري التوليد..." : "بدء التوليد الذكي الآن")
+            React.createElement("span", null, isAiGenerating ? ("جاري التوليد (" + Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5)) + "%)") : "بدء التوليد الذكي الآن")
           )
         )
       )
