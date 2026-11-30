@@ -1414,9 +1414,13 @@
 
       if (!output.quizError) {
         window.EducationalAIService.clearPackageCheckpoint(lectureId, lectureTitle);
-      }
-      if (onProgress) {
-        onProgress(100, "تم استكمال الحزمة التعليمية الشاملة بنجاح 100%!", { stepKey: "done", isLongLecture: isLongLecture });
+        if (onProgress) {
+          onProgress(100, "تم استكمال الحزمة التعليمية الشاملة بنجاح 100%!", { stepKey: "done", isLongLecture: isLongLecture });
+        }
+      } else {
+        if (onProgress) {
+          onProgress(75, "تم حفظ الدليل الدراسي، وتعذر استخراج الكويز مؤقتاً.", { stepKey: "quiz_failed", isLongLecture: isLongLecture, quizError: output.quizError });
+        }
       }
       return output;
     },

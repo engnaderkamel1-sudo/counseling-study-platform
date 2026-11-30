@@ -2649,13 +2649,16 @@ window.LectureViewerModal = function(props) {
             stepsList.push({ key: "quiz", label: "الكويز" });
             stepsList.push({ key: "save_quiz", label: "حفظ الكويز" });
           }
-          var currentIdx = stepsList.findIndex(function(st) { return st.key === packageGenStepKey; });
+          var isQuizFailed = packageGenStepKey === "quiz_failed";
+          var currentIdx = isQuizFailed
+            ? stepsList.findIndex(function(st) { return st.key === "quiz"; })
+            : stepsList.findIndex(function(st) { return st.key === packageGenStepKey; });
           if (packageGenStepKey === "done") currentIdx = stepsList.length;
           var safePct = Math.max(5, Math.min(100, parseInt(packageGenPercent, 10) || 5));
 
           return React.createElement(
             "div",
-            { className: "p-4 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 space-y-3" },
+            { className: "p-4 rounded-2xl border space-y-3 " + (isQuizFailed ? "bg-amber-50/90 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800" : "bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800") },
             // صف العنوان + العداد الزمني + النسبة المئوية
             React.createElement(
               "div",
@@ -2663,14 +2666,14 @@ window.LectureViewerModal = function(props) {
               React.createElement(
                 "div",
                 { className: "flex items-center gap-2 min-w-0" },
-                React.createElement("span", { className: "w-2.5 h-2.5 rounded-full bg-indigo-600 animate-ping shrink-0" }),
-                React.createElement("span", { className: "text-xs font-bold text-indigo-800 dark:text-indigo-200 truncate" }, packageGenStatus || "جاري التوليد...")
+                React.createElement("span", { className: "w-2.5 h-2.5 rounded-full shrink-0 " + (isQuizFailed ? "bg-amber-500" : "bg-indigo-600 animate-ping") }),
+                React.createElement("span", { className: "text-xs font-bold truncate " + (isQuizFailed ? "text-amber-900 dark:text-amber-200" : "text-indigo-800 dark:text-indigo-200") }, packageGenStatus || "جاري التوليد...")
               ),
               React.createElement(
                 "div",
                 { className: "flex items-center gap-2 shrink-0" },
                 React.createElement("span", { className: "px-2 py-0.5 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-indigo-200/70 dark:border-indigo-700 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-300" }, "⏱ " + formatElapsedClock(packageGenElapsedSec)),
-                React.createElement("span", { className: "text-xs font-black text-indigo-700 dark:text-indigo-300 font-mono" }, safePct + "%")
+                React.createElement("span", { className: "text-xs font-black font-mono " + (isQuizFailed ? "text-amber-700 dark:text-amber-300" : "text-indigo-700 dark:text-indigo-300") }, safePct + "%")
               )
             ),
             // شريط التقدم المئوي المتحرك
@@ -2678,7 +2681,7 @@ window.LectureViewerModal = function(props) {
               "div",
               { className: "w-full h-2.5 rounded-full bg-indigo-100 dark:bg-slate-800 overflow-hidden shadow-inner" },
               React.createElement("div", {
-                className: "h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 animate-pulse",
+                className: "h-full rounded-full " + (isQuizFailed ? "bg-amber-500" : "bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600 animate-pulse"),
                 style: { width: safePct + "%", transition: "width 0.5s ease" }
               })
             ),
@@ -2688,13 +2691,16 @@ window.LectureViewerModal = function(props) {
               { className: "flex flex-wrap items-center gap-1.5" },
               stepsList.map(function(st, idx) {
                 var isDone = currentIdx > idx;
-                var isCurrent = currentIdx === idx;
-                var pillClass = isDone
-                  ? "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
-                  : isCurrent
-                    ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
-                    : "bg-white/70 text-slate-400 border-slate-200 dark:bg-slate-900/50 dark:text-slate-500 dark:border-slate-700";
-                var prefix = isDone ? "✓ " : (isCurrent ? "● " : "○ ");
+                var isFailedStep = isQuizFailed && st.key === "quiz";
+                var isCurrent = !isQuizFailed && currentIdx === idx;
+                var pillClass = isFailedStep
+                  ? "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700"
+                  : isDone
+                    ? "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
+                    : isCurrent
+                      ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
+                      : "bg-white/70 text-slate-400 border-slate-200 dark:bg-slate-900/50 dark:text-slate-500 dark:border-slate-700";
+                var prefix = isFailedStep ? "✕ " : (isDone ? "✓ " : (isCurrent ? "● " : "○ "));
                 return React.createElement(
                   "span",
                   { key: st.key, className: "px-2 py-0.5 rounded-full border text-[10px] font-bold transition-all " + pillClass },
