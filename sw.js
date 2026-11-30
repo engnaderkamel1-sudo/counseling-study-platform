@@ -1,5 +1,5 @@
 // Service Worker for Counseling Study Platform PWA
-const CACHE_NAME = 'counseling-pwa-v1796037861';
+const CACHE_NAME = 'counseling-pwa-v1796040416';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -34,7 +34,24 @@ self.addEventListener('fetch', (event) => {
 
   // استثناء طلبات فحص التحديثات وكسر الكاش وملف الإصدار لتمر إلى الشبكة فوراً دون أي تخزين
   if (url.searchParams.has('_updateCheck') || url.searchParams.has('_v') || url.pathname === '/version.json') {
-    event.respondWith(fetch(req, { cache: 'no-store' }));
+    event.respondWith(
+      fetch(req, { cache: 'no-store' }).catch(async () => {
+        if (req.mode === 'navigate') {
+          try {
+            const fallback =
+              (await caches.match(req, { ignoreSearch: true })) ||
+              (await caches.match('./index.html', { ignoreSearch: true })) ||
+              (await caches.match('/index.html', { ignoreSearch: true }));
+            if (fallback) return fallback;
+          } catch (matchErr) {}
+          return new Response(
+            '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تحديث الاتصال</title></head><body style="font-family:sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;margin:0;padding:1.5rem"><div><h2>تعذر تحميل الصفحة مؤقتاً</h2><p>يرجى التحقق من الاتصال بالإنترنت ثم إعادة المحاولة.</p><button onclick="location.reload()" style="padding:0.75rem 1.5rem;border-radius:10px;border:none;background:#2563eb;color:#fff;font-size:1rem;cursor:pointer">إعادة المحاولة</button></div></body></html>',
+            { status: 503, statusText: 'Offline', headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+          );
+        }
+        return new Response('', { status: 503, statusText: 'Network error' });
+      })
+    );
     return;
   }
 

@@ -534,8 +534,21 @@
       contentDiv.innerHTML = html;
     };
 
+    window.__preReactBuildDiagnostic = function(reason) {
+      var elapsedSec = Math.round((Date.now() - (window.__preReactStartTime || Date.now())) / 100) / 10;
+      return [
+        reason || 'React mount timeout',
+        'readyState=' + (document.readyState || 'unknown'),
+        'elapsed=' + elapsedSec + 's',
+        'React=' + (!!window.React),
+        'ReactDOM=' + (!!window.ReactDOM),
+        'online=' + (typeof navigator !== 'undefined' ? navigator.onLine : 'unknown')
+      ].join(' | ');
+    };
+    window.__preReactStartTime = Date.now();
+
     window.__preReactCopyError = function() {
-      var err = window.__preReactError || 'لم يتم التقاط رسالة خطأ محددة.';
+      var err = window.__preReactError || window.__preReactBuildDiagnostic('لم يتم التقاط استثناء جافاسكربت صريح');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(err).then(function() {
           var btn = document.getElementById('pre-react-copy-btn');
@@ -566,16 +579,33 @@
       }
     });
 
-    // مؤقت أمان في حال استغرق التحميل أكثر من 3.5 ثانية
-    setTimeout(function() {
-      if (!window.__reactMounted) {
-        var fallbackCard = document.getElementById('pre-react-fallback-card');
-        if (fallbackCard && fallbackCard.style.display !== 'block') {
-          fallbackCard.style.display = 'block';
-          try { window.__preReactSendReport(); } catch(errRpt) {}
+    // مؤقت أمان مرن: ينتظر اكتمال تحميل الصفحة ثم يمنح مهلة إضافية، مع حد أقصى 18 ثانية في حال توقف التحميل
+    window.__triggerPreReactTimeoutFallback = function(reason) {
+      if (window.__reactMounted) return;
+      var fallbackCard = document.getElementById('pre-react-fallback-card');
+      if (fallbackCard && fallbackCard.style.display !== 'block') {
+        var diag = window.__preReactError || window.__preReactBuildDiagnostic(reason);
+        window.__preReactError = diag;
+        var errBox = document.getElementById('pre-react-error-details');
+        if (errBox) {
+          errBox.textContent = diag;
+          errBox.style.display = 'block';
         }
+        fallbackCard.style.display = 'block';
+        try { window.__preReactSendReport(); } catch(errRpt) {}
       }
-    }, 3500);
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (window.__reactMounted) return;
+      setTimeout(function() {
+        window.__triggerPreReactTimeoutFallback('Incomplete app bootstrap after DOMContentLoaded');
+      }, 3500);
+    });
+
+    setTimeout(function() {
+      window.__triggerPreReactTimeoutFallback('Slow network or blocked script before DOMContentLoaded (18s)');
+    }, 18000);
   </script>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen selection:bg-slate-800 selection:text-white">
