@@ -64,7 +64,7 @@ window.AddLectureModal = function(props) {
       React.createElement(
         "div",
         { className: "flex items-center justify-between border-b pb-3" },
-        React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white" }, props.isNextPartMode ? "➕ إضافة جزء تالٍ لنفس المحاضرة" : "تسجيل محاضرة جديدة"),
+        React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white" }, props.isNextPartMode ? "➕ إضافة الجزء التالي لنفس المحاضرة" : "تسجيل محاضرة جديدة"),
         !isUploading && React.createElement("button", { onClick: function() { if (onClose) onClose(); }, className: "text-slate-400" }, "✕")
       ),
       React.createElement(

@@ -293,11 +293,11 @@ window.LectureRow = function(props) {
               e.stopPropagation();
               props.onAddNextPart(lec);
             },
-            title: "إضافة جزء تالٍ لنفس المحاضرة (ينسخ المحاضر والعنوان والهاند آوت تلقائياً)",
+            title: "إضافة الجزء التالي لنفس المحاضرة (ينسخ المحاضر والعنوان والهاند آوت تلقائياً)",
             className: "p-1.5 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition-colors font-bold flex items-center gap-0.5 shadow-2xs"
           },
           React.createElement("span", null, "➕"),
-          React.createElement("span", { className: "hidden xl:inline text-[10px]" }, "جزء تالٍ")
+          React.createElement("span", { className: "hidden xl:inline text-[10px]" }, "الجزء التالي")
         ),
         props.onAddSession && React.createElement(
           "button",

@@ -1047,10 +1047,10 @@ window.LectureViewerModal = function(props) {
             type: "button",
             onClick: function() { props.onAddNextPart(activeLecture); },
             className: "px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-bold transition-all flex items-center gap-1 shadow-2xs border border-emerald-200 dark:border-emerald-900",
-            title: "إضافة جزء تالٍ لنفس المحاضرة (ينسخ المحاضر والعنوان والهاند آوت تلقائياً)"
+            title: "إضافة الجزء التالي لنفس المحاضرة (ينسخ المحاضر والعنوان والهاند آوت تلقائياً)"
           },
           React.createElement("span", null, "➕"),
-          React.createElement("span", null, "إضافة جزء تالٍ لنفس المحاضرة")
+          React.createElement("span", null, "إضافة الجزء التالي لنفس المحاضرة")
         ),
         props.onAddSession && React.createElement(
           "button",

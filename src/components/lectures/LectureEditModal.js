@@ -331,9 +331,24 @@ window.LectureEditModal = function(props) {
         (editModalTab === "all" || editModalTab === "video") && React.createElement(
           "div",
           { className: "p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5" },
-          React.createElement("label", { className: "block text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5" },
-            React.createElement("span", null, "📺"),
-            React.createElement("span", null, "رابط المحاضرة على YouTube أو Google Drive")
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between gap-2" },
+            React.createElement("label", { className: "block text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5" },
+              React.createElement("span", null, "📺"),
+              React.createElement("span", null, "رابط المحاضرة على YouTube أو Google Drive")
+            ),
+            (editingLecture.mediaUrl && editingLecture.mediaUrl.trim()) ? React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() {
+                  setEditingLecture(function(prev) { return Object.assign({}, prev, { mediaUrl: "" }); });
+                },
+                className: "text-[11px] text-rose-500 hover:text-rose-700 font-bold"
+              },
+              "✕ حذف الرابط"
+            ) : null
           ),
           React.createElement("input", {
             type: "url",

@@ -651,6 +651,8 @@ window.LecturesPage = function(props) {
 
     var shouldBroadcastZoom = !!(editingLecture.zoomUrl && editingLecture.zoomUrl.trim() && (editingLecture.broadcastZoomImmediately !== false));
 
+    var trimmedMediaUrl = (editingLecture.mediaUrl || "").trim();
+
     var updated = Object.assign({}, editingLecture, {
       title: editingLecture.title.trim(),
       subject: (editingLecture.subject || "").trim() || "عام",
@@ -660,7 +662,8 @@ window.LecturesPage = function(props) {
       isExam: !!editingLecture.isExam,
       itemType: editingLecture.itemType || (editingLecture.isExam ? "exam" : "lecture"),
       notes: (editingLecture.notes || "").trim(),
-      mediaUrl: (editingLecture.mediaUrl || "").trim(),
+      mediaUrl: trimmedMediaUrl,
+      mediaUrlCleared: !trimmedMediaUrl,
       zoomUrl: (editingLecture.zoomUrl || "").trim(),
       meetingId: (editingLecture.meetingId || "").trim(),
       passcode: (editingLecture.passcode || "").trim(),
@@ -676,7 +679,12 @@ window.LecturesPage = function(props) {
       visualsDataJson: editingLecture.visualsDataJson || "",
       quizQuestions: (Array.isArray(parsedQuiz) && parsedQuiz.length > 0) ? parsedQuiz : (editingLecture.quizQuestions || [])
     });
-    cloud.saveLecture(updated);
+    cloud.saveLecture(updated, {
+      allowEmptyMedia: true
+    }).catch(function(err) {
+      console.error("saveLecture error:", err);
+      alert("تعذر حفظ التعديلات سحابياً: " + ((err && err.message) || err));
+    });
     setLectures(function(prev) {
       var next = prev.map(function(l) { return l.id === updated.id ? Object.assign({}, l, updated) : l; });
       utils.setLocal(cfg.storageKeys.lectures, next);
