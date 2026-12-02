@@ -7,9 +7,11 @@ window.LecturesPage = function(props) {
   var ai = window.GeminiAIService;
 
   var [lectures, setLectures] = React.useState(function() {
-    var local = utils.getLocal(cfg.storageKeys.lectures, []);
+    var cachedVer = utils.getLocal(cfg.storageKeys.lectures + "_ver", "");
+    var currentVer = cfg.version || "";
+    var local = (currentVer && cachedVer !== currentVer) ? [] : utils.getLocal(cfg.storageKeys.lectures, []);
     if (typeof window.mergeWithDefaultLectures === "function") {
-      return window.mergeWithDefaultLectures(local);
+      return window.mergeWithDefaultLectures(local, { isCloudSnapshot: false });
     }
     var defaults = (Array.isArray(window.DEFAULT_TERM1_LECTURES) && window.DEFAULT_TERM1_LECTURES.length > 0) ? window.DEFAULT_TERM1_LECTURES : [];
     return (Array.isArray(local) && local.length > 0) ? local : defaults;
@@ -158,12 +160,36 @@ window.LecturesPage = function(props) {
     var unsubscribe = cloud.subscribeLectures(function(cloudList) {
       setIsLoadingLectures(false);
       var mergedList = (typeof window.mergeWithDefaultLectures === "function")
-        ? window.mergeWithDefaultLectures(cloudList)
+        ? window.mergeWithDefaultLectures(cloudList, { isCloudSnapshot: true })
         : (cloudList || []);
       if (!mergedList || mergedList.length === 0) return;
 
       setLectures(mergedList);
-      utils.setLocal(cfg.storageKeys.lectures, mergedList);
+      // تخفيف الحقول المكررة والثقيلة عند الحفظ في الذاكرة المحلية لتفادي تجاوز حد 5 ميجابايت
+      try {
+        localStorage.setItem(cfg.storageKeys.lectures, JSON.stringify(mergedList));
+        utils.setLocal(cfg.storageKeys.lectures + "_ver", cfg.version || "");
+      } catch (quotaErr) {
+        try {
+          var slimList = mergedList.map(function(lec) {
+            var copy = Object.assign({}, lec);
+            delete copy.summaryDataJson;
+            delete copy.visualsDataJson;
+            delete copy.writtenSummary;
+            delete copy.slidesData;
+            delete copy.mindMapData;
+            if (copy.transcript && copy.transcript.length > 220) {
+              copy.transcript = copy.transcript.slice(0, 220);
+            }
+            if (copy.transcriptText && copy.transcriptText.length > 220) {
+              copy.transcriptText = copy.transcriptText.slice(0, 220);
+            }
+            return copy;
+          });
+          localStorage.setItem(cfg.storageKeys.lectures, JSON.stringify(slimList));
+          utils.setLocal(cfg.storageKeys.lectures + "_ver", cfg.version || "");
+        } catch (e2) {}
+      }
       setActiveLecture(function(prev) {
         return prev ? (mergedList.find(function(l) { return l.id === prev.id; }) || null) : null;
       });

@@ -25921,7 +25921,8 @@ window.DEFAULT_TERM1_LECTURES = [
 
 
 // دالة دمج محكمة تضمن عدم اختفاء أي محاضرة افتراضية أو محتوى مولد سحابياً
-window.mergeWithDefaultLectures = function(incomingList) {
+window.mergeWithDefaultLectures = function(incomingList, options) {
+  var isCloudSnapshot = Boolean(options && options.isCloudSnapshot);
   var defaults = (Array.isArray(window.DEFAULT_TERM1_LECTURES) && window.DEFAULT_TERM1_LECTURES.length > 0)
     ? window.DEFAULT_TERM1_LECTURES : [];
   if (!incomingList || !Array.isArray(incomingList) || incomingList.length === 0) {
@@ -25933,12 +25934,15 @@ window.mergeWithDefaultLectures = function(incomingList) {
     if (!match) return defItem;
     var res = Object.assign({}, defItem, match);
 
-    // حماية رابط الفيديو والتفريغ من الاستبدال بقيم فارغة (إلا إذا تم مسح الرابط صراحة من التعديل)
+    // حماية رابط الفيديو والتفريغ من الاستبدال بقيم فارغة (أو قصيرة ناتجة عن كاش مضغوط)
     if (!res.mediaUrlCleared && (!res.mediaUrl || !res.mediaUrl.trim()) && defItem.mediaUrl && defItem.mediaUrl.trim()) {
       res.mediaUrl = defItem.mediaUrl;
     }
-    if ((!res.transcript || !res.transcript.trim()) && defItem.transcript && defItem.transcript.trim()) {
-      res.transcript = defItem.transcript;
+    if (defItem.transcript && defItem.transcript.trim()) {
+      var resTxLen = (res.transcript || "").trim().length;
+      if (!resTxLen || (!isCloudSnapshot && defItem.transcript.trim().length > resTxLen)) {
+        res.transcript = defItem.transcript;
+      }
     }
 
     // 1. حماية التلخيص السحابي: فك تشفير JSON إن وجد
@@ -25956,25 +25960,41 @@ window.mergeWithDefaultLectures = function(incomingList) {
       try { res.summaryDataJson = JSON.stringify(res.summaryData); } catch(e) {}
     }
 
-    // 2. إذا كان التلخيص الأكاديمي الشامل في الكود أحدث ويحوي أقساماً أكثر، نحافظ عليه، عدا ذلك نعتمد السحابي
+    // 2. إذا كان التلخيص الأكاديمي الشامل في الكود أحدث أو أشمل، نحافظ عليه (وخاصة أمام الكاش المحلي القديم)
     if (defItem.summaryData && Array.isArray(defItem.summaryData.sections) && defItem.summaryData.sections.length > 0) {
       var matchSecCount = (res.summaryData && Array.isArray(res.summaryData.sections)) ? res.summaryData.sections.length : 0;
-      if (defItem.summaryData.sections.length > matchSecCount) {
+      var defSumChars = defItem.summaryData.sections.reduce(function(acc, s) { return acc + ((s && s.content) ? s.content.length : 0); }, 0);
+      var matchSumChars = (res.summaryData && Array.isArray(res.summaryData.sections))
+        ? res.summaryData.sections.reduce(function(acc, s) { return acc + ((s && s.content) ? s.content.length : 0); }, 0)
+        : 0;
+      if (defItem.summaryData.sections.length > matchSecCount || (!isCloudSnapshot && defSumChars >= matchSumChars)) {
         res.summaryData = defItem.summaryData;
         res.summaryDataJson = defItem.summaryDataJson || JSON.stringify(defItem.summaryData);
         res.writtenSummary = defItem.writtenSummary || res.writtenSummary;
       }
     }
 
-    // 3. تأمين كويز السحابة والرسوم البصرية ومخططات العرض
-    if ((!res.quizQuestions || !Array.isArray(res.quizQuestions) || res.quizQuestions.length === 0) && match.quizQuestions && Array.isArray(match.quizQuestions) && match.quizQuestions.length > 0) {
+    // 3. تأمين كويز السحابة والافتراضي والرسوم البصرية ومخططات العرض
+    var resQuizLen = Array.isArray(res.quizQuestions) ? res.quizQuestions.length : 0;
+    var defQuizLen = Array.isArray(defItem.quizQuestions) ? defItem.quizQuestions.length : 0;
+    if ((resQuizLen === 0 && defQuizLen > 0) || (!isCloudSnapshot && defQuizLen >= resQuizLen && defQuizLen > 0)) {
+      res.quizQuestions = defItem.quizQuestions;
+    } else if (resQuizLen === 0 && match.quizQuestions && Array.isArray(match.quizQuestions) && match.quizQuestions.length > 0) {
       res.quizQuestions = match.quizQuestions;
     }
-    if (!res.visualsData && match.visualsData) {
-      res.visualsData = match.visualsData;
-    }
-    if ((!res.visualsDataJson || res.visualsDataJson.length < 5) && match.visualsDataJson) {
-      res.visualsDataJson = match.visualsDataJson;
+
+    var resChartsLen = (res.visualsData && Array.isArray(res.visualsData.charts)) ? res.visualsData.charts.length : 0;
+    var defChartsLen = (defItem.visualsData && Array.isArray(defItem.visualsData.charts)) ? defItem.visualsData.charts.length : 0;
+    if ((resChartsLen === 0 && defChartsLen > 0) || (!isCloudSnapshot && defChartsLen >= resChartsLen && defChartsLen > 0)) {
+      res.visualsData = defItem.visualsData;
+      res.visualsDataJson = defItem.visualsDataJson || JSON.stringify(defItem.visualsData);
+    } else {
+      if (!res.visualsData && match.visualsData) {
+        res.visualsData = match.visualsData;
+      }
+      if ((!res.visualsDataJson || res.visualsDataJson.length < 5) && match.visualsDataJson) {
+        res.visualsDataJson = match.visualsDataJson;
+      }
     }
 
     // 4. تأمين وتوليد المتن الكتابي للدليل الدراسي إذا كان النص الحرفي فارغاً بينما الكائن متوفر
@@ -26017,13 +26037,25 @@ window.mergeWithDefaultLectures = function(incomingList) {
     }
 
     // 6. حماية حالة النشر بدقة متناهية:
-    // إذا كانت محددة في السحابة كمسودة (false) نحافظ عليها 100% كمسودة ولا نغيرها!
-    if (match.publishStatus && typeof match.publishStatus === "object") {
-      res.publishStatus = Object.assign({}, match.publishStatus);
-    } else if (defItem.publishStatus && typeof defItem.publishStatus === "object") {
-      res.publishStatus = Object.assign({}, defItem.publishStatus);
+    // السحابة الحية (isCloudSnapshot) هي صاحبة القرار النهائي في حالة النشر (بما فيها المسودات).
+    // أما الكاش المحلي القديم فلا يجوز أن يحجب محاضرة نُشرت بالفعل في الكود المحدث.
+    if (isCloudSnapshot) {
+      if (match.publishStatus && typeof match.publishStatus === "object") {
+        res.publishStatus = Object.assign({}, match.publishStatus);
+      } else if (defItem.publishStatus && typeof defItem.publishStatus === "object") {
+        res.publishStatus = Object.assign({}, defItem.publishStatus);
+      } else {
+        res.publishStatus = res.publishStatus || {};
+      }
     } else {
-      res.publishStatus = res.publishStatus || {};
+      var basePs = (defItem.publishStatus && typeof defItem.publishStatus === "object") ? Object.assign({}, defItem.publishStatus) : {};
+      var localPs = (match.publishStatus && typeof match.publishStatus === "object") ? match.publishStatus : {};
+      Object.keys(localPs).forEach(function(k) {
+        if (localPs[k] === true || typeof basePs[k] === "undefined") {
+          basePs[k] = localPs[k];
+        }
+      });
+      res.publishStatus = basePs;
     }
 
     return res;
