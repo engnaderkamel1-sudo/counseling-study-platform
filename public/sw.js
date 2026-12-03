@@ -1,5 +1,5 @@
 // Service Worker for Counseling Study Platform PWA
-const CACHE_NAME = 'counseling-pwa-v1796284218';
+const CACHE_NAME = 'counseling-pwa-v1796289238';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

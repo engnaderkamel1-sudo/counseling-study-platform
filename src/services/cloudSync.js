@@ -198,10 +198,16 @@ window.CloudSyncService = {
 
     var jsonStr = JSON.stringify(bundle);
     var b64 = this._encodeUtf8Base64(jsonStr);
+    var folderName = lecture.driveFolderName || ((lecture.orderIndex ? String(lecture.orderIndex).padStart(2, "0") + " - " : "") + (lecture.title || docId)).replace(/[\\/:*?"<>|]/g, " ").trim();
     var res = await utils._postDriveJson(endpoint, {
-      fileName: "lecture_bundle_" + docId + ".json",
+      fileName: "04_بيانات_المنصة_" + docId + ".json",
       mimeType: "application/json",
-      base64Data: b64
+      base64Data: b64,
+      parentFolderId: "15c7wHS9H4CymMD8egGj-8c223bKgKi-w",
+      folderName: folderName,
+      targetFolderId: lecture.driveFolderId || "",
+      existingFileId: lecture.contentDriveFileId || "",
+      moveToFolder: true
     }, 180000);
 
     if (!res || res.status !== "success" || (!res.fileId && !res.fileUrl)) {
@@ -221,6 +227,8 @@ window.CloudSyncService = {
       contentDriveFileId: fileId,
       contentDriveUrl: fileUrl,
       contentDriveUpdatedAt: nowTs,
+      driveFolderId: res.folderId || lecture.driveFolderId || "",
+      driveFolderName: res.folderName || folderName,
       hasTranscript: tx.length >= 100,
       transcriptLength: tx.length,
       summarySectionsCount: secCount,
@@ -326,6 +334,14 @@ window.CloudSyncService = {
           cleanData.contentDriveFileId = driveMeta.contentDriveFileId;
           cleanData.contentDriveUrl = driveMeta.contentDriveUrl;
           cleanData.contentDriveUpdatedAt = driveMeta.contentDriveUpdatedAt;
+          if (driveMeta.driveFolderId) {
+            cleanData.driveFolderId = driveMeta.driveFolderId;
+            lecture.driveFolderId = driveMeta.driveFolderId;
+          }
+          if (driveMeta.driveFolderName) {
+            cleanData.driveFolderName = driveMeta.driveFolderName;
+            lecture.driveFolderName = driveMeta.driveFolderName;
+          }
           cleanData.hasTranscript = driveMeta.hasTranscript;
           cleanData.transcriptLength = driveMeta.transcriptLength;
           cleanData.summarySectionsCount = driveMeta.summarySectionsCount;
