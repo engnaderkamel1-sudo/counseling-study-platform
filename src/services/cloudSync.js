@@ -223,18 +223,140 @@ window.CloudSyncService = {
       this._driveBundleCache[fileId] = bundle;
     }
 
+    var targetFolderId = res.folderId || lecture.driveFolderId || "";
+    var targetFolderName = res.folderName || folderName;
+
+    // مزامنة ملفات القراءة والطباعة (رابط الفيديو، الملخص، التفريغ، الكويز) تلقائياً داخل مجلد المحاضرة
+    if (targetFolderId) {
+      try {
+        await this._syncReadableFilesToDrive(endpoint, targetFolderId, lecture, bundle, targetFolderName);
+      } catch (readableErr) {
+        console.warn("Readable Drive docs sync skipped or failed cleanly:", readableErr);
+      }
+    }
+
     return {
       contentDriveFileId: fileId,
       contentDriveUrl: fileUrl,
       contentDriveUpdatedAt: nowTs,
-      driveFolderId: res.folderId || lecture.driveFolderId || "",
-      driveFolderName: res.folderName || folderName,
+      driveFolderId: targetFolderId,
+      driveFolderName: targetFolderName,
       hasTranscript: tx.length >= 100,
       transcriptLength: tx.length,
       summarySectionsCount: secCount,
       visualsChartsCount: chartCount,
       quizCount: qq.length
     };
+  },
+
+  _escHtml: function(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  },
+
+  _buildReadableFilesPayload: function(lecture, bundle, folderName) {
+    var esc = this._escHtml;
+    var title = lecture.title || folderName || "";
+    var inst = lecture.instructor || "";
+    var dt = lecture.date || "";
+    var mediaUrl = lecture.mediaUrl || lecture.youtubeUrl || "";
+    var handoutUrl = lecture.handoutUrl || "";
+    var cssBase = "@page{size:A4;margin:14mm;}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;text-align:right;color:#1e293b;line-height:1.75;font-size:13px;}h1{color:#1d4ed8;font-size:18px;}h2{color:#1d4ed8;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-top:16px;font-size:15px;}table{width:100%;border-collapse:collapse;margin:8px 0;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right;}th{background:#eff6ff;}.card{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:10px;margin:10px 0;}blockquote{background:#fffbeb;border-right:3px solid #d97706;padding:6px 10px;margin:6px 0;}";
+
+    var out = {};
+    if (mediaUrl || handoutUrl || title) {
+      var vRows = "<tr><th>عنوان المحاضرة</th><td>" + esc(title) + "</td></tr>";
+      if (inst) vRows += "<tr><th>المحاضر</th><td>" + esc(inst) + "</td></tr>";
+      if (dt) vRows += "<tr><th>التاريخ</th><td>" + esc(dt) + "</td></tr>";
+      if (mediaUrl) vRows += "<tr><th>رابط فيديو المحاضرة</th><td><a href=\"" + esc(mediaUrl) + "\">" + esc(mediaUrl) + "</a></td></tr>";
+      if (handoutUrl) vRows += "<tr><th>ملف العرض / الملازم</th><td><a href=\"" + esc(handoutUrl) + "\">" + esc(handoutUrl) + "</a></td></tr>";
+      out.videoHtml = "<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>" + cssBase + "</style></head><body><h1>بيانات ورابط الفيديو: " + esc(folderName) + "</h1><table>" + vRows + "</table></body></html>";
+    }
+
+    var sd = bundle && bundle.summaryData;
+    if (sd && Array.isArray(sd.sections) && sd.sections.length > 0) {
+      var sh = ["<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>" + cssBase + "</style></head><body>"];
+      sh.push("<h1>الملخص التفصيلي: " + esc(folderName) + "</h1>");
+      if (sd.overview) sh.push("<h2>نظرة عامة</h2><p>" + esc(sd.overview) + "</p>");
+      for (var i = 0; i < sd.sections.length; i++) {
+        var sec = sd.sections[i];
+        sh.push("<h2>" + (i + 1) + ". " + esc(sec.title || "") + "</h2>");
+        if (Array.isArray(sec.paragraphs)) {
+          for (var pi = 0; pi < sec.paragraphs.length; pi++) sh.push("<p>" + esc(sec.paragraphs[pi]) + "</p>");
+        }
+        if (Array.isArray(sec.points) && sec.points.length) {
+          sh.push("<ul>");
+          for (var pti = 0; pti < sec.points.length; pti++) {
+            var pt = sec.points[pti];
+            if (pt && typeof pt === "object") sh.push("<li><b>" + esc(pt.label || "") + ":</b> " + esc(pt.detail || "") + "</li>");
+            else sh.push("<li>" + esc(pt) + "</li>");
+          }
+          sh.push("</ul>");
+        }
+        if (sec.quote) sh.push("<blockquote>«" + esc(sec.quote) + "»</blockquote>");
+      }
+      if (Array.isArray(sd.takeaways) && sd.takeaways.length) {
+        sh.push("<div class=\"card\"><h2>أبرز الخلاصات العملية</h2><ul>");
+        for (var ti = 0; ti < sd.takeaways.length; ti++) sh.push("<li>" + esc(sd.takeaways[ti]) + "</li>");
+        sh.push("</ul></div>");
+      }
+      sh.push("</body></html>");
+      out.summaryHtml = sh.join("");
+    }
+
+    var tx = (bundle && bundle.transcript) || "";
+    if (tx.trim().length >= 100) {
+      var lines = tx.split(/\r?\n/);
+      var th = ["<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>" + cssBase + "</style></head><body><h1>التفريغ النصي الكامل: " + esc(folderName) + "</h1>"];
+      for (var li = 0; li < lines.length; li++) {
+        var ln = lines[li].trim();
+        if (ln) th.push("<p style=\"margin:5px 0;\">" + esc(ln) + "</p>");
+      }
+      th.push("</body></html>");
+      out.transcriptHtml = th.join("");
+    }
+
+    var qq = (bundle && Array.isArray(bundle.quizQuestions)) ? bundle.quizQuestions : [];
+    if (qq.length > 0) {
+      var qh = ["<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>" + cssBase + "</style></head><body><h1>الكويز والإجابات الموثقة: " + esc(folderName) + "</h1>"];
+      for (var qi = 0; qi < qq.length; qi++) {
+        var q = qq[qi];
+        var ans = typeof q.correctIndex === "number" ? q.correctIndex : q.correctAnswer;
+        qh.push("<div class=\"card\"><p><b>سؤال " + (qi + 1) + ": " + esc(q.question || "") + "</b></p><ol>");
+        var opts = Array.isArray(q.options) ? q.options : [];
+        for (var oi = 0; oi < opts.length; oi++) {
+          if (oi === ans) qh.push("<li style=\"font-weight:bold;color:#047857;\">" + esc(opts[oi]) + " ✓ الإجابة الصحيحة</li>");
+          else qh.push("<li>" + esc(opts[oi]) + "</li>");
+        }
+        qh.push("</ol>");
+        if (q.explanation) qh.push("<p><b>الشرح والتعليل:</b> " + esc(q.explanation) + "</p>");
+        if (q.sourceQuote) qh.push("<blockquote><b>الاقتباس الموثق:</b> «" + esc(q.sourceQuote) + "»</blockquote>");
+        qh.push("</div>");
+      }
+      qh.push("</body></html>");
+      out.quizHtml = qh.join("");
+    }
+    return out;
+  },
+
+  _syncReadableFilesToDrive: async function(endpoint, folderId, lecture, bundle, folderName) {
+    var utils = window.APP_UTILS || {};
+    if (typeof utils._postDriveJson !== "function") return null;
+    var docs = this._buildReadableFilesPayload(lecture, bundle, folderName);
+    if (!docs.videoHtml && !docs.summaryHtml && !docs.transcriptHtml && !docs.quizHtml) return null;
+    var payload = {
+      action: "syncLectureReadableFiles",
+      folderId: folderId,
+      archiveFolderId: "1kJlen1rBtfHrrqC6IMM0PKpwvUiUshWC"
+    };
+    if (docs.videoHtml) payload.videoHtmlBase64 = this._encodeUtf8Base64(docs.videoHtml);
+    if (docs.summaryHtml) payload.summaryHtmlBase64 = this._encodeUtf8Base64(docs.summaryHtml);
+    if (docs.transcriptHtml) payload.transcriptHtmlBase64 = this._encodeUtf8Base64(docs.transcriptHtml);
+    if (docs.quizHtml) payload.quizHtmlBase64 = this._encodeUtf8Base64(docs.quizHtml);
+    return await utils._postDriveJson(endpoint, payload, 180000);
   },
 
   // جلب حزمة المحاضرة الكاملة من Google Drive مع كاش فوري للجلسة
