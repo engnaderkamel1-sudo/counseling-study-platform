@@ -155,6 +155,31 @@ window.LecturesPage = function(props) {
     return function() { window.removeEventListener("keydown", handleKeyDown); };
   }, [showFilterModal, editingLecture, showAddModal, activeLecture]);
 
+  // تخفيف الحقول المكررة والثقيلة عند الحفظ في الذاكرة المحلية لتفادي تجاوز حد 5 ميجابايت
+  var saveLecturesCache = function(list) {
+    if (!Array.isArray(list) || list.length === 0) return;
+    try {
+      localStorage.setItem(cfg.storageKeys.lectures, JSON.stringify(list));
+      utils.setLocal(cfg.storageKeys.lectures + "_ver", cfg.version || "");
+    } catch (quotaErr) {
+      try {
+        var slimList = list.map(function(lec) {
+          var copy = Object.assign({}, lec);
+          delete copy.summaryDataJson;
+          delete copy.visualsDataJson;
+          delete copy.writtenSummary;
+          delete copy.slidesData;
+          delete copy.mindMapData;
+          if (copy.transcript && copy.transcript.length > 220) copy.transcript = copy.transcript.slice(0, 220);
+          if (copy.transcriptText && copy.transcriptText.length > 220) copy.transcriptText = copy.transcriptText.slice(0, 220);
+          return copy;
+        });
+        localStorage.setItem(cfg.storageKeys.lectures, JSON.stringify(slimList));
+        utils.setLocal(cfg.storageKeys.lectures + "_ver", cfg.version || "");
+      } catch (e2) {}
+    }
+  };
+
   // الاشتراك الحي في المحاضرات عبر Firebase مع دمج محكم يحمي كافة المحاضرات من الاختفاء
   React.useEffect(function() {
     var unsubscribe = cloud.subscribeLectures(function(cloudList) {
@@ -165,31 +190,7 @@ window.LecturesPage = function(props) {
       if (!mergedList || mergedList.length === 0) return;
 
       setLectures(mergedList);
-      // تخفيف الحقول المكررة والثقيلة عند الحفظ في الذاكرة المحلية لتفادي تجاوز حد 5 ميجابايت
-      try {
-        localStorage.setItem(cfg.storageKeys.lectures, JSON.stringify(mergedList));
-        utils.setLocal(cfg.storageKeys.lectures + "_ver", cfg.version || "");
-      } catch (quotaErr) {
-        try {
-          var slimList = mergedList.map(function(lec) {
-            var copy = Object.assign({}, lec);
-            delete copy.summaryDataJson;
-            delete copy.visualsDataJson;
-            delete copy.writtenSummary;
-            delete copy.slidesData;
-            delete copy.mindMapData;
-            if (copy.transcript && copy.transcript.length > 220) {
-              copy.transcript = copy.transcript.slice(0, 220);
-            }
-            if (copy.transcriptText && copy.transcriptText.length > 220) {
-              copy.transcriptText = copy.transcriptText.slice(0, 220);
-            }
-            return copy;
-          });
-          localStorage.setItem(cfg.storageKeys.lectures, JSON.stringify(slimList));
-          utils.setLocal(cfg.storageKeys.lectures + "_ver", cfg.version || "");
-        } catch (e2) {}
-      }
+      saveLecturesCache(mergedList);
       setActiveLecture(function(prev) {
         return prev ? (mergedList.find(function(l) { return l.id === prev.id; }) || null) : null;
       });
@@ -589,6 +590,38 @@ window.LecturesPage = function(props) {
         ? JSON.stringify(lec.quizQuestions, null, 2)
         : (typeof lec.quizQuestions === "string" ? lec.quizQuestions : "")
     );
+
+    // إذا كان للمحاضرة حزمة مخزنة على Google Drive أحدث أو غير محملة بالكامل في الذاكرة، نستدعيها قبل التعديل
+    var needsBundle = Boolean(
+      lec.contentDriveFileId &&
+      (
+        !lec.summaryData ||
+        !(lec.transcript && lec.transcript.trim()) ||
+        (lec._bundledDriveFileId !== lec.contentDriveFileId && lec._hydratedDriveFileId !== lec.contentDriveFileId)
+      )
+    );
+    if (needsBundle && cloud && typeof cloud.fetchLectureBundleFromDrive === "function") {
+      cloud.fetchLectureBundleFromDrive(lec).then(function(bundle) {
+        if (!bundle || typeof bundle !== "object") return;
+        setEditingLecture(function(prev) {
+          if (!prev || prev.id !== lec.id) return prev;
+          return Object.assign({}, prev, {
+            transcript: bundle.transcript || prev.transcript || "",
+            transcriptText: bundle.transcript || prev.transcriptText || "",
+            writtenSummary: bundle.writtenSummary || prev.writtenSummary || "",
+            summaryData: bundle.summaryData || prev.summaryData || null,
+            summaryDataJson: bundle.summaryData ? JSON.stringify(bundle.summaryData) : (prev.summaryDataJson || ""),
+            visualsData: bundle.visualsData || prev.visualsData || null,
+            visualsDataJson: bundle.visualsData ? JSON.stringify(bundle.visualsData) : (prev.visualsDataJson || ""),
+            quizQuestions: (Array.isArray(bundle.quizQuestions) && bundle.quizQuestions.length > 0) ? bundle.quizQuestions : (prev.quizQuestions || []),
+            _hydratedDriveFileId: lec.contentDriveFileId
+          });
+        });
+        if (Array.isArray(bundle.quizQuestions) && bundle.quizQuestions.length > 0) {
+          setEditingQuizText(JSON.stringify(bundle.quizQuestions, null, 2));
+        }
+      }).catch(function() {});
+    }
   };
 
   var handleUploadHandout = async function(fileOrFiles) {
@@ -713,7 +746,7 @@ window.LecturesPage = function(props) {
     });
     setLectures(function(prev) {
       var next = prev.map(function(l) { return l.id === updated.id ? Object.assign({}, l, updated) : l; });
-      utils.setLocal(cfg.storageKeys.lectures, next);
+      saveLecturesCache(next);
       return next;
     });
     if (shouldBroadcastZoom && window.NotificationService && typeof window.NotificationService.broadcastZoomLinkNotification === "function") {
@@ -1293,7 +1326,7 @@ window.LecturesPage = function(props) {
         setActiveLecture(item);
         setLectures(function(prev) {
           var next = prev.map(function(l) { return l.id === item.id ? Object.assign({}, l, item) : l; });
-          utils.setLocal(cfg.storageKeys.lectures, next);
+          saveLecturesCache(next);
           return next;
         });
       },

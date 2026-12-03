@@ -132,7 +132,7 @@ window.LectureRow = function(props) {
         (function() {
           // صمام أمان صارم: يُمنع منعاً باتاً اعتبار أي ملخص أو إظهار شارة له إذا لم تكن المحاضرة مرفوعة برابط أو تفريغ حقيقي
           var transcriptText = (lec.transcript || lec.transcriptText || "").trim();
-          var hasTranscript = transcriptText.length >= 100;
+          var hasTranscript = Boolean(lec.hasTranscript || transcriptText.length >= 100 || (lec.transcriptLength && lec.transcriptLength >= 100));
           var hasLectureContent = Boolean(
             (lec.mediaUrl && lec.mediaUrl.trim()) ||
             hasTranscript
@@ -149,6 +149,8 @@ window.LectureRow = function(props) {
                 sectionsCount = parsedSum.sections.length;
               }
             } catch (eSum) {}
+          } else if (typeof lec.summarySectionsCount === "number" && lec.summarySectionsCount > 0) {
+            sectionsCount = lec.summarySectionsCount;
           }
 
           var hasRealSummary = Boolean(
@@ -157,7 +159,9 @@ window.LectureRow = function(props) {
             sectionsCount > 0 ||
             (lec.summaryDataJson && lec.summaryDataJson.trim().length > 30)
           );
-          var quizCount = Array.isArray(lec.quizQuestions) ? lec.quizQuestions.length : 0;
+          var quizCount = (Array.isArray(lec.quizQuestions) && lec.quizQuestions.length > 0)
+            ? lec.quizQuestions.length
+            : (typeof lec.quizCount === "number" ? lec.quizCount : 0);
           var hasQuiz = quizCount > 0;
           var expectedQuizCount = sectionsCount > 0 ? (sectionsCount * 2) : 0;
           var isQuizShort = hasQuiz && expectedQuizCount > 0 && quizCount < expectedQuizCount;

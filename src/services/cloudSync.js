@@ -131,9 +131,153 @@ window.CloudSyncService = {
     return null;
   },
 
-  // حفظ أو تعديل محاضرة سحابياً مع درع حماية صارم يمنع مسح التفريغ أو الملخص أو الكويز بقيم فارغة
-  saveLecture: function(lecture, options) {
-    if (!window.db || !lecture) return Promise.resolve();
+  // كاش داخلي للجلسة لحزم المحاضرات المحمّلة من Google Drive
+  _driveBundleCache: {},
+  _driveReadScriptUrl: "https://script.google.com/macros/s/AKfycbxhdl_hk5vB7NLLL7zdPmVXlwvAOiZYVLsrk5T73UdJpJJM9JpU74p0DexpSch7gI4I/exec",
+
+  _encodeUtf8Base64: function(str) {
+    if (typeof TextEncoder !== "undefined") {
+      var bytes = new TextEncoder().encode(str);
+      var bin = "";
+      var chunk = 0x8000;
+      for (var i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+    return btoa(unescape(encodeURIComponent(str)));
+  },
+
+  _decodeUtf8Base64: function(b64) {
+    var bin = atob(b64);
+    if (typeof TextDecoder !== "undefined") {
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+    return decodeURIComponent(escape(bin));
+  },
+
+  // رفع حزمة المحاضرة الكاملة (التفريغ + الملخص + الرسومات + الكويز) إلى Google Drive وتقليل استهلاك Firebase
+  uploadLectureBundleToDrive: async function(lecture) {
+    var cfg = window.APP_CONFIG || {};
+    var utils = window.APP_UTILS || {};
+    var endpoint = cfg.driveUploadEndpoint;
+    if (!endpoint || typeof utils._postDriveJson !== "function" || !lecture) {
+      throw new Error("Drive upload endpoint unavailable");
+    }
+
+    var docId = lecture.id || ("lec-" + Date.now());
+    var sd = lecture.summaryData || null;
+    if (!sd && lecture.summaryDataJson) {
+      try { sd = typeof lecture.summaryDataJson === "string" ? JSON.parse(lecture.summaryDataJson) : lecture.summaryDataJson; } catch (e) {}
+    }
+    var vd = lecture.visualsData || null;
+    if (!vd && lecture.visualsDataJson) {
+      try { vd = typeof lecture.visualsDataJson === "string" ? JSON.parse(lecture.visualsDataJson) : lecture.visualsDataJson; } catch (e) {}
+    }
+    var tx = (lecture.transcript || lecture.transcriptText || "").trim();
+    var ws = (lecture.writtenSummary || "").trim();
+    var qq = Array.isArray(lecture.quizQuestions) ? lecture.quizQuestions : [];
+    var nowTs = Math.floor(Date.now() / 1000);
+
+    var bundle = {
+      id: docId,
+      title: lecture.title || "",
+      date: lecture.date || "",
+      subject: lecture.subject || "",
+      speaker: lecture.speaker || "",
+      transcript: tx,
+      writtenSummary: ws,
+      summaryData: sd,
+      visualsData: vd,
+      quizQuestions: qq,
+      publishStatus: lecture.publishStatus || {},
+      contentDriveUpdatedAt: nowTs
+    };
+
+    var jsonStr = JSON.stringify(bundle);
+    var b64 = this._encodeUtf8Base64(jsonStr);
+    var res = await utils._postDriveJson(endpoint, {
+      fileName: "lecture_bundle_" + docId + ".json",
+      mimeType: "application/json",
+      base64Data: b64
+    }, 180000);
+
+    if (!res || res.status !== "success" || (!res.fileId && !res.fileUrl)) {
+      throw new Error((res && res.message) || "تعذر حفظ حزمة المحاضرة على Google Drive");
+    }
+
+    var fileId = res.fileId || (utils.extractDriveId ? utils.extractDriveId(res.fileUrl) : "");
+    var fileUrl = res.fileUrl || ("https://drive.google.com/file/d/" + fileId + "/view");
+    var secCount = (sd && Array.isArray(sd.sections)) ? sd.sections.length : 0;
+    var chartCount = (vd && Array.isArray(vd.charts)) ? vd.charts.length : 0;
+
+    if (fileId) {
+      this._driveBundleCache[fileId] = bundle;
+    }
+
+    return {
+      contentDriveFileId: fileId,
+      contentDriveUrl: fileUrl,
+      contentDriveUpdatedAt: nowTs,
+      hasTranscript: tx.length >= 100,
+      transcriptLength: tx.length,
+      summarySectionsCount: secCount,
+      visualsChartsCount: chartCount,
+      quizCount: qq.length
+    };
+  },
+
+  // جلب حزمة المحاضرة الكاملة من Google Drive مع كاش فوري للجلسة
+  fetchLectureBundleFromDrive: async function(lectureOrFileId) {
+    var utils = window.APP_UTILS || {};
+    var fileId = typeof lectureOrFileId === "string"
+      ? lectureOrFileId
+      : ((lectureOrFileId && lectureOrFileId.contentDriveFileId) ||
+         (lectureOrFileId && lectureOrFileId.contentDriveUrl && utils.extractDriveId ? utils.extractDriveId(lectureOrFileId.contentDriveUrl) : ""));
+    if (!fileId) return null;
+    if (this._driveBundleCache[fileId]) return this._driveBundleCache[fileId];
+
+    // 1. المحاولة السريعة عبر وسيط المنصة إن كان الملف متاحاً للعامة
+    try {
+      var proxyRes = await fetch("/api/audio-proxy?id=" + encodeURIComponent(fileId), { cache: "no-store" });
+      if (proxyRes.ok) {
+        var cType = (proxyRes.headers.get("content-type") || "").toLowerCase();
+        if (cType.indexOf("html") === -1) {
+          var parsedProxy = await proxyRes.json();
+          if (parsedProxy && (parsedProxy.id || parsedProxy.summaryData || parsedProxy.transcript)) {
+            this._driveBundleCache[fileId] = parsedProxy;
+            return parsedProxy;
+          }
+        }
+      }
+    } catch (eProxy) {}
+
+    // 2. البوابة الرسمية عبر Google Apps Script (تقرأ ملفات الدرايف بـ CORS رسمي كامل)
+    try {
+      var scriptUrl = this._driveReadScriptUrl + "?action=getFile&fileId=" + encodeURIComponent(fileId);
+      var scriptRes = await fetch(scriptUrl, { cache: "no-store" });
+      if (scriptRes.ok) {
+        var scriptJson = await scriptRes.json();
+        if (scriptJson && scriptJson.status === "success" && scriptJson.base64) {
+          var text = this._decodeUtf8Base64(scriptJson.base64);
+          var parsedBundle = JSON.parse(text);
+          if (parsedBundle && (parsedBundle.id || parsedBundle.summaryData || parsedBundle.transcript || parsedBundle.quizQuestions)) {
+            this._driveBundleCache[fileId] = parsedBundle;
+            return parsedBundle;
+          }
+        }
+      }
+    } catch (eGas) {
+      console.warn("fetchLectureBundleFromDrive GAS fallback error:", eGas);
+    }
+    return null;
+  },
+
+  // حفظ أو تعديل محاضرة: يرفع المحتوى الثقيل أولاً على Google Drive ويُبقي في Firebase البيانات الخفيفة والروابط فقط
+  saveLecture: async function(lecture, options) {
+    if (!window.db || !lecture) return;
     var opts = options || {};
     var docId = lecture.id || ("lec-" + Date.now());
     var cleanData = this.sanitizeForFirestore(lecture) || {};
@@ -164,6 +308,49 @@ window.CloudSyncService = {
     // حماية رابط الفيديو من المسح العرضي
     if (opts.allowEmptyMedia !== true) {
       if (!cleanData.mediaUrl || !String(cleanData.mediaUrl).trim()) delete cleanData.mediaUrl;
+    }
+
+    var hasHeavyPayload = Boolean(
+      (cleanData.transcript && String(cleanData.transcript).trim().length >= 100) ||
+      (cleanData.writtenSummary && String(cleanData.writtenSummary).trim().length > 30) ||
+      cleanData.summaryData ||
+      (cleanData.summaryDataJson && String(cleanData.summaryDataJson).trim().length > 30) ||
+      (Array.isArray(cleanData.quizQuestions) && cleanData.quizQuestions.length > 0)
+    );
+
+    // إذا كان الحفظ يحتوي على محتوى ثقيل ولم يُطلب تخطي درايف، نرفع الحزمة لـ Google Drive ثم نفرغ الحقول الثقيلة من Firebase
+    if (hasHeavyPayload && opts.skipDriveUpload !== true && window.APP_CONFIG && window.APP_CONFIG.driveUploadEndpoint) {
+      try {
+        var driveMeta = await this.uploadLectureBundleToDrive(lecture);
+        if (driveMeta && driveMeta.contentDriveFileId) {
+          cleanData.contentDriveFileId = driveMeta.contentDriveFileId;
+          cleanData.contentDriveUrl = driveMeta.contentDriveUrl;
+          cleanData.contentDriveUpdatedAt = driveMeta.contentDriveUpdatedAt;
+          cleanData.hasTranscript = driveMeta.hasTranscript;
+          cleanData.transcriptLength = driveMeta.transcriptLength;
+          cleanData.summarySectionsCount = driveMeta.summarySectionsCount;
+          cleanData.visualsChartsCount = driveMeta.visualsChartsCount;
+          cleanData.quizCount = driveMeta.quizCount;
+
+          // تحديث كائن الجلسة الحي ببيانات الدرايف أيضاً
+          lecture.contentDriveFileId = driveMeta.contentDriveFileId;
+          lecture.contentDriveUrl = driveMeta.contentDriveUrl;
+          lecture.contentDriveUpdatedAt = driveMeta.contentDriveUpdatedAt;
+
+          // حذف الحقول الثقيلة من وثيقة Firebase لتقليل الاستهلاك لأدنى حد بعد تأمينها في Drive
+          var del = firebase.firestore.FieldValue.delete();
+          cleanData.transcript = del;
+          cleanData.transcriptText = del;
+          cleanData.writtenSummary = del;
+          cleanData.summaryData = del;
+          cleanData.summaryDataJson = del;
+          cleanData.visualsData = del;
+          cleanData.visualsDataJson = del;
+          cleanData.quizQuestions = del;
+        }
+      } catch (driveErr) {
+        console.warn("Drive upload failed during saveLecture, retaining Firestore backup cleanly:", driveErr);
+      }
     }
 
     return window.db.collection("lectures").doc(docId).set(cleanData, { merge: true });

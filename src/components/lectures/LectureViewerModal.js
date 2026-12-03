@@ -97,35 +97,79 @@ window.LectureViewerModal = function(props) {
 
   // استرجاع مباشر للمحاضرة من السحابة إذا فتحت وكان التفريغ أو الكويز لم يصل بعد بسبب حجم المجموعة
   React.useEffect(function() {
-    if (!activeLecture || !activeLecture.id || !cloud || typeof cloud.fetchLectureById !== "function") return;
+    if (!activeLecture || !activeLecture.id || !cloud) return;
     var hasTrans = Boolean((activeLecture.transcript && activeLecture.transcript.trim()) || (activeLecture.transcriptText && activeLecture.transcriptText.trim()));
     var hasQuiz = Array.isArray(activeLecture.quizQuestions) && activeLecture.quizQuestions.length > 0;
-    if (hasTrans && hasQuiz) return;
+    var hasSum = Boolean(activeLecture.summaryData && Array.isArray(activeLecture.summaryData.sections) && activeLecture.summaryData.sections.length > 0);
+    var needsNewerDriveBundle = Boolean(
+      activeLecture.contentDriveFileId &&
+      activeLecture._bundledDriveFileId !== activeLecture.contentDriveFileId &&
+      activeLecture._hydratedDriveFileId !== activeLecture.contentDriveFileId
+    );
+    if (hasTrans && hasQuiz && hasSum && !needsNewerDriveBundle) return;
 
     var cancelled = false;
-    cloud.fetchLectureById(activeLecture.id).then(function(freshDoc) {
-      if (cancelled || !freshDoc || freshDoc.id !== activeLecture.id) return;
-      var changed = false;
+    var hydrate = async function() {
       var patched = Object.assign({}, activeLecture);
-      if (!hasTrans && ((freshDoc.transcript && freshDoc.transcript.trim()) || (freshDoc.transcriptText && freshDoc.transcriptText.trim()))) {
-        patched.transcript = freshDoc.transcript || freshDoc.transcriptText;
-        patched.transcriptText = freshDoc.transcriptText || freshDoc.transcript;
-        changed = true;
+      var changed = false;
+
+      if (activeLecture.contentDriveFileId && typeof cloud.fetchLectureBundleFromDrive === "function") {
+        var bundle = await cloud.fetchLectureBundleFromDrive(activeLecture);
+        if (!cancelled && bundle && typeof bundle === "object") {
+          if (bundle.transcript && (!hasTrans || needsNewerDriveBundle)) {
+            patched.transcript = bundle.transcript;
+            patched.transcriptText = bundle.transcript;
+            changed = true;
+          }
+          if (bundle.writtenSummary && (!patched.writtenSummary || needsNewerDriveBundle)) {
+            patched.writtenSummary = bundle.writtenSummary;
+            changed = true;
+          }
+          if (bundle.summaryData && (!hasSum || needsNewerDriveBundle)) {
+            patched.summaryData = bundle.summaryData;
+            patched.summaryDataJson = JSON.stringify(bundle.summaryData);
+            changed = true;
+          }
+          if (bundle.visualsData && (!patched.visualsData || needsNewerDriveBundle)) {
+            patched.visualsData = bundle.visualsData;
+            patched.visualsDataJson = JSON.stringify(bundle.visualsData);
+            changed = true;
+          }
+          if (Array.isArray(bundle.quizQuestions) && bundle.quizQuestions.length > 0 && (!hasQuiz || needsNewerDriveBundle)) {
+            patched.quizQuestions = bundle.quizQuestions;
+            changed = true;
+          }
+          patched._hydratedDriveFileId = activeLecture.contentDriveFileId;
+          changed = true;
+        }
       }
-      if (!hasQuiz && Array.isArray(freshDoc.quizQuestions) && freshDoc.quizQuestions.length > 0) {
-        patched.quizQuestions = freshDoc.quizQuestions;
-        changed = true;
+
+      if (!changed && typeof cloud.fetchLectureById === "function" && (!hasTrans || !hasQuiz)) {
+        var freshDoc = await cloud.fetchLectureById(activeLecture.id);
+        if (!cancelled && freshDoc && freshDoc.id === activeLecture.id) {
+          if (!hasTrans && ((freshDoc.transcript && freshDoc.transcript.trim()) || (freshDoc.transcriptText && freshDoc.transcriptText.trim()))) {
+            patched.transcript = freshDoc.transcript || freshDoc.transcriptText;
+            patched.transcriptText = freshDoc.transcriptText || freshDoc.transcript;
+            changed = true;
+          }
+          if (!hasQuiz && Array.isArray(freshDoc.quizQuestions) && freshDoc.quizQuestions.length > 0) {
+            patched.quizQuestions = freshDoc.quizQuestions;
+            changed = true;
+          }
+          if (!patched.summaryData && freshDoc.summaryData) {
+            patched.summaryData = freshDoc.summaryData;
+            changed = true;
+          }
+        }
       }
-      if (!patched.summaryData && freshDoc.summaryData) {
-        patched.summaryData = freshDoc.summaryData;
-        changed = true;
-      }
-      if (changed && onSelectLecture) {
+
+      if (!cancelled && changed && onSelectLecture) {
         onSelectLecture(patched);
       }
-    }).catch(function() {});
+    };
+    hydrate().catch(function() {});
     return function() { cancelled = true; };
-  }, [activeLecture && activeLecture.id]);
+  }, [activeLecture && activeLecture.id, activeLecture && activeLecture.contentDriveFileId]);
 
   var getParsedActiveSummary = function(lec) {
     if (!lec) return null;
