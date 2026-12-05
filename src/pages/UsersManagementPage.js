@@ -115,7 +115,7 @@ window.UsersManagementPage = function(props) {
     // 1. جلب فوري عبر REST API مع إعادة محاولة تلقائية للموبايل عند تعذر الاتصال الأول
     var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "AIzaSyBgodgcRNLnPJrZMqJ_d2pdnyTvESDVeT8";
     var fetchFromRest = function(attempt) {
-      var restUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=500&key=" + apiKey + "&_t=" + Date.now();
+      var restUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=500&key=" + apiKey;
       fetch(restUrl, { cache: "no-store", headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" } })
         .then(function(res) {
           if (!res.ok) throw new Error("HTTP " + res.status);

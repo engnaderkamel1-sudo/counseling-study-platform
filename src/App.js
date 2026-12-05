@@ -312,9 +312,7 @@ function App() {
   var [hasNotificationPermission, setHasNotificationPermission] = React.useState(function() {
     return ("Notification" in window) && Notification.permission === "granted";
   });
-  var [isNotifBannerDismissed, setIsNotifBannerDismissed] = React.useState(function() {
-    return !!(window.APP_UTILS && window.APP_UTILS.getLocal && window.APP_UTILS.getLocal("counsel_dismiss_notif_banner", false));
-  });
+  var [isNotifBannerDismissed, setIsNotifBannerDismissed] = React.useState(false);
 
   var [hasUpdateAvailable, setHasUpdateAvailable] = React.useState(false);
 
@@ -964,6 +962,32 @@ function App() {
     }
   };
 
+  var topBarRef = React.useRef(null);
+  var [topBarHeight, setTopBarHeight] = React.useState(88);
+  React.useEffect(function() {
+    var updateTopBarHeight = function() {
+      if (topBarRef.current) {
+        var h = topBarRef.current.offsetHeight;
+        if (h > 0) setTopBarHeight(h);
+      }
+    };
+    updateTopBarHeight();
+    var ro = null;
+    if (typeof ResizeObserver !== "undefined" && topBarRef.current) {
+      ro = new ResizeObserver(updateTopBarHeight);
+      ro.observe(topBarRef.current);
+    }
+    window.addEventListener("resize", updateTopBarHeight);
+    return function() {
+      window.removeEventListener("resize", updateTopBarHeight);
+      if (ro) ro.disconnect();
+    };
+  }, [
+    showSplash, currentUser, hasUpdateAvailable, isPreviewMode,
+    upcomingZoomInfo, isTopZoomDismissed, lastAudioRecord, isTopResumeDismissed,
+    hasNotificationPermission, isNotifBannerDismissed, isAppInstalled, isInstallBannerDismissed
+  ]);
+
   // مكون مراقبة وفحص التحديثات التلقائية يعمل دائماً في الخلفية
   var autoUpdateElement = (window.AutoUpdateWatcher) ? React.createElement(window.AutoUpdateWatcher, null) : null;
 
@@ -1033,7 +1057,7 @@ function App() {
       // شريط الترويسة العلوية مع شريط التحديث معاً في رأس ثابت مثبت في أعلى الشاشة دائماً (fixed)
       React.createElement(
         "div",
-        { className: "fixed top-0 inset-x-0 z-50 flex flex-col w-full shadow-md bg-white dark:bg-slate-900" },
+        { ref: topBarRef, className: "fixed top-0 inset-x-0 z-50 flex flex-col w-full shadow-md bg-white dark:bg-slate-900" },
         
         // شريط التنبيه بوجود تحديث جديد
         hasUpdateAvailable && React.createElement(
@@ -1270,7 +1294,6 @@ function App() {
                 type: "button",
                 onClick: function() {
                   setIsNotifBannerDismissed(true);
-                  if (utils && utils.setLocal) utils.setLocal("counsel_dismiss_notif_banner", true);
                 },
                 className: "text-white/60 hover:text-white p-1 text-xs cursor-pointer",
                 title: "إخفاء مؤقت"
@@ -1329,24 +1352,8 @@ function App() {
       React.createElement(
         "main",
         {
-          className: "flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 md:px-8 py-5 pb-20 md:pb-8 " + (function() {
-            var hasTopResume = !!(lastAudioRecord && !isTopResumeDismissed);
-            var hasTopZoom = !!(upcomingZoomInfo && !isTopZoomDismissed);
-            var hasTopNotif = !!(!hasNotificationPermission && currentUser && !isNotifBannerDismissed);
-            var hasTopInstall = !!(!isAppInstalled && currentUser && !isInstallBannerDismissed);
-            var count = 0;
-            if (hasUpdateAvailable) count++;
-            if (hasTopZoom) count++;
-            if (hasTopResume) count++;
-            if (isPreviewMode) count++;
-            if (hasTopNotif) count++;
-            if (hasTopInstall) count++;
-            if (count >= 4) return "pt-56 sm:pt-60";
-            if (count === 3) return "pt-48 sm:pt-52";
-            if (count === 2) return "pt-38 sm:pt-42";
-            if (count === 1) return "pt-28 sm:pt-32";
-            return "pt-20 sm:pt-22";
-          })()
+          className: "flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 md:px-8 pb-20 md:pb-8",
+          style: { paddingTop: (topBarHeight + 16) + "px" }
         },
         hasVisitedLectures && React.createElement(
           "div",
