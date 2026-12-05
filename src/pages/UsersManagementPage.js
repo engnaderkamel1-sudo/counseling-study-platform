@@ -1505,19 +1505,67 @@ window.UsersManagementPage = function(props) {
           "div",
           { className: "space-y-2.5" },
           filteredLogs.map(function(item) {
-            var timeFormatted = "الآن";
+            var logDate = null;
             try {
               if (item.timestamp && typeof item.timestamp.toDate === "function") {
-                timeFormatted = item.timestamp.toDate().toLocaleString("ar-EG");
+                logDate = item.timestamp.toDate();
               } else if (item.timestamp && item.timestamp.timestampValue) {
-                timeFormatted = new Date(item.timestamp.timestampValue).toLocaleString("ar-EG");
+                logDate = new Date(item.timestamp.timestampValue);
               } else if (item.timestamp && typeof item.timestamp.seconds === "number") {
-                timeFormatted = new Date(item.timestamp.seconds * 1000).toLocaleString("ar-EG");
+                logDate = new Date(item.timestamp.seconds * 1000);
               } else if (item.createdAtClient) {
-                timeFormatted = new Date(item.createdAtClient).toLocaleString("ar-EG");
+                logDate = new Date(item.createdAtClient);
               }
             } catch (e) {}
 
+            var toEngDigits = function(str) {
+              return String(str || "").replace(/[٠-٩]/g, function(d) {
+                return "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)];
+              });
+            };
+
+            var timeFormatted = "الآن";
+            var relativeStr = "";
+            var isVeryRecent = false;
+            if (logDate && !isNaN(logDate.getTime())) {
+              try {
+                timeFormatted = toEngDigits(logDate.toLocaleString("ar-EG-u-nu-latn", {
+                  year: "numeric",
+                  month: "2-digit",
+                  day: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                  hour12: true
+                }));
+              } catch (eFmt) {
+                timeFormatted = toEngDigits(logDate.toLocaleString("en-GB"));
+              }
+
+              var diffMs = Date.now() - logDate.getTime();
+              var diffMins = Math.max(0, Math.floor(diffMs / 60000));
+              var diffHours = Math.floor(diffMins / 60);
+              var diffDays = Math.floor(diffHours / 24);
+              if (diffMins < 1) {
+                relativeStr = "دخل الآن";
+                isVeryRecent = true;
+              } else if (diffMins < 60) {
+                relativeStr = "منذ " + diffMins + " دقيقة";
+                if (diffMins <= 5) isVeryRecent = true;
+              } else if (diffHours < 24) {
+                var remMins = diffMins % 60;
+                relativeStr = remMins > 0
+                  ? ("منذ " + diffHours + " ساعة و " + remMins + " دقيقة")
+                  : ("منذ " + diffHours + " ساعة");
+              } else if (diffDays === 1) {
+                relativeStr = "منذ يوم واحد";
+              } else if (diffDays < 30) {
+                relativeStr = "منذ " + diffDays + " يوم";
+              } else {
+                var diffMonths = Math.floor(diffDays / 30);
+                relativeStr = "منذ " + diffMonths + " شهر";
+              }
+            }
             var isEgypt = (item.countryCode === "EG" || (item.country || "").indexOf("Egypt") !== -1 || (item.country || "").indexOf("مصر") !== -1);
 
             return React.createElement(
@@ -1559,8 +1607,23 @@ window.UsersManagementPage = function(props) {
               ),
               React.createElement(
                 "div",
-                { className: "shrink-0 self-end sm:self-center text-left text-[11px] text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 rounded-xl font-mono" },
-                timeFormatted
+                { className: "shrink-0 self-end sm:self-center flex flex-col items-end gap-1" },
+                relativeStr && React.createElement(
+                  "span",
+                  {
+                    className: "text-[11px] font-bold px-2.5 py-0.5 rounded-lg flex items-center gap-1 " +
+                      (isVeryRecent
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                        : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60")
+                  },
+                  React.createElement("span", null, isVeryRecent ? "🟢" : "🕒"),
+                  React.createElement("span", null, relativeStr)
+                ),
+                React.createElement(
+                  "div",
+                  { className: "text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-2.5 py-1 rounded-xl font-mono", dir: "ltr" },
+                  timeFormatted
+                )
               )
             );
           })
