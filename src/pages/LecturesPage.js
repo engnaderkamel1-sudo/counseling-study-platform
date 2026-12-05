@@ -553,7 +553,17 @@ window.LecturesPage = function(props) {
       podcastDialogue: ""
     };
 
-    cloud.saveLecture(newLec);
+    cloud.saveLecture(newLec).then(function(syncedLec) {
+      if (syncedLec && syncedLec.contentDriveFileId) {
+        setLectures(function(prev) {
+          var next = prev.map(function(l) { return l.id === syncedLec.id ? Object.assign({}, l, syncedLec) : l; });
+          saveLecturesCache(next);
+          return next;
+        });
+      }
+    }).catch(function(err) {
+      console.error("saveLecture (add) error:", err);
+    });
     if (hasZoom && newBroadcastZoom && window.NotificationService && typeof window.NotificationService.broadcastZoomLinkNotification === "function") {
       window.NotificationService.broadcastZoomLinkNotification(newLec);
     } else if (window.NotificationService && typeof window.NotificationService.broadcastNewLectureNotification === "function") {
@@ -740,6 +750,17 @@ window.LecturesPage = function(props) {
     });
     cloud.saveLecture(updated, {
       allowEmptyMedia: true
+    }).then(function(syncedLec) {
+      if (syncedLec && syncedLec.contentDriveFileId) {
+        setLectures(function(prev) {
+          var next = prev.map(function(l) { return l.id === syncedLec.id ? Object.assign({}, l, syncedLec) : l; });
+          saveLecturesCache(next);
+          return next;
+        });
+        setActiveLecture(function(prevAct) {
+          return (prevAct && prevAct.id === syncedLec.id) ? Object.assign({}, prevAct, syncedLec) : prevAct;
+        });
+      }
     }).catch(function(err) {
       console.error("saveLecture error:", err);
       alert("تعذر حفظ التعديلات سحابياً: " + ((err && err.message) || err));

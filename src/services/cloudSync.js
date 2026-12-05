@@ -260,10 +260,11 @@ window.CloudSyncService = {
   _buildReadableFilesPayload: function(lecture, bundle, folderName) {
     var esc = this._escHtml;
     var title = lecture.title || folderName || "";
-    var inst = lecture.instructor || "";
+    var inst = lecture.instructor || lecture.speaker || "";
     var dt = lecture.date || "";
     var mediaUrl = lecture.mediaUrl || lecture.youtubeUrl || "";
-    var handoutUrl = lecture.handoutUrl || "";
+    var handoutsArr = Array.isArray(lecture.handouts) ? lecture.handouts.filter(function(h) { return h && h.url && String(h.url).trim(); }) : [];
+    var handoutUrl = lecture.handoutUrl || (handoutsArr[0] && handoutsArr[0].url) || "";
     var cssBase = "@page{size:A4;margin:14mm;}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;text-align:right;color:#1e293b;line-height:1.75;font-size:13px;}h1{color:#1d4ed8;font-size:18px;}h2{color:#1d4ed8;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-top:16px;font-size:15px;}table{width:100%;border-collapse:collapse;margin:8px 0;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right;}th{background:#eff6ff;}.card{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:10px;margin:10px 0;}blockquote{background:#fffbeb;border-right:3px solid #d97706;padding:6px 10px;margin:6px 0;}";
 
     var out = {};
@@ -277,20 +278,33 @@ window.CloudSyncService = {
     }
 
     var sd = bundle && bundle.summaryData;
+    var wsText = (bundle && bundle.writtenSummary ? String(bundle.writtenSummary) : "").trim();
     if (sd && Array.isArray(sd.sections) && sd.sections.length > 0) {
       var sh = ["<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>" + cssBase + "</style></head><body>"];
       sh.push("<h1>الملخص التفصيلي: " + esc(folderName) + "</h1>");
       if (sd.overview) sh.push("<h2>نظرة عامة</h2><p>" + esc(sd.overview) + "</p>");
+      if (Array.isArray(sd.learningObjectives) && sd.learningObjectives.length) {
+        sh.push("<div class=\"card\"><h2>الأهداف التعليمية</h2><ul>");
+        for (var loi = 0; loi < sd.learningObjectives.length; loi++) sh.push("<li>" + esc(sd.learningObjectives[loi]) + "</li>");
+        sh.push("</ul></div>");
+      }
       for (var i = 0; i < sd.sections.length; i++) {
         var sec = sd.sections[i];
         sh.push("<h2>" + (i + 1) + ". " + esc(sec.title || "") + "</h2>");
+        if (sec.content && String(sec.content).trim()) {
+          var cLines = String(sec.content).split(/\r?\n/);
+          for (var cli = 0; cli < cLines.length; cli++) {
+            if (cLines[cli].trim()) sh.push("<p>" + esc(cLines[cli].trim()) + "</p>");
+          }
+        }
         if (Array.isArray(sec.paragraphs)) {
           for (var pi = 0; pi < sec.paragraphs.length; pi++) sh.push("<p>" + esc(sec.paragraphs[pi]) + "</p>");
         }
-        if (Array.isArray(sec.points) && sec.points.length) {
+        var pts = Array.isArray(sec.keyPoints) && sec.keyPoints.length ? sec.keyPoints : (Array.isArray(sec.points) ? sec.points : []);
+        if (pts.length) {
           sh.push("<ul>");
-          for (var pti = 0; pti < sec.points.length; pti++) {
-            var pt = sec.points[pti];
+          for (var pti = 0; pti < pts.length; pti++) {
+            var pt = pts[pti];
             if (pt && typeof pt === "object") sh.push("<li><b>" + esc(pt.label || "") + ":</b> " + esc(pt.detail || "") + "</li>");
             else sh.push("<li>" + esc(pt) + "</li>");
           }
@@ -298,13 +312,31 @@ window.CloudSyncService = {
         }
         if (sec.quote) sh.push("<blockquote>«" + esc(sec.quote) + "»</blockquote>");
       }
-      if (Array.isArray(sd.takeaways) && sd.takeaways.length) {
+      var tks = Array.isArray(sd.keyTakeaways) && sd.keyTakeaways.length ? sd.keyTakeaways : (Array.isArray(sd.takeaways) ? sd.takeaways : []);
+      if (tks.length) {
         sh.push("<div class=\"card\"><h2>أبرز الخلاصات العملية</h2><ul>");
-        for (var ti = 0; ti < sd.takeaways.length; ti++) sh.push("<li>" + esc(sd.takeaways[ti]) + "</li>");
+        for (var ti = 0; ti < tks.length; ti++) sh.push("<li>" + esc(tks[ti]) + "</li>");
+        sh.push("</ul></div>");
+      }
+      if (Array.isArray(sd.glossary) && sd.glossary.length) {
+        sh.push("<div class=\"card\"><h2>معجم المصطلحات</h2><ul>");
+        for (var gi = 0; gi < sd.glossary.length; gi++) {
+          var gl = sd.glossary[gi];
+          if (gl && typeof gl === "object") sh.push("<li><b>" + esc(gl.term || "") + ":</b> " + esc(gl.definition || "") + "</li>");
+        }
         sh.push("</ul></div>");
       }
       sh.push("</body></html>");
       out.summaryHtml = sh.join("");
+    } else if (wsText.length > 30) {
+      var wLines = wsText.split(/\r?\n/);
+      var wh = ["<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>" + cssBase + "</style></head><body><h1>الملخص التفصيلي: " + esc(folderName) + "</h1>"];
+      for (var wli = 0; wli < wLines.length; wli++) {
+        var wln = wLines[wli].trim();
+        if (wln) wh.push("<p style=\"margin:5px 0;\">" + esc(wln) + "</p>");
+      }
+      wh.push("</body></html>");
+      out.summaryHtml = wh.join("");
     }
 
     var tx = (bundle && bundle.transcript) || "";
@@ -324,7 +356,9 @@ window.CloudSyncService = {
       var qh = ["<!DOCTYPE html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><style>" + cssBase + "</style></head><body><h1>الكويز والإجابات الموثقة: " + esc(folderName) + "</h1>"];
       for (var qi = 0; qi < qq.length; qi++) {
         var q = qq[qi];
-        var ans = typeof q.correctIndex === "number" ? q.correctIndex : q.correctAnswer;
+        var ans = typeof q.correctAnswerIndex === "number"
+          ? q.correctAnswerIndex
+          : (typeof q.correctIndex === "number" ? q.correctIndex : q.correctAnswer);
         qh.push("<div class=\"card\"><p><b>سؤال " + (qi + 1) + ": " + esc(q.question || "") + "</b></p><ol>");
         var opts = Array.isArray(q.options) ? q.options : [];
         for (var oi = 0; oi < opts.length; oi++) {
@@ -448,10 +482,65 @@ window.CloudSyncService = {
       (Array.isArray(cleanData.quizQuestions) && cleanData.quizQuestions.length > 0)
     );
 
-    // إذا كان الحفظ يحتوي على محتوى ثقيل ولم يُطلب تخطي درايف، نرفع الحزمة لـ Google Drive ثم نفرغ الحقول الثقيلة من Firebase
-    if (hasHeavyPayload && opts.skipDriveUpload !== true && window.APP_CONFIG && window.APP_CONFIG.driveUploadEndpoint) {
+    var hasLinkOrContentForDrive = Boolean(
+      hasHeavyPayload ||
+      (cleanData.mediaUrl && String(cleanData.mediaUrl).trim()) ||
+      (cleanData.handoutUrl && String(cleanData.handoutUrl).trim()) ||
+      (Array.isArray(cleanData.handouts) && cleanData.handouts.length > 0) ||
+      cleanData.contentDriveFileId ||
+      lecture.contentDriveFileId
+    );
+
+    // الرفع التلقائي الفوري إلى Google Drive عند إضافة رابط فيديو/مرفق أو ملخص أو كويز أو تفريغ
+    if (hasLinkOrContentForDrive && opts.skipDriveUpload !== true && window.APP_CONFIG && window.APP_CONFIG.driveUploadEndpoint) {
       try {
-        var driveMeta = await this.uploadLectureBundleToDrive(lecture);
+        var drivePayload = Object.assign({}, lecture);
+        if (Array.isArray(window.DEFAULT_TERM1_LECTURES)) {
+          var defMatch = window.DEFAULT_TERM1_LECTURES.find(function(d) { return d && d.id === docId; });
+          if (defMatch) {
+            if (!drivePayload.title) drivePayload.title = defMatch.title;
+            if (!drivePayload.date) drivePayload.date = defMatch.date;
+            if (!drivePayload.subject) drivePayload.subject = defMatch.subject;
+            if (!drivePayload.speaker) drivePayload.speaker = defMatch.speaker;
+            if (!drivePayload.orderIndex && defMatch.orderIndex) drivePayload.orderIndex = defMatch.orderIndex;
+            if (!drivePayload.driveFolderId && defMatch.driveFolderId) drivePayload.driveFolderId = defMatch.driveFolderId;
+            if (!drivePayload.driveFolderName && defMatch.driveFolderName) drivePayload.driveFolderName = defMatch.driveFolderName;
+            if (!drivePayload.contentDriveFileId && defMatch.contentDriveFileId) drivePayload.contentDriveFileId = defMatch.contentDriveFileId;
+            if (!drivePayload.mediaUrl && opts.allowEmptyMedia !== true && defMatch.mediaUrl) drivePayload.mediaUrl = defMatch.mediaUrl;
+          }
+        }
+        // إذا كان للمحاضرة حزمة سابقة على درايف ولم تكن محملة كاملة في الكائن الحالي، ندمجها قبل إعادة الرفع لمنع فقدان أي ركن
+        var needsDriveHydration = Boolean(
+          drivePayload.contentDriveFileId && (
+            (!(drivePayload.transcript && String(drivePayload.transcript).trim()) && opts.allowEmptyTranscript !== true) ||
+            (!drivePayload.summaryData && !(drivePayload.writtenSummary && String(drivePayload.writtenSummary).trim()) && opts.allowEmptySummary !== true) ||
+            ((!Array.isArray(drivePayload.quizQuestions) || drivePayload.quizQuestions.length === 0) && opts.allowEmptyQuiz !== true)
+          )
+        );
+        if (needsDriveHydration) {
+          try {
+            var existingBundle = await this.fetchLectureBundleFromDrive(drivePayload);
+            if (existingBundle && typeof existingBundle === "object") {
+              if (!(drivePayload.transcript && String(drivePayload.transcript).trim()) && opts.allowEmptyTranscript !== true && existingBundle.transcript) {
+                drivePayload.transcript = existingBundle.transcript;
+              }
+              if (!(drivePayload.writtenSummary && String(drivePayload.writtenSummary).trim()) && opts.allowEmptySummary !== true && existingBundle.writtenSummary) {
+                drivePayload.writtenSummary = existingBundle.writtenSummary;
+              }
+              if (!drivePayload.summaryData && opts.allowEmptySummary !== true && existingBundle.summaryData) {
+                drivePayload.summaryData = existingBundle.summaryData;
+              }
+              if (!drivePayload.visualsData && opts.allowEmptySummary !== true && existingBundle.visualsData) {
+                drivePayload.visualsData = existingBundle.visualsData;
+              }
+              if ((!Array.isArray(drivePayload.quizQuestions) || drivePayload.quizQuestions.length === 0) && opts.allowEmptyQuiz !== true && Array.isArray(existingBundle.quizQuestions) && existingBundle.quizQuestions.length > 0) {
+                drivePayload.quizQuestions = existingBundle.quizQuestions;
+              }
+            }
+          } catch (eHydrate) {}
+        }
+
+        var driveMeta = await this.uploadLectureBundleToDrive(drivePayload);
         if (driveMeta && driveMeta.contentDriveFileId) {
           cleanData.contentDriveFileId = driveMeta.contentDriveFileId;
           cleanData.contentDriveUrl = driveMeta.contentDriveUrl;
@@ -474,6 +563,11 @@ window.CloudSyncService = {
           lecture.contentDriveFileId = driveMeta.contentDriveFileId;
           lecture.contentDriveUrl = driveMeta.contentDriveUrl;
           lecture.contentDriveUpdatedAt = driveMeta.contentDriveUpdatedAt;
+          lecture.hasTranscript = driveMeta.hasTranscript;
+          lecture.transcriptLength = driveMeta.transcriptLength;
+          lecture.summarySectionsCount = driveMeta.summarySectionsCount;
+          lecture.visualsChartsCount = driveMeta.visualsChartsCount;
+          lecture.quizCount = driveMeta.quizCount;
 
           // حذف الحقول الثقيلة من وثيقة Firebase لتقليل الاستهلاك لأدنى حد بعد تأمينها في Drive
           var del = firebase.firestore.FieldValue.delete();
@@ -491,7 +585,8 @@ window.CloudSyncService = {
       }
     }
 
-    return window.db.collection("lectures").doc(docId).set(cleanData, { merge: true });
+    await window.db.collection("lectures").doc(docId).set(cleanData, { merge: true });
+    return lecture;
   },
 
   // حفظ موضع الاستماع فقط (ثانية التوقف) لتوفير الباندويث
