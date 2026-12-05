@@ -1178,10 +1178,77 @@ window.CloudSyncService = {
     }
   },
 
-  // جلب سجلات الدخول (بحد أقصى محدد لمنع استهلاك الذاكرة وفايربيز)
+  // جلب سجلات الدخول (بأسلوب REST المباشر أولاً لضمان العمل السريع على الموبايل والكمبيوتر)
   getLoginLogs: async function(limitCount) {
-    if (!window.db) return [];
+    var self = this;
     var limitNum = limitCount || 200;
+    var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "AIzaSyBgodgcRNLnPJrZMqJ_d2pdnyTvESDVeT8";
+
+    var normalizeRestLog = function(doc) {
+      var parsed = self.parseFirestoreDoc(doc);
+      if (parsed && parsed.timestamp && parsed.timestamp.timestampValue) {
+        parsed.timestamp = { seconds: Math.floor(new Date(parsed.timestamp.timestampValue).getTime() / 1000) };
+      }
+      return parsed;
+    };
+
+    var sortLogsDesc = function(list) {
+      list.sort(function(a, b) {
+        var tA = a.timestamp && a.timestamp.seconds ? a.timestamp.seconds : (new Date(a.createdAtClient || 0).getTime() / 1000);
+        var tB = b.timestamp && b.timestamp.seconds ? b.timestamp.seconds : (new Date(b.createdAtClient || 0).getTime() / 1000);
+        return tB - tA;
+      });
+      return list;
+    };
+
+    // 1. الجلب الفوري المرتب عبر Firestore REST runQuery
+    try {
+      var queryUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents:runQuery?key=" + apiKey;
+      var queryRes = await fetch(queryUrl, {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-cache", "Pragma": "no-cache" },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: "login_logs" }],
+            orderBy: [{ field: { fieldPath: "timestamp" }, direction: "DESCENDING" }],
+            limit: limitNum
+          }
+        })
+      });
+      if (queryRes.ok) {
+        var rows = await queryRes.json();
+        if (Array.isArray(rows)) {
+          var restList = rows
+            .filter(function(r) { return r && r.document; })
+            .map(function(r) { return normalizeRestLog(r.document); });
+          if (restList.length > 0) return restList;
+        }
+      }
+    } catch (restErr) {
+      console.warn("REST runQuery login_logs notice:", restErr && restErr.message);
+    }
+
+    // 2. بديل REST GET مباشر بدون ترتيب
+    try {
+      var directUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/login_logs?pageSize=" + limitNum + "&key=" + apiKey;
+      var directRes = await fetch(directUrl, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
+      });
+      if (directRes.ok) {
+        var directData = await directRes.json();
+        if (directData && Array.isArray(directData.documents)) {
+          return sortLogsDesc(directData.documents.map(normalizeRestLog));
+        }
+        return [];
+      }
+    } catch (directErr) {
+      console.warn("REST direct login_logs notice:", directErr && directErr.message);
+    }
+
+    // 3. احتياط أخير عبر Firebase SDK
+    if (!window.db) return [];
     try {
       var snap = await window.db.collection("login_logs")
         .orderBy("timestamp", "desc")
@@ -1193,19 +1260,13 @@ window.CloudSyncService = {
       });
       return list;
     } catch (err) {
-      // في حال عدم وجود فهرس مركب timestamp، نحاول الجلب المباشر
       try {
         var snapFallback = await window.db.collection("login_logs").limit(limitNum).get();
         var listFallback = [];
         snapFallback.forEach(function(doc) {
           listFallback.push(Object.assign({ id: doc.id }, doc.data()));
         });
-        listFallback.sort(function(a, b) {
-          var tA = a.timestamp && a.timestamp.seconds ? a.timestamp.seconds : (new Date(a.createdAtClient || 0).getTime() / 1000);
-          var tB = b.timestamp && b.timestamp.seconds ? b.timestamp.seconds : (new Date(b.createdAtClient || 0).getTime() / 1000);
-          return tB - tA;
-        });
-        return listFallback;
+        return sortLogsDesc(listFallback);
       } catch (err2) {
         console.warn("getLoginLogs error:", err2);
         return [];

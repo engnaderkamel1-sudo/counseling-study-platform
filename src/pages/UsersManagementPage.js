@@ -192,7 +192,18 @@ window.UsersManagementPage = function(props) {
     return hrs + " س و " + mins + " د";
   };
 
-  var [loginLogs, setLoginLogs] = React.useState([]);
+  var LOGS_CACHE_KEY = "counsel_admin_login_logs_cache";
+  var loadCachedLogs = function() {
+    try {
+      var raw = localStorage.getItem(LOGS_CACHE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  };
+  var [loginLogs, setLoginLogs] = React.useState(loadCachedLogs);
   var [isLoadingLogs, setIsLoadingLogs] = React.useState(false);
   var [logSearchQuery, setLogSearchQuery] = React.useState("");
   var [logFilterType, setLogFilterType] = React.useState("students_only"); // "students_only", "all", "admin_only"
@@ -204,7 +215,10 @@ window.UsersManagementPage = function(props) {
     setIsLoadingLogs(true);
     try {
       var logs = await window.CloudSyncService.getLoginLogs(200);
-      setLoginLogs(logs);
+      if (Array.isArray(logs) && logs.length > 0) {
+        setLoginLogs(logs);
+        try { localStorage.setItem(LOGS_CACHE_KEY, JSON.stringify(logs)); } catch (eCache) {}
+      }
     } catch (e) {
       console.warn("fetchLoginLogs error:", e);
     } finally {
@@ -219,6 +233,7 @@ window.UsersManagementPage = function(props) {
       if (window.CloudSyncService && typeof window.CloudSyncService.clearLoginLogs === "function") {
         await window.CloudSyncService.clearLoginLogs();
         setLoginLogs([]);
+        try { localStorage.removeItem(LOGS_CACHE_KEY); } catch (eCache) {}
         alert("✅ تم تفريغ سجل الدخول بنجاح.");
       }
     } catch (e) {
@@ -1492,8 +1507,12 @@ window.UsersManagementPage = function(props) {
           filteredLogs.map(function(item) {
             var timeFormatted = "الآن";
             try {
-              if (item.timestamp && item.timestamp.toDate) {
+              if (item.timestamp && typeof item.timestamp.toDate === "function") {
                 timeFormatted = item.timestamp.toDate().toLocaleString("ar-EG");
+              } else if (item.timestamp && item.timestamp.timestampValue) {
+                timeFormatted = new Date(item.timestamp.timestampValue).toLocaleString("ar-EG");
+              } else if (item.timestamp && typeof item.timestamp.seconds === "number") {
+                timeFormatted = new Date(item.timestamp.seconds * 1000).toLocaleString("ar-EG");
               } else if (item.createdAtClient) {
                 timeFormatted = new Date(item.createdAtClient).toLocaleString("ar-EG");
               }
