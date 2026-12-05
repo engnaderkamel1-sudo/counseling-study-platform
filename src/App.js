@@ -308,6 +308,7 @@ function App() {
     }
     setIsInstallPromptOpen(true);
   };
+  var [isNotifPromptOpen, setIsNotifPromptOpen] = React.useState(false);
   var [hasNotificationPermission, setHasNotificationPermission] = React.useState(function() {
     return ("Notification" in window) && Notification.permission === "granted";
   });
@@ -716,13 +717,40 @@ function App() {
   }, [appLectures]);
 
 
-  var handleToggleNotification = async function() {
+  var handleActivateNotifications = async function() {
     if (window.NotificationService && typeof window.NotificationService.requestPermission === "function") {
       var granted = await window.NotificationService.requestPermission();
       setHasNotificationPermission(granted);
       if (granted && window.WebPushService && typeof window.WebPushService.registerServiceWorkerAndSubscribe === "function") {
         await window.WebPushService.registerServiceWorkerAndSubscribe(currentUser, { sendWelcomePush: true });
       }
+      return granted;
+    }
+    return false;
+  };
+
+  var handleToggleNotification = async function() {
+    var ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    var isInApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|Messenger|Line\/|MicroMessenger|wv\)/i.test(ua);
+    var isIOS = (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) ||
+      (/Macintosh/.test(ua) && typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1);
+    var isStandalone = false;
+    try {
+      isStandalone = !!(
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true ||
+        (document.referrer && document.referrer.indexOf("android-app://") === 0)
+      );
+    } catch (e) {}
+
+    if (hasNotificationPermission || isInApp || (isIOS && !isStandalone) || !("Notification" in window) || Notification.permission === "denied") {
+      setIsNotifPromptOpen(true);
+      return;
+    }
+
+    var granted = await handleActivateNotifications();
+    if (!granted) {
+      setIsNotifPromptOpen(true);
     }
   };
 
@@ -877,6 +905,21 @@ function App() {
           window.WebPushService.registerServiceWorkerAndSubscribe(currentUser).catch(function() {});
         }
       }
+
+      // تذكير لطيف غير مزعج بتفعيل الإشعارات كل 3 أيام إذا لم يفعّلها الدارس بعد
+      var notifRemindTimer = null;
+      var permNow = ("Notification" in window) ? Notification.permission : "unsupported";
+      if (permNow !== "granted") {
+        try {
+          var snoozeRaw = localStorage.getItem("counsel_notif_prompt_snooze_until");
+          var snoozeUntil = snoozeRaw ? parseInt(snoozeRaw, 10) : 0;
+          if (!snoozeUntil || isNaN(snoozeUntil) || Date.now() > snoozeUntil) {
+            notifRemindTimer = setTimeout(function() {
+              setIsNotifPromptOpen(true);
+            }, 1800);
+          }
+        } catch (eSnooze) {}
+      }
       if (window.CloudSyncService && typeof window.CloudSyncService.sendPresenceHeartbeat === "function") {
         window.CloudSyncService.sendPresenceHeartbeat(currentUser);
       }
@@ -899,6 +942,7 @@ function App() {
       document.addEventListener("visibilitychange", onUserAction);
 
       return function() {
+        if (notifRemindTimer) clearTimeout(notifRemindTimer);
         clearInterval(heartbeatInterval);
         window.removeEventListener("focus", onUserAction);
         window.removeEventListener("click", onUserAction);
@@ -1458,6 +1502,20 @@ function App() {
         setIsAppInstalled(true);
         alert("تهانينا! تم تثبيت تطبيق منصة المشورة بنجاح على جهازك.");
       }
+    }),
+
+    React.createElement(window.NotificationPromptModal, {
+      isOpen: isNotifPromptOpen,
+      onClose: function() { setIsNotifPromptOpen(false); },
+      onDismissLater: function() {
+        try {
+          localStorage.setItem("counsel_notif_prompt_snooze_until", String(Date.now() + 3 * 24 * 60 * 60 * 1000));
+        } catch (e) {}
+        setIsNotifPromptOpen(false);
+      },
+      hasNotificationPermission: hasNotificationPermission,
+      onActivate: handleActivateNotifications,
+      onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); }
     }),
 
     isNotificationCenterOpen ? React.createElement(window.NotificationCenterModal, {

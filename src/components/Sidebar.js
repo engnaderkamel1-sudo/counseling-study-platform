@@ -130,7 +130,10 @@ window.Sidebar = function(props) {
           React.createElement(
             "button",
             {
-              onClick: props.onToggleNotification,
+              onClick: function() {
+                if (props.onToggleNotification) props.onToggleNotification();
+                if (onClose) onClose();
+              },
               className: "w-full text-xs py-2 px-3 rounded-xl border font-bold flex items-center justify-between transition-all " +
                 (props.hasNotificationPermission
                   ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"

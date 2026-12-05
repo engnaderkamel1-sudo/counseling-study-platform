@@ -38,34 +38,54 @@ window.NotificationService = {
   // طلب تفعيل الإشعارات من المستخدم
   requestPermission: async function() {
     if (!("Notification" in window)) {
-      alert("متصفحك لا يدعم الإشعارات المباشرة.");
       return false;
     }
-    var permission = await Notification.requestPermission();
-    if (permission === "granted") {
-      window.NotificationService.playNotificationChime();
-            new Notification("منصة دراسة المشورة", {
-        body: "تم تفعيل الإشعارات بنجاح! ستصلك تنبيهات فور نزول أي محاضرة أو إعلان هام.",
-        icon: "icon-192.png",
-        badge: "icon-192.png",
-        vibrate: [250, 100, 250]
-      });
-      if (window.WebPushService && typeof window.WebPushService.registerServiceWorkerAndSubscribe === "function") {
-        var user = window.currentUser;
-        if (!user) {
-          try {
-            var raw = localStorage.getItem("counsel_current_user");
-            if (raw) user = JSON.parse(raw);
-          } catch(eUser) {}
+    try {
+      var permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        window.NotificationService.playNotificationChime();
+        var welcomeOpts = {
+          body: "تم تفعيل الإشعارات بنجاح! ستصلك تنبيهات فور نزول أي محاضرة أو إعلان هام.",
+          icon: "icon-192.png",
+          badge: "icon-192.png",
+          vibrate: [250, 100, 250],
+          dir: "rtl",
+          lang: "ar"
+        };
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(function(reg) {
+              if (reg && reg.showNotification) {
+                reg.showNotification("منصة دراسة المشورة", welcomeOpts).catch(function() {});
+              }
+            }).catch(function() {});
+          } else {
+            new Notification("منصة دراسة المشورة", welcomeOpts);
+          }
+        } catch (eShow) {
+          try { new Notification("منصة دراسة المشورة", welcomeOpts); } catch (e2) {}
         }
-        if (!user && window.APP_UTILS && window.APP_UTILS.getLocal) {
-          user = window.APP_UTILS.getLocal("counsel_current_user", null);
+
+        if (window.WebPushService && typeof window.WebPushService.registerServiceWorkerAndSubscribe === "function") {
+          var user = window.currentUser;
+          if (!user) {
+            try {
+              var raw = localStorage.getItem("counsel_current_user");
+              if (raw) user = JSON.parse(raw);
+            } catch(eUser) {}
+          }
+          if (!user && window.APP_UTILS && window.APP_UTILS.getLocal) {
+            user = window.APP_UTILS.getLocal("counsel_current_user", null);
+          }
+          await window.WebPushService.registerServiceWorkerAndSubscribe(user, { sendWelcomePush: true }).catch(function() {});
         }
-        window.WebPushService.registerServiceWorkerAndSubscribe(user, { sendWelcomePush: true }).catch(function() {});
+        return true;
       }
-      return true;
+      return false;
+    } catch (err) {
+      console.warn("requestPermission notice:", err);
+      return false;
     }
-    return false;
   },
 
   // إرسال إشعار سحابي إلى فايربيز ليظهر لجميع الدارسين

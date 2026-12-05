@@ -41,6 +41,7 @@ function Build-App {
         "components/ErrorReporterModal.js",
         "components/FeatureRequestModal.js",
         "components/InstallPromptModal.js",
+        "components/NotificationPromptModal.js",
         "components/NotificationCenterModal.js",
         "components/RecycleBinModal.js",
         "components/books/AddBookModal.js",
