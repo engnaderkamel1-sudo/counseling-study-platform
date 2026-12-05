@@ -467,6 +467,20 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    if (stats.expiredZoomCleared.length > 0) {
+      const syncMetaUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/sync_meta?updateMask.fieldPaths=lecturesVersion&updateMask.fieldPaths=updatedAt';
+      await fetch(syncMetaUrl, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fields: {
+            lecturesVersion: { integerValue: String(Date.now()) },
+            updatedAt: { stringValue: now.toISOString() }
+          }
+        })
+      }).catch(e => console.warn('Sync meta update notice:', e));
+    }
+
     return res.status(200).json({
       success: true,
       stats: stats

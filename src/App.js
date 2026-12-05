@@ -585,6 +585,10 @@ function App() {
                 meetingId: "",
                 passcode: "",
                 zoomExpiredAt: new Date().toISOString()
+              }).then(function() {
+                if (cloud && typeof cloud.bumpSyncVersion === "function") {
+                  cloud.bumpSyncVersion("lectures");
+                }
               }).catch(function() {});
             }
             return;

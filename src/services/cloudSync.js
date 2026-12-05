@@ -1,9 +1,133 @@
 // خدمة المزامنة السحابية اللحظية مع فايربيز
 window.CloudSyncService = {
-  // الاشتراك اللحظي في المحاضرات مع جلب مباشر فوري ومضمون (Direct REST Fetch + Realtime Listener)
+  // ==========================================
+  // منظومة مزامنة الإصدار الذكية (تخفيض القراءات 95%+)
+  // ==========================================
+  _syncMetaListeners: [],
+  _syncMetaLastData: null,
+  _syncMetaStarted: false,
+  _syncMetaUnsub: null,
+
+  // رفع رقم إصدار المحاضرات أو الكتب في مستند الإعدادات الخفيف بعد أي حفظ أو حذف
+  bumpSyncVersion: function(target) {
+    if (!window.db) return Promise.resolve();
+    var ver = Date.now();
+    var payload = { updatedAt: new Date().toISOString() };
+    if (target === "lectures" || target === "both") payload.lecturesVersion = ver;
+    if (target === "books" || target === "both") payload.booksVersion = ver;
+    try {
+      return window.db.collection("settings").doc("sync_meta").set(payload, { merge: true }).catch(function(err) {
+        console.warn("bumpSyncVersion notice:", err);
+      });
+    } catch (e) {
+      return Promise.resolve();
+    }
+  },
+
+  // مراقب مشترك وحيد لمستند الإصدار يخدم المحاضرات والكتب معاً بأقل استهلاك ممكن
+  watchSyncMeta: function(callback) {
+    var self = this;
+    if (typeof callback !== "function") return function() {};
+    self._syncMetaListeners.push(callback);
+    if (self._syncMetaLastData) {
+      try { callback(self._syncMetaLastData); } catch (eCb) {}
+    }
+
+    if (!self._syncMetaStarted) {
+      self._syncMetaStarted = true;
+      var lastSig = "";
+
+      var deliverMeta = function(rawMeta) {
+        var meta = rawMeta || {};
+        var normalized = {
+          lecturesVersion: Number(meta.lecturesVersion || 1),
+          booksVersion: Number(meta.booksVersion || 1),
+          fallback: !!meta.fallback
+        };
+        var sig = normalized.lecturesVersion + "|" + normalized.booksVersion + "|" + (normalized.fallback ? "1" : "0");
+        if (sig === lastSig && self._syncMetaLastData) return;
+        lastSig = sig;
+        self._syncMetaLastData = normalized;
+        self._syncMetaListeners.slice().forEach(function(fn) {
+          try { fn(normalized); } catch (eFn) {}
+        });
+      };
+
+      // 1. قراءة أولية فورية عبر REST API لسرعة الاستجابة على الموبايل والوضع المتخفي
+      (function fetchMetaRest() {
+        var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 10000) : null;
+        var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
+        var metaUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/sync_meta?key=" + apiKey;
+        var opts = { cache: "no-store", headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" } };
+        if (controller) opts.signal = controller.signal;
+
+        fetch(metaUrl, opts)
+          .then(function(res) {
+            if (timeoutId) clearTimeout(timeoutId);
+            if (res.status === 404) return { __notFound: true };
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function(doc) {
+            if (doc && doc.__notFound) {
+              deliverMeta({ lecturesVersion: 1, booksVersion: 1 });
+              return;
+            }
+            var parsed = self.parseFirestoreDoc(doc);
+            deliverMeta(parsed);
+          })
+          .catch(function() {
+            if (timeoutId) clearTimeout(timeoutId);
+            if (!self._syncMetaLastData) {
+              deliverMeta({ lecturesVersion: -1, booksVersion: -1, fallback: true });
+            }
+          });
+      })();
+
+      // 2. مستمع لحظي خفيف على نفس المستند الوحيد لإيصال أي جديد فوراً للدارسين
+      var setupMetaRealtime = function() {
+        if (!window.db) return;
+        try {
+          self._syncMetaUnsub = window.db.collection("settings").doc("sync_meta").onSnapshot(function(doc) {
+            if (doc && doc.exists) {
+              deliverMeta(doc.data());
+            } else {
+              deliverMeta({ lecturesVersion: 1, booksVersion: 1 });
+            }
+          }, function(err) {
+            console.warn("sync_meta listener notice:", err);
+          });
+        } catch (eRt) {}
+      };
+
+      if (window.db) {
+        setupMetaRealtime();
+      } else {
+        var waitTimer = setInterval(function() {
+          if (window.db) {
+            clearInterval(waitTimer);
+            setupMetaRealtime();
+          }
+        }, 500);
+        setTimeout(function() { clearInterval(waitTimer); }, 10000);
+      }
+    }
+
+    return function() {
+      self._syncMetaListeners = self._syncMetaListeners.filter(function(fn) { return fn !== callback; });
+    };
+  },
+
+  // الاشتراك الذكي في المحاضرات: يعتمد على ورقة الإصدار ولا يسحب المجموعة إلا عند التغيير أو انتهاء الصلاحية
   subscribeLectures: function(onUpdate) {
     var self = this;
     var hasDelivered = false;
+    var lastAppliedVer = null;
+    var isFetching = false;
+    var CACHE_VER_KEY = "counsel_sync_ver_lectures";
+    var CACHE_TIME_KEY = "counsel_sync_fetched_at_lectures";
+    var MAX_CACHE_AGE_MS = 12 * 60 * 60 * 1000;
 
     var handleUpdate = function(list) {
       if (!list || !Array.isArray(list) || list.length === 0) return;
@@ -16,8 +140,18 @@ window.CloudSyncService = {
       }
     };
 
-    // 1. جلب فوري ومباشر وسريع جداً عبر REST API يدعم الترقيم وتعدد الصفحات (Pagination) مع مهلة مستقلة لكل صفحة
-    var fetchRestLectures = function(retryCount) {
+    var saveSyncMetaLocal = function(ver) {
+      if (!ver || ver <= 0) return;
+      try {
+        localStorage.setItem(CACHE_VER_KEY, String(ver));
+        localStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
+      } catch (eStore) {}
+    };
+
+    // جلب المحاضرات من فايربيز عبر REST API مع ترقيم الصفحات (وملاذ SDK عند تعذر الشبكة)
+    var fetchRestLectures = function(retryCount, targetVer) {
+      if (isFetching && (retryCount || 0) === 0) return;
+      isFetching = true;
       var fetchOpts = {
         cache: "no-store",
         headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
@@ -59,51 +193,63 @@ window.CloudSyncService = {
       };
 
       fetchPage(null)
+        .then(function() {
+          isFetching = false;
+          if (targetVer && targetVer > 0) {
+            lastAppliedVer = targetVer;
+            saveSyncMetaLocal(targetVer);
+          }
+        })
         .catch(function(errRest) {
           console.warn("Direct REST lectures fetch notice:", errRest && errRest.message);
-          // إعادة محاولة واحدة سريعة إذا لم يكن قد تم تسليم أي بيانات بعد
           if (!hasDelivered && (retryCount || 0) < 2) {
-            setTimeout(function() { fetchRestLectures((retryCount || 0) + 1); }, 1500);
+            setTimeout(function() { fetchRestLectures((retryCount || 0) + 1, targetVer); }, 1500);
+          } else {
+            isFetching = false;
+            if (!hasDelivered && window.db) {
+              window.db.collection("lectures").get().then(function(snapshot) {
+                var list = [];
+                snapshot.forEach(function(doc) {
+                  var item = Object.assign({ id: doc.id }, doc.data());
+                  if (!item.isDeleted) list.push(item);
+                });
+                handleUpdate(list);
+                if (targetVer && targetVer > 0) {
+                  lastAppliedVer = targetVer;
+                  saveSyncMetaLocal(targetVer);
+                }
+              }).catch(function() {});
+            }
           }
         });
     };
 
-    fetchRestLectures(0);
+    var unsubMeta = self.watchSyncMeta(function(meta) {
+      var serverVer = meta.lecturesVersion;
+      if (!meta.fallback && lastAppliedVer === serverVer) return;
 
-    // 2. الاستماع اللحظي المستمر لأي تحديث جديد
-    var setupRealtime = function() {
-      if (!window.db) return function() {};
+      var localVer = 0;
+      var localAt = 0;
+      var localList = [];
       try {
-        return window.db.collection("lectures").onSnapshot(function(snapshot) {
-          var list = [];
-          snapshot.forEach(function(doc) {
-            var item = Object.assign({ id: doc.id }, doc.data());
-            if (!item.isDeleted) list.push(item);
-          });
-          handleUpdate(list);
-        }, function(err) {
-          console.warn("Firestore subscribeLectures realtime error:", err);
-        });
-      } catch (e) {
-        return function() {};
-      }
-    };
+        localVer = Number(localStorage.getItem(CACHE_VER_KEY) || 0);
+        localAt = Number(localStorage.getItem(CACHE_TIME_KEY) || 0);
+        var storageKey = (window.APP_CONFIG && window.APP_CONFIG.storageKeys && window.APP_CONFIG.storageKeys.lectures) || "counsel_lectures_data_v9";
+        localList = (window.APP_UTILS && window.APP_UTILS.getLocal) ? window.APP_UTILS.getLocal(storageKey, []) : [];
+      } catch (eRead) {}
 
-    var unsub = null;
-    if (window.db) {
-      unsub = setupRealtime();
-    } else {
-      var checkTimer = setInterval(function() {
-        if (window.db) {
-          clearInterval(checkTimer);
-          unsub = setupRealtime();
-        }
-      }, 500);
-      setTimeout(function() { clearInterval(checkTimer); }, 10000);
-    }
+      var cacheFresh = Array.isArray(localList) && localList.length > 0 && localVer > 0 && (Date.now() - localAt < MAX_CACHE_AGE_MS);
+      if (!meta.fallback && cacheFresh && serverVer === localVer) {
+        lastAppliedVer = serverVer;
+        handleUpdate(localList);
+        return;
+      }
+
+      fetchRestLectures(0, meta.fallback ? 0 : serverVer);
+    });
 
     return function() {
-      if (typeof unsub === "function") unsub();
+      if (typeof unsubMeta === "function") unsubMeta();
     };
   },
 
@@ -586,6 +732,7 @@ window.CloudSyncService = {
     }
 
     await window.db.collection("lectures").doc(docId).set(cleanData, { merge: true });
+    this.bumpSyncVersion("lectures");
     return lecture;
   },
 
@@ -637,10 +784,15 @@ window.CloudSyncService = {
     return res;
   },
 
-  // الاشتراك اللحظي في الكتب مع جلب مباشر فوري ومضمون (Direct REST Fetch + Realtime Listener)
+  // الاشتراك الذكي في الكتب: يعتمد على ورقة الإصدار ولا يسحب المجموعة إلا عند التغيير أو انتهاء الصلاحية
   subscribeBooks: function(onUpdate) {
     var self = this;
     var hasDelivered = false;
+    var lastAppliedVer = null;
+    var isFetching = false;
+    var CACHE_VER_KEY = "counsel_sync_ver_books";
+    var CACHE_TIME_KEY = "counsel_sync_fetched_at_books";
+    var MAX_CACHE_AGE_MS = 12 * 60 * 60 * 1000;
 
     var handleUpdate = function(list) {
       if (!list || !Array.isArray(list) || list.length === 0) return;
@@ -650,8 +802,17 @@ window.CloudSyncService = {
       }
     };
 
-    // 1. جلب فوري ومباشر وسريع جداً عبر REST API لتخطي أي قيود لشبكات المحمول أو المتصفح الخفي (Incognito)
-    var fetchRestBooks = function(retryCount) {
+    var saveSyncMetaLocal = function(ver) {
+      if (!ver || ver <= 0) return;
+      try {
+        localStorage.setItem(CACHE_VER_KEY, String(ver));
+        localStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
+      } catch (eStore) {}
+    };
+
+    var fetchRestBooks = function(retryCount, targetVer) {
+      if (isFetching && (retryCount || 0) === 0) return;
+      isFetching = true;
       var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
       var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 12000) : null;
       var fetchOpts = {
@@ -659,7 +820,7 @@ window.CloudSyncService = {
         headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
       };
       var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
-      var restUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/books?key=" + apiKey;
+      var restUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/books?key=" + apiKey + "&pageSize=100";
       if (controller) fetchOpts.signal = controller.signal;
 
       fetch(restUrl, fetchOpts)
@@ -669,6 +830,7 @@ window.CloudSyncService = {
           return res.json();
         })
         .then(function(data) {
+          isFetching = false;
           if (data && data.documents && Array.isArray(data.documents)) {
             var restList = data.documents.map(function(d) { return self.parseFirestoreDoc(d); });
             restList = restList.filter(function(b) { return !b.isDeleted; });
@@ -676,34 +838,63 @@ window.CloudSyncService = {
               handleUpdate(restList);
             }
           }
+          if (targetVer && targetVer > 0) {
+            lastAppliedVer = targetVer;
+            saveSyncMetaLocal(targetVer);
+          }
         })
         .catch(function(errRest) {
           if (timeoutId) clearTimeout(timeoutId);
           console.warn("Direct REST books fetch notice:", errRest && errRest.message);
-          // إعادة محاولة واحدة سريعة إذا لم يكن قد تم تسليم أي بيانات بعد
           if (!hasDelivered && (retryCount || 0) < 2) {
-            setTimeout(function() { fetchRestBooks((retryCount || 0) + 1); }, 1500);
+            setTimeout(function() { fetchRestBooks((retryCount || 0) + 1, targetVer); }, 1500);
+          } else {
+            isFetching = false;
+            if (!hasDelivered && window.db) {
+              window.db.collection("books").get().then(function(snapshot) {
+                var list = [];
+                snapshot.forEach(function(doc) {
+                  var item = Object.assign({ id: doc.id }, doc.data());
+                  if (!item.isDeleted) list.push(item);
+                });
+                handleUpdate(list);
+                if (targetVer && targetVer > 0) {
+                  lastAppliedVer = targetVer;
+                  saveSyncMetaLocal(targetVer);
+                }
+              }).catch(function() {});
+            }
           }
         });
     };
 
-    fetchRestBooks(0);
+    var unsubMeta = self.watchSyncMeta(function(meta) {
+      var serverVer = meta.booksVersion;
+      if (!meta.fallback && lastAppliedVer === serverVer) return;
 
-    if (!window.db) return function() {};
-    try {
-      // 2. الاستماع اللحظي المستمر لأي تحديث جديد
-      return window.db.collection("books").onSnapshot(function(snapshot) {
-        var list = [];
-        snapshot.forEach(function(doc) {
-          list.push(Object.assign({ id: doc.id }, doc.data()));
-        });
-        handleUpdate(list);
-      }, function(err) {
-        console.warn("Firestore subscribeBooks realtime error:", err);
-      });
-    } catch (e) {
-      return function() {};
-    }
+      var localVer = 0;
+      var localAt = 0;
+      var localList = [];
+      try {
+        localVer = Number(localStorage.getItem(CACHE_VER_KEY) || 0);
+        localAt = Number(localStorage.getItem(CACHE_TIME_KEY) || 0);
+        var storageKey = (window.APP_CONFIG && window.APP_CONFIG.storageKeys && window.APP_CONFIG.storageKeys.books) || "counsel_books_data";
+        localList = (window.APP_UTILS && window.APP_UTILS.getLocal) ? window.APP_UTILS.getLocal(storageKey, []) : [];
+      } catch (eRead) {}
+
+      var cacheFresh = Array.isArray(localList) && localList.length > 0 && localVer > 0 && (Date.now() - localAt < MAX_CACHE_AGE_MS);
+      if (!meta.fallback && cacheFresh && serverVer === localVer) {
+        lastAppliedVer = serverVer;
+        handleUpdate(localList);
+        return;
+      }
+
+      fetchRestBooks(0, meta.fallback ? 0 : serverVer);
+    });
+
+    return function() {
+      if (typeof unsubMeta === "function") unsubMeta();
+    };
   },
 
   // تنقية الكائنات من أي قيم undefined أو دوال أو نصوص Base64 مفرطة الحجم لمنع رفض فايربيز الصامت
@@ -734,6 +925,7 @@ window.CloudSyncService = {
   // حفظ أو تعديل كتاب مع تنقية سحابية آمنة وحماية المستند من تجاوز 1MB
   saveBook: function(book, options) {
     if (!window.db || !book) return Promise.resolve();
+    var selfSync = this;
     var docId = book.id || ("book-" + Date.now());
     var opts = options || {};
     try {
@@ -782,7 +974,10 @@ window.CloudSyncService = {
       if ((!cleanBook.audioChapters || !Array.isArray(cleanBook.audioChapters) || cleanBook.audioChapters.length === 0) && opts.allowEmptyChapters !== true) {
         delete cleanBook.audioChapters;
       }
-      return window.db.collection("books").doc(docId).set(cleanBook, { merge: true }).catch(function(err) {
+      return window.db.collection("books").doc(docId).set(cleanBook, { merge: true }).then(function(res) {
+        selfSync.bumpSyncVersion("books");
+        return res;
+      }).catch(function(err) {
         console.error("Firestore saveBook error for " + docId + ":", err);
         throw err;
       });
@@ -913,6 +1108,9 @@ window.CloudSyncService = {
     if (!window.db || !collectionName || !docId) return true;
     try {
       await window.db.collection(collectionName).doc(docId).delete();
+      if (collectionName === "lectures" || collectionName === "books") {
+        this.bumpSyncVersion(collectionName);
+      }
       return true;
     } catch (e) {
       console.error("Firestore deleteDocument error:", e);
@@ -986,6 +1184,9 @@ window.CloudSyncService = {
         var targetCollection = type === "book" ? "books" : (type === "lecture" ? "lectures" : (type === "note" ? "personal_notes" : null));
         if (targetCollection && item.id) {
           await window.db.collection(targetCollection).doc(item.id).delete();
+          if (targetCollection === "lectures" || targetCollection === "books") {
+            self.bumpSyncVersion(targetCollection);
+          }
         }
       } catch (err) {
         console.error("moveToRecycleBin cloud error:", err);
