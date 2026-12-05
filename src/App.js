@@ -288,9 +288,7 @@ function App() {
       );
     } catch (e) { return false; }
   });
-  var [isInstallBannerDismissed, setIsInstallBannerDismissed] = React.useState(function() {
-    return !!(window.APP_UTILS && window.APP_UTILS.getLocal && window.APP_UTILS.getLocal("counsel_dismiss_install_banner", false));
-  });
+  var [isInstallBannerDismissed, setIsInstallBannerDismissed] = React.useState(false);
   var handleBannerInstallClick = async function() {
     if (deferredPrompt) {
       try {
@@ -1362,7 +1360,6 @@ function App() {
                 type: "button",
                 onClick: function() {
                   setIsInstallBannerDismissed(true);
-                  if (utils && utils.setLocal) utils.setLocal("counsel_dismiss_install_banner", true);
                 },
                 className: "text-white/60 hover:text-white p-1 text-xs cursor-pointer",
                 title: "إخفاء"
