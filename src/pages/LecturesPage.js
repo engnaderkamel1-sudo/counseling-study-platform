@@ -180,25 +180,40 @@ window.LecturesPage = function(props) {
     }
   };
 
-  // الاشتراك الحي في المحاضرات عبر Firebase مع دمج محكم يحمي كافة المحاضرات من الاختفاء
-  React.useEffect(function() {
-    var unsubscribe = cloud.subscribeLectures(function(cloudList) {
-      setIsLoadingLectures(false);
-      var mergedList = (typeof window.mergeWithDefaultLectures === "function")
-        ? window.mergeWithDefaultLectures(cloudList, { isCloudSnapshot: true })
-        : (cloudList || []);
-      if (!mergedList || mergedList.length === 0) return;
+  var applyCloudLectures = function(cloudList) {
+    setIsLoadingLectures(false);
+    var mergedList = (typeof window.mergeWithDefaultLectures === "function")
+      ? window.mergeWithDefaultLectures(cloudList, { isCloudSnapshot: true })
+      : (cloudList || []);
+    if (!mergedList || mergedList.length === 0) return;
 
-      setLectures(mergedList);
-      saveLecturesCache(mergedList);
-      setActiveLecture(function(prev) {
-        return prev ? (mergedList.find(function(l) { return l.id === prev.id; }) || null) : null;
-      });
+    setLectures(mergedList);
+    saveLecturesCache(mergedList);
+    setActiveLecture(function(prev) {
+      return prev ? (mergedList.find(function(l) { return l.id === prev.id; }) || null) : null;
     });
+  };
+
+  // استقبال التحديثات الحية للمحاضرات من التطبيق الرئيسي لمنع تكرار الاشتراك مع فايربيز
+  React.useEffect(function() {
+    if (props.cloudLectures !== undefined) {
+      if (Array.isArray(props.cloudLectures)) {
+        if (props.cloudLectures.length > 0) {
+          applyCloudLectures(props.cloudLectures);
+        } else {
+          setIsLoadingLectures(false);
+        }
+      }
+      var safetyTimer = setTimeout(function() {
+        setIsLoadingLectures(false);
+      }, 4000);
+      return function() { clearTimeout(safetyTimer); };
+    }
+    var unsubscribe = cloud.subscribeLectures(applyCloudLectures);
     return function() {
       if (typeof unsubscribe === "function") unsubscribe();
     };
-  }, []);
+  }, [props.cloudLectures]);
 
   var subjectsList = ["الكل"];
   var speakersList = ["الكل"];

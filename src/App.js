@@ -193,12 +193,16 @@ function App() {
   });
   var [isTopZoomDismissed, setIsTopZoomDismissed] = React.useState(false);
 
+  var [cloudLecturesPayload, setCloudLecturesPayload] = React.useState(null);
+  var [cloudBooksPayload, setCloudBooksPayload] = React.useState(null);
+
   // المزامنة الحية لقائمة المحاضرات من السحابة لضمان دقة منبهات الزوم
   React.useEffect(function() {
     var cloudService = cloud || window.CloudSyncService;
     if (cloudService && typeof cloudService.subscribeLectures === "function") {
       var unsubscribe = cloudService.subscribeLectures(function(cloudList) {
         if (cloudList && Array.isArray(cloudList)) {
+          setCloudLecturesPayload(cloudList);
           var mergedList = (typeof window.mergeWithDefaultLectures === "function")
             ? window.mergeWithDefaultLectures(cloudList)
             : cloudList;
@@ -218,6 +222,7 @@ function App() {
     if (cloudService && typeof cloudService.subscribeBooks === "function") {
       var unsubscribe = cloudService.subscribeBooks(function(cloudBooks) {
         if (cloudBooks && Array.isArray(cloudBooks) && cloudBooks.length > 0) {
+          setCloudBooksPayload(cloudBooks);
           utils.setLocal(cfg.storageKeys.books, cloudBooks);
         }
       });
@@ -1381,6 +1386,7 @@ function App() {
           { className: activeTab === "lectures" ? "block" : "hidden" },
           React.createElement(window.LecturesPage, {
             currentUser: effectiveUser,
+            cloudLectures: cloudLecturesPayload,
             onOpenRecycleBin: function() { setIsRecycleBinOpen(true); }
           })
         ),
@@ -1389,6 +1395,7 @@ function App() {
           { className: activeTab === "books" ? "block" : "hidden" },
           React.createElement(window.BooksPage, {
             currentUser: effectiveUser,
+            cloudBooks: cloudBooksPayload,
             isRealAdmin: isRealAdmin,
             isPreviewMode: isPreviewMode,
             onTogglePreviewMode: handleTogglePreviewMode,

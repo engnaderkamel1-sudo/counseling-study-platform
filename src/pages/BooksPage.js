@@ -262,9 +262,8 @@ window.BooksPage = function(props) {
     }
   };
 
-  React.useEffect(function() {
-    var unsubscribe = cloud.subscribeBooks(function(cloudList) {
-      if (cloudList && Array.isArray(cloudList) && cloudList.length > 0) {
+  var applyCloudBooks = function(cloudList) {
+    if (cloudList && Array.isArray(cloudList) && cloudList.length > 0) {
         var cleanCloudList = sanitizeBooksList(cloudList);
         if (cleanCloudList.length === 0) {
           setIsLoadingBooks(false);
@@ -393,17 +392,27 @@ window.BooksPage = function(props) {
       } else {
         setIsLoadingBooks(false);
       }
-    });
+  };
 
+  // استقبال التحديثات الحية للكتب من التطبيق الرئيسي لمنع تكرار الاشتراك مع فايربيز
+  React.useEffect(function() {
     var safetyTimer = setTimeout(function() {
       setIsLoadingBooks(false);
     }, 4000);
 
+    if (props.cloudBooks !== undefined) {
+      if (props.cloudBooks !== null) {
+        applyCloudBooks(props.cloudBooks);
+      }
+      return function() { clearTimeout(safetyTimer); };
+    }
+
+    var unsubscribe = cloud.subscribeBooks(applyCloudBooks);
     return function() {
       clearTimeout(safetyTimer);
       if (typeof unsubscribe === "function") unsubscribe();
     };
-  }, []);
+  }, [props.cloudBooks]);
 
   // معالجة طلب الاستئناف الفوري للصوت عند الضغط على زر الاستئناف العلوي
   React.useEffect(function() {
