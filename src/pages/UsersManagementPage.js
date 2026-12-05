@@ -1,8 +1,31 @@
 // شاشة إدارة طلبات المستخدمين واعتماد الدارسين وأكواد التخطي السريع (خاصة بالمشرف فقط)
 window.UsersManagementPage = function(props) {
   var currentUser = props.currentUser;
-  var [users, setUsers] = React.useState([]);
-  var [isLoading, setIsLoading] = React.useState(true);
+  var USERS_CACHE_KEY = "counsel_admin_users_cache";
+  var loadCachedUsers = function() {
+    try {
+      var raw = localStorage.getItem(USERS_CACHE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  };
+  var saveCachedUsers = function(list) {
+    try {
+      if (Array.isArray(list) && list.length > 0) {
+        localStorage.setItem(USERS_CACHE_KEY, JSON.stringify(list));
+      }
+    } catch (e) {}
+  };
+
+  var initialCachedUsers = React.useMemo(loadCachedUsers, []);
+  var [users, setUsers] = React.useState(initialCachedUsers);
+  var [isLoading, setIsLoading] = React.useState(initialCachedUsers.length === 0);
+  var activeUnsubRef = React.useRef(null);
+  var retryTimerRef = React.useRef(null);
+  var isMountedRef = React.useRef(true);
   var [searchQuery, setSearchQuery] = React.useState("");
   var [activeFilter, setActiveFilter] = React.useState("all"); // "pending", "approved", "rejected", "all"
 
@@ -70,52 +93,84 @@ window.UsersManagementPage = function(props) {
       return function() {};
     }
 
-    var hasDelivered = false; // منع استبدال البيانات الحقيقية بقائمة فارغة لاحقاً
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    if (typeof activeUnsubRef.current === "function") {
+      try { activeUnsubRef.current(); } catch (e) {}
+      activeUnsubRef.current = null;
+    }
 
-    // 1. جلب فوري عبر REST API — يعمل على الموبايل بدون WebSockets بدون خطأ "offline"
-    var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "AIzaSyBgodgcRNLnPJrZMqJ_d2pdnyTvESDVeT8";
-    var restUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=500&key=" + apiKey;
-    fetch(restUrl, { cache: "no-store", headers: { "Cache-Control": "no-cache" } })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && data.documents && data.documents.length > 0) {
-          var list = data.documents.map(parseRestUserDoc).filter(Boolean);
-          list.sort(function(a, b) {
-            var tA = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
-            var tB = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
-            return tB - tA;
-          });
-          hasDelivered = true;
-          setUsers(list);
-        }
-        setIsLoading(false);
-      })
-      .catch(function(err) {
-        console.warn("REST users fetch notice (non-fatal):", err && err.message);
-        setIsLoading(false);
+    var hasDelivered = false; // منع استبدال البيانات الحقيقية بقائمة فارغة لاحقاً
+    var sortUsersList = function(list) {
+      list.sort(function(a, b) {
+        var tA = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+        var tB = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+        return tB - tA;
       });
+      return list;
+    };
+
+    // 1. جلب فوري عبر REST API مع إعادة محاولة تلقائية للموبايل عند تعذر الاتصال الأول
+    var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "AIzaSyBgodgcRNLnPJrZMqJ_d2pdnyTvESDVeT8";
+    var fetchFromRest = function(attempt) {
+      var restUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=500&key=" + apiKey + "&_t=" + Date.now();
+      fetch(restUrl, { cache: "no-store", headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" } })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function(data) {
+          if (!isMountedRef.current) return;
+          if (data && data.documents && data.documents.length > 0) {
+            var list = sortUsersList(data.documents.map(parseRestUserDoc).filter(Boolean));
+            hasDelivered = true;
+            setUsers(list);
+            saveCachedUsers(list);
+          }
+          setIsLoading(false);
+        })
+        .catch(function(err) {
+          console.warn("REST users fetch notice (attempt " + attempt + "):", err && err.message);
+          if (!isMountedRef.current) return;
+          if (!hasDelivered && attempt < 2) {
+            retryTimerRef.current = setTimeout(function() {
+              if (isMountedRef.current && !hasDelivered) {
+                fetchFromRest(attempt + 1);
+              }
+            }, 1500);
+          } else {
+            setIsLoading(false);
+          }
+        });
+    };
+    fetchFromRest(0);
 
     // 2. اشتراك حي عبر SDK فقط للتحديثات الحقيقية (إضافة / حذف / تعديل)
     if (!window.db) { return function() {}; }
     try {
-      return window.db.collection("users").onSnapshot(function(snap) {
+      var unsub = window.db.collection("users").onSnapshot(function(snap) {
         var list = [];
         snap.forEach(function(doc) {
           list.push(Object.assign({ id: doc.id }, doc.data()));
         });
         // حماية مطلقة: لا نستبدل بيانات حقيقية بقائمة فارغة أبداً
         if (list.length === 0) return;
-        list.sort(function(a, b) {
-          var tA = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
-          var tB = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
-          return tB - tA;
-        });
+        sortUsersList(list);
         hasDelivered = true;
+        if (retryTimerRef.current) {
+          clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = null;
+        }
         setUsers(list);
+        saveCachedUsers(list);
         setIsLoading(false);
       }, function(err) {
         console.warn("Realtime users listener failed:", err);
       });
+      activeUnsubRef.current = unsub;
+      return unsub;
     } catch (e) {
       console.error("Error setting up users listener:", e);
       return function() {};
@@ -174,9 +229,19 @@ window.UsersManagementPage = function(props) {
   };
 
   React.useEffect(function() {
+    isMountedRef.current = true;
     var unsubscribe = fetchUsers();
     return function() {
+      isMountedRef.current = false;
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
       if (typeof unsubscribe === "function") unsubscribe();
+      if (typeof activeUnsubRef.current === "function") {
+        try { activeUnsubRef.current(); } catch (e) {}
+        activeUnsubRef.current = null;
+      }
     };
   }, []);
 
@@ -366,29 +431,33 @@ window.UsersManagementPage = function(props) {
     var lastActiveDate = null;
     if (u.lastActiveAt && typeof u.lastActiveAt.toDate === "function") {
       lastActiveDate = u.lastActiveAt.toDate();
+    } else if (u.lastActiveAt && typeof u.lastActiveAt.seconds === "number") {
+      lastActiveDate = new Date(u.lastActiveAt.seconds * 1000);
     } else if (u.lastActiveClient) {
       lastActiveDate = new Date(u.lastActiveClient);
     } else if (u.lastLoginAt && typeof u.lastLoginAt.toDate === "function") {
       lastActiveDate = u.lastLoginAt.toDate();
+    } else if (u.lastLoginAt && typeof u.lastLoginAt.seconds === "number") {
+      lastActiveDate = new Date(u.lastLoginAt.seconds * 1000);
     }
     if (!lastActiveDate || isNaN(lastActiveDate.getTime())) return false;
     var diffMs = Date.now() - lastActiveDate.getTime();
     return diffMs <= 5 * 60 * 1000; // نشط خلال الـ 5 دقائق الماضية
   });
 
-  // فحص اشتراك المستخدم في الإشعارات الفورية على الهاتف
+  // فحص اشتراك المستخدم في الإشعارات الفورية على الهاتف (على الدارسين المعتمدين فقط لتطابق الأرقام)
   var isPushEnabled = function(u) {
     if (!u) return false;
-    if (u.pushSubscription && typeof u.pushSubscription === "string" && u.pushSubscription.indexOf("endpoint") !== -1) return true;
+    if (u.pushSubscription && ((typeof u.pushSubscription === "string" && u.pushSubscription.indexOf("endpoint") !== -1) || (typeof u.pushSubscription === "object" && u.pushSubscription.endpoint))) return true;
     if (u.pushSubscriptions && Array.isArray(u.pushSubscriptions) && u.pushSubscriptions.length > 0) return true;
     return false;
   };
-  var usersWithPush = users.filter(isPushEnabled);
-  var usersWithoutPush = users.filter(function(u) { return !isPushEnabled(u); });
+  var usersWithPush = approvedUsers.filter(isPushEnabled);
+  var usersWithoutPush = approvedUsers.filter(function(u) { return !isPushEnabled(u); });
 
   var filteredUsers = users.filter(function(u) {
-    if (activeFilter === "notifications_on" && !isPushEnabled(u)) return false;
-    if (activeFilter === "notifications_off" && isPushEnabled(u)) return false;
+    if (activeFilter === "notifications_on" && (u.status !== "approved" || u.role === "admin" || !isPushEnabled(u))) return false;
+    if (activeFilter === "notifications_off" && (u.status !== "approved" || u.role === "admin" || isPushEnabled(u))) return false;
     if (activeFilter === "online") {
       return onlineUsers.some(function(ou) { return ou.id === u.id; });
     }
