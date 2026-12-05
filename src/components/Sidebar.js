@@ -162,11 +162,17 @@ window.Sidebar = function(props) {
             React.createElement(
               "button",
               {
-                onClick: props.onOpenInstallPrompt,
-                className: "text-[11px] py-1.5 px-2 rounded-xl bg-slate-800 dark:bg-slate-200 border border-slate-700 text-white dark:text-slate-900 font-bold flex items-center justify-center gap-1.5 shadow-2xs"
+                onClick: function() {
+                  if (props.onOpenInstallPrompt) props.onOpenInstallPrompt();
+                  if (onClose) onClose();
+                },
+                className: "text-[11px] py-1.5 px-2 rounded-xl border font-bold flex items-center justify-center gap-1.5 shadow-2xs transition-colors " +
+                  (props.isAppInstalled
+                    ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
+                    : "bg-slate-800 dark:bg-slate-200 border-slate-700 text-white dark:text-slate-900")
               },
-              React.createElement("span", null, "📲"),
-              React.createElement("span", null, "تثبيت التطبيق")
+              React.createElement("span", null, props.isAppInstalled ? "✅" : "📲"),
+              React.createElement("span", null, props.isAppInstalled ? "التطبيق مثبّت" : "تثبيت التطبيق")
             ),
             // زر إبلاغ عن عطل
             React.createElement(

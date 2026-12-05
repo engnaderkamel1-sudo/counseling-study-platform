@@ -725,13 +725,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"},{"hash":"c1d5ab9","date":"2026-11-07 11:43","message":"feat(lectures): add selective clear modal for educational package with transcript protection"}];
+window.APP_UPDATES_HISTORY = [{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"},{"hash":"a8cd124","date":"2026-11-09 08:09","message":"fix(sync): support Firestore pagination and add full academic summaries for lectures 11 and 12"},{"hash":"fc6299a","date":"2026-11-08 15:41","message":"feat: add full transcripts and media URLs for lectures 11 (Body 3) and 12 (Self-Image)"},{"hash":"f1510e7","date":"2026-11-08 15:18","message":"Display push notification activation badges and filters in Users Management page"},{"hash":"9931c9d","date":"2026-11-07 22:10","message":"fix(lectures): purge legacy test summaries for lectures 6 and 10 in cloud and upgrade cache version to v3"},{"hash":"dd02992","date":"2026-11-07 22:05","message":"fix(lectures): publish lecture 1, lock lecture 2 as persistent draft, and purge old summaries for lectures 4 and 5 in cloud"},{"hash":"94f4f5e","date":"2026-11-07 21:53","message":"fix(lectures): enforce cumulative non-destructive cloud merge, preserve draft visibility for admins, and fix summary badge flicker"},{"hash":"ef54d61","date":"2026-11-07 20:57","message":"Fix push notifications delivery, registration payload, and REST direct subscription sync"},{"hash":"2b96b46","date":"2026-11-07 16:16","message":"fix(ai): add missing comma auto-repair and structural recovery to JSON engine"},{"hash":"bbac87f","date":"2026-11-07 15:47","message":"feat(ai): adopt 100% organic quiz generation based on actual lecture sections and remove shortfall alert"},{"hash":"e35eb7e","date":"2026-11-07 15:23","message":"fix(reader): enable viewport pinch-zoom and make visual diagram text scale with reader font size"},{"hash":"3dd768f","date":"2026-11-07 15:08","message":"fix(lectures): resolve missing summary visibility on mobile/desktop and protect cloud summary data"},{"hash":"552b357","date":"2026-11-07 13:48","message":"refactor(lectures): align clear package modal with 3 core pillars using platform official naming"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1796289461",
-  buildTime: "2026-12-03T09:17:42",
+  version: "1.2.1796472537",
+  buildTime: "2026-12-05T12:08:57",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -34810,11 +34810,17 @@ window.Sidebar = function(props) {
             React.createElement(
               "button",
               {
-                onClick: props.onOpenInstallPrompt,
-                className: "text-[11px] py-1.5 px-2 rounded-xl bg-slate-800 dark:bg-slate-200 border border-slate-700 text-white dark:text-slate-900 font-bold flex items-center justify-center gap-1.5 shadow-2xs"
+                onClick: function() {
+                  if (props.onOpenInstallPrompt) props.onOpenInstallPrompt();
+                  if (onClose) onClose();
+                },
+                className: "text-[11px] py-1.5 px-2 rounded-xl border font-bold flex items-center justify-center gap-1.5 shadow-2xs transition-colors " +
+                  (props.isAppInstalled
+                    ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
+                    : "bg-slate-800 dark:bg-slate-200 border-slate-700 text-white dark:text-slate-900")
               },
-              React.createElement("span", null, "📲"),
-              React.createElement("span", null, "تثبيت التطبيق")
+              React.createElement("span", null, props.isAppInstalled ? "✅" : "📲"),
+              React.createElement("span", null, props.isAppInstalled ? "التطبيق مثبّت" : "تثبيت التطبيق")
             ),
             // زر إبلاغ عن عطل
             React.createElement(
@@ -37053,95 +37059,478 @@ window.InstallPromptModal = function(props) {
   var onClose = props.onClose;
   var deferredPrompt = props.deferredPrompt;
   var onInstalled = props.onInstalled;
+  var onClearDeferredPrompt = props.onClearDeferredPrompt;
+  var isAppInstalled = !!props.isAppInstalled;
+
+  var detectEnvironment = function() {
+    var ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    var isIOS = (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) ||
+      (/Macintosh/.test(ua) && typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var isInAppBrowser = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|Messenger|Line\/|MicroMessenger|wv\)/i.test(ua);
+    var defaultTab = isIOS ? "ios" : (isAndroid ? "android" : "desktop");
+    return {
+      isIOS: isIOS,
+      isAndroid: isAndroid,
+      isInAppBrowser: isInAppBrowser,
+      defaultTab: defaultTab
+    };
+  };
+
+  var env = React.useMemo(detectEnvironment, []);
+  var [activeTab, setActiveTab] = React.useState(env.defaultTab);
+  var [copiedLink, setCopiedLink] = React.useState(false);
+
+  React.useEffect(function() {
+    if (isOpen) {
+      setCopiedLink(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
   var handleInstallClick = async function() {
-    if (deferredPrompt) {
+    if (!deferredPrompt) return;
+    try {
       deferredPrompt.prompt();
       var choiceResult = await deferredPrompt.userChoice;
-      if (choiceResult.outcome === "accepted") {
+      if (onClearDeferredPrompt) onClearDeferredPrompt();
+      if (choiceResult && choiceResult.outcome === "accepted") {
         if (onInstalled) onInstalled();
+        onClose();
       }
-      onClose();
+    } catch (err) {
+      if (onClearDeferredPrompt) onClearDeferredPrompt();
     }
   };
+
+  var handleCopyLink = function() {
+    var shareUrl = window.location.origin + window.location.pathname;
+    var finishCopy = function() {
+      setCopiedLink(true);
+      setTimeout(function() { setCopiedLink(false); }, 2500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(finishCopy).catch(function() {
+        fallbackCopy(shareUrl, finishCopy);
+      });
+    } else {
+      fallbackCopy(shareUrl, finishCopy);
+    }
+  };
+
+  var fallbackCopy = function(text, done) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (done) done();
+    } catch (e) {}
+  };
+
+  var renderStepCard = function(num, isFinal, title, description, labels, illustration) {
+    return React.createElement(
+      "div",
+      {
+        className: "rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-4"
+      },
+      React.createElement(
+        "div",
+        { className: "flex-1 space-y-2 text-right w-full" },
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-2" },
+          React.createElement(
+            "span",
+            {
+              className: "w-6 h-6 rounded-full font-extrabold text-xs flex items-center justify-center shrink-0 text-slate-950 " +
+                (isFinal ? "bg-emerald-500" : "bg-amber-500")
+            },
+            String(num)
+          ),
+          React.createElement("span", { className: "font-extrabold text-sm text-slate-900 dark:text-white" }, title)
+        ),
+        React.createElement("p", { className: "text-xs text-slate-600 dark:text-slate-300 leading-relaxed" }, description),
+        labels && labels.length > 0 && React.createElement(
+          "div",
+          { className: "flex flex-wrap gap-1.5 pt-0.5", dir: "ltr" },
+          labels.map(function(lbl) {
+            return React.createElement(
+              "span",
+              {
+                key: lbl,
+                className: "inline-block px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-700 dark:text-slate-200"
+              },
+              lbl
+            );
+          })
+        )
+      ),
+      illustration
+    );
+  };
+
+  // رسومات توضيحية مبنية بعناصر واجهة حقيقية (بدون نصوص داخل الرسومات لتفادي التداخل)
+  var iosStep1Illustration = React.createElement(
+    "div",
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-3 space-y-2.5 text-slate-300 select-none" },
+    React.createElement("div", { className: "rounded-lg bg-slate-800 px-3 py-1.5 text-center text-xs text-slate-400 border border-slate-700/70" }, "منصة المشورة"),
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between px-2 pt-0.5" },
+      React.createElement("span", { className: "text-slate-500 text-sm" }, "›"),
+      React.createElement("span", { className: "text-slate-500 text-sm" }, "‹"),
+      React.createElement(
+        "div",
+        { className: "w-10 h-10 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center animate-pulse" },
+        React.createElement(
+          "svg",
+          { className: "w-5 h-5 text-amber-300", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round" },
+          React.createElement("path", { d: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" }),
+          React.createElement("polyline", { points: "16 6 12 2 8 6" }),
+          React.createElement("line", { x1: "12", y1: "2", x2: "12", y2: "15" })
+        )
+      ),
+      React.createElement("span", { className: "text-slate-500 text-sm" }, "📖"),
+      React.createElement("span", { className: "text-slate-500 text-sm" }, "❐")
+    )
+  );
+
+  var iosStep2Illustration = React.createElement(
+    "div",
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-2.5 space-y-2 text-slate-300 select-none" },
+    React.createElement("div", { className: "rounded-lg bg-slate-800/70 px-2.5 py-1 text-center text-xs text-slate-400" }, "↑ مرّر القائمة للأسفل ↑"),
+    React.createElement(
+      "div",
+      { className: "rounded-xl bg-amber-500/20 border-2 border-amber-400 px-3 py-2 flex items-center justify-between gap-2" },
+      React.createElement("span", { className: "text-xs font-bold text-amber-100" }, "إضافة إلى الشاشة الرئيسية"),
+      React.createElement("span", { className: "w-6 h-6 rounded-md border-2 border-amber-300 text-amber-300 flex items-center justify-center font-extrabold text-sm shrink-0" }, "+")
+    ),
+    React.createElement("div", { className: "text-center text-xs text-slate-500 leading-none pb-0.5" }, "•••")
+  );
+
+  var iosStep3Illustration = React.createElement(
+    "div",
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-3 space-y-3 text-slate-200 select-none" },
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between" },
+      React.createElement("span", { className: "text-xs text-slate-400" }, "إلغاء"),
+      React.createElement("span", { className: "px-3 py-1 rounded-lg bg-emerald-500/25 border-2 border-emerald-400 text-emerald-300 text-xs font-extrabold animate-pulse" }, "إضافة")
+    ),
+    React.createElement(
+      "div",
+      { className: "flex items-center gap-2.5 bg-slate-800 rounded-xl p-2 border border-slate-700" },
+      React.createElement("img", { src: "icon-192.png", alt: "أيقونة", className: "w-8 h-8 rounded-lg border border-amber-400/60 object-cover shrink-0" }),
+      React.createElement("div", { className: "text-xs font-bold text-slate-100 truncate" }, "رفيق المشورة")
+    )
+  );
+
+  var androidStep1Illustration = React.createElement(
+    "div",
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-3 select-none" },
+    React.createElement(
+      "div",
+      { className: "flex items-center gap-2 bg-slate-800 rounded-xl px-2.5 py-2 border border-slate-700" },
+      React.createElement("div", { className: "flex-1 rounded-lg bg-slate-950 px-2.5 py-1 text-center text-xs text-slate-400 truncate" }, "رفيق المشورة"),
+      React.createElement("div", { className: "w-8 h-8 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 font-extrabold text-base animate-pulse shrink-0" }, "⋮")
+    )
+  );
+
+  var androidStep2Illustration = React.createElement(
+    "div",
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-2.5 space-y-2 select-none" },
+    React.createElement("div", { className: "px-2.5 py-1 text-xs text-slate-500" }, "علامة تبويب جديدة"),
+    React.createElement(
+      "div",
+      { className: "rounded-xl bg-amber-500/20 border-2 border-amber-400 px-3 py-2 flex items-center justify-between gap-2" },
+      React.createElement("span", { className: "text-xs font-bold text-amber-100" }, "تثبيت التطبيق"),
+      React.createElement(
+        "svg",
+        { className: "w-4 h-4 text-amber-300 shrink-0", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round" },
+        React.createElement("rect", { x: "6", y: "2", width: "12", height: "20", rx: "2" }),
+        React.createElement("path", { d: "M12 8v6m-3-3 3 3 3-3" })
+      )
+    ),
+    React.createElement("div", { className: "px-2.5 py-0.5 text-xs text-slate-500" }, "المشاركة...")
+  );
+
+  var confirmInstallIllustration = function(questionText) {
+    return React.createElement(
+      "div",
+      { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-3 space-y-3 select-none" },
+      React.createElement("div", { className: "text-xs font-bold text-slate-100 text-center" }, questionText),
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-center gap-3" },
+        React.createElement("span", { className: "px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold animate-pulse" }, "تثبيت"),
+        React.createElement("span", { className: "px-3 py-1.5 text-xs text-slate-400" }, "إلغاء")
+      )
+    );
+  };
+
+  var desktopStep1Illustration = React.createElement(
+    "div",
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-3 select-none" },
+    React.createElement(
+      "div",
+      { className: "flex items-center justify-between gap-2 bg-slate-800 rounded-xl px-2.5 py-2 border border-slate-700" },
+      React.createElement(
+        "div",
+        { className: "w-8 h-8 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 animate-pulse shrink-0" },
+        React.createElement(
+          "svg",
+          { className: "w-4 h-4", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round" },
+          React.createElement("rect", { x: "2", y: "3", width: "20", height: "14", rx: "2" }),
+          React.createElement("line", { x1: "8", y1: "21", x2: "16", y2: "21" }),
+          React.createElement("line", { x1: "12", y1: "17", x2: "12", y2: "21" }),
+          React.createElement("path", { d: "M12 7v5m-2.5-2.5L12 12l2.5-2.5" })
+        )
+      ),
+      React.createElement("div", { className: "flex-1 rounded-lg bg-slate-950 px-2 py-1 text-center text-xs text-slate-400 truncate" }, "منصة المشورة")
+    )
+  );
+
+  var tabs = [
+    { id: "ios", label: "🍎 آيفون وآيباد" },
+    { id: "android", label: "🤖 أندرويد" },
+    { id: "desktop", label: "💻 الكمبيوتر" }
+  ];
+
+  var showAutoBox = !env.isInAppBrowser && !!deferredPrompt && (activeTab === "android" || activeTab === "desktop");
 
   return React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+      onClick: onClose,
+      className: "fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
     },
     React.createElement(
       "div",
       {
-        className: "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 text-right font-cairo"
+        onClick: function(e) { e.stopPropagation(); },
+        className: "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-5 text-right font-cairo"
       },
+      // رأس النافذة
       React.createElement(
         "div",
         { className: "flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3" },
         React.createElement(
           "div",
           { className: "flex items-center gap-3" },
-          React.createElement("img", { src: "icon-192.png", alt: "أيقونة التطبيق", className: "w-9 h-9 rounded-xl shadow-xs object-cover border border-slate-200 dark:border-slate-700 shrink-0" }),
-          React.createElement("h3", { className: "text-lg font-bold text-slate-900 dark:text-white" }, "تثبيت تطبيق المشورة")
+          React.createElement("img", { src: "icon-192.png", alt: "أيقونة التطبيق", className: "w-10 h-10 rounded-xl shadow-xs object-cover border border-slate-200 dark:border-slate-700 shrink-0" }),
+          React.createElement(
+            "div",
+            null,
+            React.createElement("h3", { className: "text-base sm:text-lg font-extrabold text-slate-900 dark:text-white" }, "تثبيت تطبيق المشورة"),
+            React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400" }, "وصول سريع بلمسة واحدة وتجربة شاشة كاملة")
+          )
         ),
         React.createElement(
           "button",
           {
+            type: "button",
             onClick: onClose,
-            className: "w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-sm font-bold"
+            className: "w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-sm font-bold shrink-0 cursor-pointer"
           },
           "✕"
         )
       ),
 
-      React.createElement(
+      // حالة التطبيق مثبّت بالفعل
+      isAppInstalled ? React.createElement(
         "div",
-        { className: "text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-3" },
-        React.createElement(
-          "p",
-          null,
-          "يمكنك تثبيت المنصة كتطبيق أصيل على هاتفك أو حاسوبك للوصول السريع، وتشغيل المحاضرات وقراءة المراجع دون الحاجة لفتح المتصفح في كل مرة."
+        { className: "p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-2" },
+        React.createElement("div", { className: "text-3xl" }, "✅"),
+        React.createElement("div", { className: "text-base font-extrabold text-emerald-800 dark:text-emerald-300" }, "التطبيق مثبّت ويعمل بالفعل على جهازك!"),
+        React.createElement("p", { className: "text-xs text-emerald-700 dark:text-emerald-400 leading-relaxed" }, "أنت تستخدم الآن النسخة المثبتة كتطبيق مستقل بكامل الشاشة وسرعة الوصول.")
+      ) : React.createElement(
+        React.Fragment,
+        null,
+
+        // تنبيه المتصفح الداخلي (واتساب / فيسبوك / تيليجرام)
+        env.isInAppBrowser && React.createElement(
+          "div",
+          { className: "rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-4 space-y-3" },
+          React.createElement(
+            "div",
+            { className: "flex items-start gap-2.5" },
+            React.createElement("span", { className: "text-xl shrink-0" }, "⚠️"),
+            React.createElement(
+              "div",
+              { className: "space-y-1" },
+              React.createElement("div", { className: "text-sm font-extrabold text-amber-900 dark:text-amber-200" }, "أنت تتصفح من داخل تطبيق محادثة أو تواصل"),
+              React.createElement("p", { className: "text-xs text-amber-800 dark:text-amber-300 leading-relaxed" }, "لا يمكن تثبيت التطبيق مباشرة من داخل متصفح واتساب أو فيسبوك أو تيليجرام. يرجى فتح الرابط في المتصفح الأساسي لجهازك أولاً.")
+            )
+          ),
+          React.createElement(
+            "div",
+            { className: "rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/70 p-3 flex flex-col sm:flex-row items-center justify-between gap-3" },
+            React.createElement(
+              "div",
+              { className: "text-xs space-y-1 text-slate-700 dark:text-slate-300" },
+              React.createElement("div", { className: "font-bold" }, "1. اضغط على النقاط الثلاث أو أيقونة المتصفح ثم اختر «فتح في المتصفح»"),
+              React.createElement("div", { className: "text-slate-500 dark:text-slate-400" }, "2. أو انسخ الرابط وافتحه في متصفح سفاري للآيفون أو كروم للأندرويد")
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: handleCopyLink,
+                className: "shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition-all active:scale-95"
+              },
+              copiedLink ? "✅ تم نسخ الرابط!" : "📋 نسخ رابط المنصة"
+            )
+          )
         ),
 
-        isIOS ? React.createElement(
+        // تبويبات الأجهزة الثلاثة
+        React.createElement(
           "div",
-          { className: "p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 space-y-2 text-xs" },
-          React.createElement("div", { className: "font-bold text-sm" }, "خطوات التثبيت على هواتف آبل (iPhone / iPad):"),
-          React.createElement("div", null, "1. اضغط على زر المشاركة (Share) أسفل متصفح سفاري ⎋."),
-          React.createElement("div", null, "2. اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen) ➕."),
-          React.createElement("div", null, "3. اضغط «إضافة» (Add) في الزاوية العلوية.")
-        ) : React.createElement(
+          { className: "grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" },
+          tabs.map(function(tab) {
+            var isActive = activeTab === tab.id;
+            return React.createElement(
+              "button",
+              {
+                key: tab.id,
+                type: "button",
+                onClick: function() { setActiveTab(tab.id); },
+                className: "py-2 px-2 rounded-xl text-xs transition-all cursor-pointer " +
+                  (isActive
+                    ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-extrabold shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 font-bold hover:bg-white/60 dark:hover:bg-slate-700/60")
+              },
+              tab.label
+            );
+          })
+        ),
+
+        // صندوق التثبيت السريع بضغطة واحدة (عندما يتوفر على أندرويد أو الكمبيوتر)
+        showAutoBox && React.createElement(
           "div",
-          { className: "p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-2 text-xs text-slate-700 dark:text-slate-300" },
-          React.createElement("div", { className: "font-bold text-sm text-slate-900 dark:text-white" }, "مميزات تثبيت التطبيق:"),
-          React.createElement("div", null, "• فتح المنصة بلمسة واحدة كأي تطبيق هاتف رسمي."),
-          React.createElement("div", null, "• استقبال إشعارات فورية عند نزول أي محاضرة جديدة."),
-          React.createElement("div", null, "• شاشة كاملة وتجربة تصفح سريعة ومريحة.")
+          { className: "rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-4 space-y-3" },
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between gap-2" },
+            React.createElement(
+              "div",
+              { className: "space-y-0.5" },
+              React.createElement("div", { className: "text-sm font-extrabold text-emerald-800 dark:text-emerald-300" }, "التثبيت السريع بضغطة واحدة متاح الآن!"),
+              React.createElement("div", { className: "text-xs text-emerald-700 dark:text-emerald-400" }, "لا حاجة لاتباع أي خطوات يدوية، اضغط الزر وسيتم التثبيت تلقائياً.")
+            ),
+            React.createElement("span", { className: "text-2xl shrink-0" }, "⚡")
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: handleInstallClick,
+              className: "w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow-md cursor-pointer transition-all active:scale-95"
+            },
+            "📲 تثبيت التطبيق الآن تلقائياً"
+          )
+        ),
+
+        // محتوى آيفون وآيباد
+        activeTab === "ios" && React.createElement(
+          "div",
+          { className: "space-y-3" },
+          React.createElement("div", { className: "text-xs font-bold text-slate-500 dark:text-slate-400" }, "ملاحظة مهمة: التثبيت على أجهزة آبل يتم عبر متصفح سفاري من خلال الخطوات الثلاث التالية:"),
+          renderStepCard(
+            1, false,
+            "اضغط على زر «المشاركة»",
+            "تظهر الأيقونة على شكل مربع يخرج منه سهم للأعلى في شريط متصفح سفاري بالأسفل (أو بالأعلى في متصفح كروم على الآيفون).",
+            ["Share"],
+            iosStep1Illustration
+          ),
+          renderStepCard(
+            2, false,
+            "مرّر لأسفل واختر «إضافة إلى الشاشة الرئيسية»",
+            "اسحب القائمة المفتوحة للأعلى حتى يظهر لك الخيار بجانب علامة الزائد داخل مربع.",
+            ["Add to Home Screen"],
+            iosStep2Illustration
+          ),
+          renderStepCard(
+            3, true,
+            "اضغط على «إضافة» للتأكيد",
+            "تظهر في الزاوية العلوية، وبعدها ستجد أيقونة التطبيق فوراً على شاشة هاتفك الرئيسية.",
+            ["Add"],
+            iosStep3Illustration
+          )
+        ),
+
+        // محتوى أندرويد
+        activeTab === "android" && React.createElement(
+          "div",
+          { className: "space-y-3" },
+          React.createElement("div", { className: "text-xs font-bold text-slate-500 dark:text-slate-400" },
+            showAutoBox
+              ? "أو يمكنك التثبيت يدوياً من المتصفح في 3 خطوات بسيطة:"
+              : "اتبع الخطوات الثلاث التالية لتثبيت التطبيق من متصفح هاتفك:"
+          ),
+          renderStepCard(
+            1, false,
+            "افتح قائمة المتصفح من النقاط الثلاث",
+            "تجدها في أعلى الزاوية اليسرى أو اليمنى من متصفح كروم على هاتفك.",
+            [],
+            androidStep1Illustration
+          ),
+          renderStepCard(
+            2, false,
+            "اختر «تثبيت التطبيق» أو «الإضافة إلى الشاشة الرئيسية»",
+            "قد يظهر المسمى بأي من الصيغتين حسب إصدار المتصفح ولغة الهاتف.",
+            ["Install app", "Add to Home screen"],
+            androidStep2Illustration
+          ),
+          renderStepCard(
+            3, true,
+            "اضغط «تثبيت» للتأكيد",
+            "خلال ثوانٍ سيظهر التطبيق بين تطبيقات هاتفك كأي تطبيق رسمي.",
+            ["Install"],
+            confirmInstallIllustration("تثبيت تطبيق «رفيق المشورة»؟")
+          )
+        ),
+
+        // محتوى الكمبيوتر
+        activeTab === "desktop" && React.createElement(
+          "div",
+          { className: "space-y-3" },
+          React.createElement("div", { className: "text-xs font-bold text-slate-500 dark:text-slate-400" }, "لتثبيت المنصة كبرنامج مستقل على الحاسوب عبر متصفح كروم أو إيدج:"),
+          renderStepCard(
+            1, false,
+            "اضغط أيقونة التثبيت في شريط العنوان بالأعلى",
+            "تظهر على شكل شاشة حاسوب صغيرة بسهم للأسفل داخل شريط الموقع، أو من قائمة النقاط الثلاث ثم «حفظ ومشاركة» ثم «تثبيت الصفحة كتطبيق».",
+            [],
+            desktopStep1Illustration
+          ),
+          renderStepCard(
+            2, true,
+            "اضغط «تثبيت» ليُفتح كبرنامج مستقل",
+            "ستظهر أيقونة المنصة مباشرة على سطح المكتب وفي قائمة البرامج.",
+            ["Install"],
+            confirmInstallIllustration("تثبيت التطبيق على جهازك؟")
+          )
         )
       ),
 
+      // زر الإغلاق السفلي
       React.createElement(
         "div",
-        { className: "flex items-center gap-3 pt-2" },
-        deferredPrompt ? React.createElement(
-          "button",
-          {
-            onClick: handleInstallClick,
-            className: "flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition-all text-center"
-          },
-          "تثبيت التطبيق الآن 📲"
-        ) : null,
+        { className: "pt-1" },
         React.createElement(
           "button",
           {
+            type: "button",
             onClick: onClose,
-            className: "flex-1 py-3 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm transition-all text-center"
+            className: "w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm transition-all text-center cursor-pointer"
           },
-          "تم، فهمت ذلك"
+          "إغلاق"
         )
       )
     )
@@ -61264,6 +61653,35 @@ function App() {
 
   var [isInstallPromptOpen, setIsInstallPromptOpen] = React.useState(false);
   var [deferredPrompt, setDeferredPrompt] = React.useState(null);
+  var [isAppInstalled, setIsAppInstalled] = React.useState(function() {
+    try {
+      return !!(
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true ||
+        (document.referrer && document.referrer.indexOf("android-app://") === 0)
+      );
+    } catch (e) { return false; }
+  });
+  var [isInstallBannerDismissed, setIsInstallBannerDismissed] = React.useState(function() {
+    return !!(window.APP_UTILS && window.APP_UTILS.getLocal && window.APP_UTILS.getLocal("counsel_dismiss_install_banner", false));
+  });
+  var handleBannerInstallClick = async function() {
+    if (deferredPrompt) {
+      try {
+        deferredPrompt.prompt();
+        var choiceResult = await deferredPrompt.userChoice;
+        setDeferredPrompt(null);
+        if (choiceResult && choiceResult.outcome === "accepted") {
+          setIsAppInstalled(true);
+          alert("تهانينا! تم تثبيت تطبيق منصة المشورة بنجاح على جهازك.");
+          return;
+        }
+      } catch (err) {
+        setDeferredPrompt(null);
+      }
+    }
+    setIsInstallPromptOpen(true);
+  };
   var [hasNotificationPermission, setHasNotificationPermission] = React.useState(function() {
     return ("Notification" in window) && Notification.permission === "granted";
   });
@@ -61315,7 +61733,12 @@ function App() {
       e.preventDefault();
       setDeferredPrompt(e);
     };
+    var handleAppInstalled = function() {
+      setDeferredPrompt(null);
+      setIsAppInstalled(true);
+    };
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleAppInstalled);
 
     // الاستماع للإشعارات الواردة وحمايتها من التنبيهات القديمة
     var unsubscribeNotifs = function() {};
@@ -61490,6 +61913,7 @@ function App() {
 
     return function() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleAppInstalled);
       if (typeof unsubscribeNotifs === "function") unsubscribeNotifs();
     };
   }, [currentUser]);
@@ -61925,6 +62349,7 @@ function App() {
       onClose: function() { setIsSidebarOpen(false); },
       hasNotificationPermission: hasNotificationPermission,
       onToggleNotification: handleToggleNotification,
+      isAppInstalled: isAppInstalled,
       onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); },
       onOpenErrorReport: function() { setIsErrorReportOpen(true); },
       onOpenFeatureRequest: function() { setIsFeatureRequestOpen(true); },
@@ -62183,6 +62608,51 @@ function App() {
               "✕"
             )
           )
+        ),
+
+        // بانر تثبيت التطبيق إذا لم يكن مثبّتاً بعد
+        (!isAppInstalled && currentUser && !isInstallBannerDismissed) && React.createElement(
+          "div",
+          {
+            className: "bg-gradient-to-l from-indigo-900 via-slate-900 to-slate-800 text-white px-3 sm:px-6 py-2 text-xs font-bold flex items-center justify-between shadow-lg border-b border-indigo-500/40 animate-in fade-in"
+          },
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-2.5 min-w-0 flex-1" },
+            React.createElement("span", { className: "text-base sm:text-lg shrink-0" }, "📲"),
+            React.createElement(
+              "div",
+              { className: "truncate" },
+              React.createElement("span", { className: "font-black text-amber-300" }, "ثبّت تطبيق منصة المشورة: "),
+              React.createElement("span", { className: "text-white/90 hidden xs:inline" }, "وصول سريع بلمسة واحدة وتجربة شاشة كاملة.")
+            )
+          ),
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-1.5 shrink-0 mr-2" },
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: handleBannerInstallClick,
+                className: "bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 sm:px-3.5 py-1.5 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+              },
+              "تثبيت الآن 📲"
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() {
+                  setIsInstallBannerDismissed(true);
+                  if (utils && utils.setLocal) utils.setLocal("counsel_dismiss_install_banner", true);
+                },
+                className: "text-white/60 hover:text-white p-1 text-xs cursor-pointer",
+                title: "إخفاء"
+              },
+              "✕"
+            )
+          )
         )
       ),
 
@@ -62193,12 +62663,14 @@ function App() {
             var hasTopResume = !!(lastAudioRecord && !isTopResumeDismissed);
             var hasTopZoom = !!(upcomingZoomInfo && !isTopZoomDismissed);
             var hasTopNotif = !!(!hasNotificationPermission && currentUser && !isNotifBannerDismissed);
+            var hasTopInstall = !!(!isAppInstalled && currentUser && !isInstallBannerDismissed);
             var count = 0;
             if (hasUpdateAvailable) count++;
             if (hasTopZoom) count++;
             if (hasTopResume) count++;
             if (isPreviewMode) count++;
             if (hasTopNotif) count++;
+            if (hasTopInstall) count++;
             if (count >= 4) return "pt-56 sm:pt-60";
             if (count === 3) return "pt-48 sm:pt-52";
             if (count === 2) return "pt-38 sm:pt-42";
@@ -62353,8 +62825,11 @@ function App() {
       isOpen: isInstallPromptOpen,
       onClose: function() { setIsInstallPromptOpen(false); },
       deferredPrompt: deferredPrompt,
+      isAppInstalled: isAppInstalled,
+      onClearDeferredPrompt: function() { setDeferredPrompt(null); },
       onInstalled: function() {
         setDeferredPrompt(null);
+        setIsAppInstalled(true);
         alert("تهانينا! تم تثبيت تطبيق منصة المشورة بنجاح على جهازك.");
       }
     }),

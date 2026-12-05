@@ -279,6 +279,35 @@ function App() {
 
   var [isInstallPromptOpen, setIsInstallPromptOpen] = React.useState(false);
   var [deferredPrompt, setDeferredPrompt] = React.useState(null);
+  var [isAppInstalled, setIsAppInstalled] = React.useState(function() {
+    try {
+      return !!(
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true ||
+        (document.referrer && document.referrer.indexOf("android-app://") === 0)
+      );
+    } catch (e) { return false; }
+  });
+  var [isInstallBannerDismissed, setIsInstallBannerDismissed] = React.useState(function() {
+    return !!(window.APP_UTILS && window.APP_UTILS.getLocal && window.APP_UTILS.getLocal("counsel_dismiss_install_banner", false));
+  });
+  var handleBannerInstallClick = async function() {
+    if (deferredPrompt) {
+      try {
+        deferredPrompt.prompt();
+        var choiceResult = await deferredPrompt.userChoice;
+        setDeferredPrompt(null);
+        if (choiceResult && choiceResult.outcome === "accepted") {
+          setIsAppInstalled(true);
+          alert("تهانينا! تم تثبيت تطبيق منصة المشورة بنجاح على جهازك.");
+          return;
+        }
+      } catch (err) {
+        setDeferredPrompt(null);
+      }
+    }
+    setIsInstallPromptOpen(true);
+  };
   var [hasNotificationPermission, setHasNotificationPermission] = React.useState(function() {
     return ("Notification" in window) && Notification.permission === "granted";
   });
@@ -330,7 +359,12 @@ function App() {
       e.preventDefault();
       setDeferredPrompt(e);
     };
+    var handleAppInstalled = function() {
+      setDeferredPrompt(null);
+      setIsAppInstalled(true);
+    };
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleAppInstalled);
 
     // الاستماع للإشعارات الواردة وحمايتها من التنبيهات القديمة
     var unsubscribeNotifs = function() {};
@@ -505,6 +539,7 @@ function App() {
 
     return function() {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleAppInstalled);
       if (typeof unsubscribeNotifs === "function") unsubscribeNotifs();
     };
   }, [currentUser]);
@@ -940,6 +975,7 @@ function App() {
       onClose: function() { setIsSidebarOpen(false); },
       hasNotificationPermission: hasNotificationPermission,
       onToggleNotification: handleToggleNotification,
+      isAppInstalled: isAppInstalled,
       onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); },
       onOpenErrorReport: function() { setIsErrorReportOpen(true); },
       onOpenFeatureRequest: function() { setIsFeatureRequestOpen(true); },
@@ -1198,6 +1234,51 @@ function App() {
               "✕"
             )
           )
+        ),
+
+        // بانر تثبيت التطبيق إذا لم يكن مثبّتاً بعد
+        (!isAppInstalled && currentUser && !isInstallBannerDismissed) && React.createElement(
+          "div",
+          {
+            className: "bg-gradient-to-l from-indigo-900 via-slate-900 to-slate-800 text-white px-3 sm:px-6 py-2 text-xs font-bold flex items-center justify-between shadow-lg border-b border-indigo-500/40 animate-in fade-in"
+          },
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-2.5 min-w-0 flex-1" },
+            React.createElement("span", { className: "text-base sm:text-lg shrink-0" }, "📲"),
+            React.createElement(
+              "div",
+              { className: "truncate" },
+              React.createElement("span", { className: "font-black text-amber-300" }, "ثبّت تطبيق منصة المشورة: "),
+              React.createElement("span", { className: "text-white/90 hidden xs:inline" }, "وصول سريع بلمسة واحدة وتجربة شاشة كاملة.")
+            )
+          ),
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-1.5 shrink-0 mr-2" },
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: handleBannerInstallClick,
+                className: "bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 sm:px-3.5 py-1.5 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+              },
+              "تثبيت الآن 📲"
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() {
+                  setIsInstallBannerDismissed(true);
+                  if (utils && utils.setLocal) utils.setLocal("counsel_dismiss_install_banner", true);
+                },
+                className: "text-white/60 hover:text-white p-1 text-xs cursor-pointer",
+                title: "إخفاء"
+              },
+              "✕"
+            )
+          )
         )
       ),
 
@@ -1208,12 +1289,14 @@ function App() {
             var hasTopResume = !!(lastAudioRecord && !isTopResumeDismissed);
             var hasTopZoom = !!(upcomingZoomInfo && !isTopZoomDismissed);
             var hasTopNotif = !!(!hasNotificationPermission && currentUser && !isNotifBannerDismissed);
+            var hasTopInstall = !!(!isAppInstalled && currentUser && !isInstallBannerDismissed);
             var count = 0;
             if (hasUpdateAvailable) count++;
             if (hasTopZoom) count++;
             if (hasTopResume) count++;
             if (isPreviewMode) count++;
             if (hasTopNotif) count++;
+            if (hasTopInstall) count++;
             if (count >= 4) return "pt-56 sm:pt-60";
             if (count === 3) return "pt-48 sm:pt-52";
             if (count === 2) return "pt-38 sm:pt-42";
@@ -1368,8 +1451,11 @@ function App() {
       isOpen: isInstallPromptOpen,
       onClose: function() { setIsInstallPromptOpen(false); },
       deferredPrompt: deferredPrompt,
+      isAppInstalled: isAppInstalled,
+      onClearDeferredPrompt: function() { setDeferredPrompt(null); },
       onInstalled: function() {
         setDeferredPrompt(null);
+        setIsAppInstalled(true);
         alert("تهانينا! تم تثبيت تطبيق منصة المشورة بنجاح على جهازك.");
       }
     }),
