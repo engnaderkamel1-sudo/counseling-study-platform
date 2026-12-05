@@ -1032,9 +1032,12 @@ function App() {
   }
 
   return React.createElement(
-    "div",
-    { className: "min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-cairo" },
+    React.Fragment,
+    null,
     autoUpdateElement,
+    React.createElement(
+      "div",
+      { className: "min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-cairo" },
 
     React.createElement(window.Sidebar, {
       activeTab: activeTab,
@@ -1598,6 +1601,7 @@ function App() {
         },
         className: "text-slate-400 hover:text-white text-xs p-1"
       }, "✕")
+    )
     )
   );
 }

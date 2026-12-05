@@ -9,7 +9,9 @@
     var showSplash = !!(props && props.showSplash);
     var onUpdateAvailable = props && props.onUpdateAvailable;
     var [updateAvailable, setUpdateAvailable] = React.useState(false);
-    var [showUpdatedToast, setShowUpdatedToast] = React.useState(false);
+    var [showUpdatedToast, setShowUpdatedToast] = React.useState(function() {
+      return !!window.__pendingUpdatedToast;
+    });
     var [isUpdating, setIsUpdating] = React.useState(false);
 
     // مفاتيح الذاكرة المحلية
@@ -205,6 +207,7 @@
           var updatedTime = parseInt(justUpdated, 10);
           if (Date.now() - updatedTime < 60000) {
             localStorage.removeItem(KEY_JUST_UPDATED);
+            window.__pendingUpdatedToast = true;
             setShowUpdatedToast(true);
           } else {
             localStorage.removeItem(KEY_JUST_UPDATED);
@@ -230,6 +233,7 @@
         var lastAsset = localStorage.getItem(KEY_LAST_ASSET);
         if (cur && cur.val) {
           if (lastAsset && lastAsset !== cur.val) {
+            window.__pendingUpdatedToast = true;
             setShowUpdatedToast(true);
           }
           localStorage.setItem(KEY_LAST_ASSET, cur.val);
@@ -278,6 +282,7 @@
     React.useEffect(function() {
       if (!showUpdatedToast || showSplash) return;
       var toastTimer = setTimeout(function() {
+        window.__pendingUpdatedToast = false;
         setShowUpdatedToast(false);
       }, 5000);
       return function() {
@@ -313,7 +318,10 @@
             "button",
             {
               type: "button",
-              onClick: function() { setShowUpdatedToast(false); },
+              onClick: function() {
+                window.__pendingUpdatedToast = false;
+                setShowUpdatedToast(false);
+              },
               className: "shrink-0 p-1 rounded-lg text-emerald-100 hover:text-white hover:bg-emerald-500/30 transition-colors text-xs font-bold",
               title: "إغلاق"
             },
