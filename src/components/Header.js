@@ -119,11 +119,21 @@ window.Header = function(props) {
           React.createElement("span", null, "سجل التحديثات 🚀")
         ),
 
-        // زر تحديث فوري للمنصة وإفراغ الذاكرة
+        // زر تحديث فوري للمنصة وإفراغ الذاكرة (مع شارة تنبيه بارزة عند توفر تحديث جديد)
         React.createElement(
           "button",
           {
             onClick: function() {
+              if (props.hasUpdateAvailable && typeof props.onApplyUpdate === "function") {
+                props.onApplyUpdate();
+                return;
+              }
+              try {
+                localStorage.setItem("app_just_updated_at", Date.now().toString());
+                if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+                  navigator.serviceWorker.controller.postMessage({ type: "SKIP_WAITING" });
+                }
+              } catch (e) {}
               if ("caches" in window) {
                 caches.keys().then(function(names) {
                   for (var i = 0; i < names.length; i++) caches.delete(names[i]);
@@ -141,11 +151,20 @@ window.Header = function(props) {
               } catch (e) {}
               window.location.reload(true);
             },
-            title: "تحديث فوري وإفراغ الذاكرة المؤقتة",
-            className: "w-8 h-8 sm:w-auto flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-emerald-600 transition-all text-xs font-bold border border-slate-200 dark:border-slate-700 active:scale-95 shrink-0"
+            title: props.hasUpdateAvailable ? "يتوفر تحديث جديد للمنصة! اضغط الآن للتحديث" : "تحديث فوري وإفراغ الذاكرة المؤقتة",
+            className: "relative w-8 h-8 sm:w-auto flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl transition-all text-xs font-bold border active:scale-95 shrink-0 " +
+              (props.hasUpdateAvailable
+                ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white border-amber-400 shadow-md shadow-amber-500/30 animate-pulse"
+                : "bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-emerald-600 border-slate-200 dark:border-slate-700")
           },
-          React.createElement("span", null, "🔄"),
-          React.createElement("span", { className: "hidden sm:inline" }, "تحديث")
+          React.createElement("span", { className: props.hasUpdateAvailable ? "animate-spin" : "" }, "🔄"),
+          React.createElement("span", { className: "hidden sm:inline" }, props.hasUpdateAvailable ? "تحديث جديد!" : "تحديث"),
+          props.hasUpdateAvailable && React.createElement(
+            "span",
+            { className: "absolute -top-1 -right-1 flex h-3 w-3" },
+            React.createElement("span", { className: "animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-85" }),
+            React.createElement("span", { className: "relative inline-flex rounded-full h-3 w-3 bg-rose-500 border border-white dark:border-slate-900" })
+          )
         ),
 
         // زر مركز الإشعارات والتنبيهات

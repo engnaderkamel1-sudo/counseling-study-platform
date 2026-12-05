@@ -321,7 +321,7 @@ function App() {
     var checkAppUpdate = async function() {
       try {
         var base = window.location.href.split("#")[0].split("?")[0];
-        var response = await fetch(base + "?t=" + Date.now(), {
+        var response = await fetch(base + "?_updateCheck=" + Date.now(), {
           cache: "no-store",
           headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
         });
@@ -989,7 +989,14 @@ function App() {
   ]);
 
   // مكون مراقبة وفحص التحديثات التلقائية يعمل دائماً في الخلفية
-  var autoUpdateElement = (window.AutoUpdateWatcher) ? React.createElement(window.AutoUpdateWatcher, null) : null;
+  var autoUpdateElement = (window.AutoUpdateWatcher)
+    ? React.createElement(window.AutoUpdateWatcher, {
+        showSplash: showSplash,
+        onUpdateAvailable: function(avail) {
+          if (avail) setHasUpdateAvailable(true);
+        }
+      })
+    : null;
 
   // شاشة البداية والترحيب بآية اليوم ومؤشر التحميل لمدة 5 ثوانٍ
   if (showSplash) {
@@ -1075,6 +1082,11 @@ function App() {
             "button",
             {
               onClick: function() {
+                if (typeof window.applyAppUpdateNow === "function") {
+                  window.applyAppUpdateNow();
+                  return;
+                }
+                try { localStorage.setItem("app_just_updated_at", Date.now().toString()); } catch (e) {}
                 if ("caches" in window) {
                   caches.keys().then(function(names) {
                     for (var i = 0; i < names.length; i++) caches.delete(names[i]);
@@ -1115,6 +1127,15 @@ function App() {
             onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); },
             onOpenNotifications: function() { setIsNotificationCenterOpen(true); },
             unreadNotificationsCount: unreadCount,
+            hasUpdateAvailable: hasUpdateAvailable,
+            onApplyUpdate: function() {
+              if (typeof window.applyAppUpdateNow === "function") {
+                window.applyAppUpdateNow();
+              } else {
+                try { localStorage.setItem("app_just_updated_at", Date.now().toString()); } catch (e) {}
+                window.location.reload(true);
+              }
+            },
             onTabChange: setActiveTab,
             activeTab: activeTab,
             lastAudioRecord: lastAudioRecord,

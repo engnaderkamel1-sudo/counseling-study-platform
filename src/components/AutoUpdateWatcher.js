@@ -5,7 +5,9 @@
     window.__appLoadTime = Date.now();
   }
 
-  window.AutoUpdateWatcher = function() {
+  window.AutoUpdateWatcher = function(props) {
+    var showSplash = !!(props && props.showSplash);
+    var onUpdateAvailable = props && props.onUpdateAvailable;
     var [updateAvailable, setUpdateAvailable] = React.useState(false);
     var [showUpdatedToast, setShowUpdatedToast] = React.useState(false);
     var [isUpdating, setIsUpdating] = React.useState(false);
@@ -172,23 +174,36 @@
       var lastGuard = parseInt(localStorage.getItem(KEY_AUTO_GUARD) || '0', 10);
       var canAutoReload = (Date.now() - lastGuard) > 60000;
 
-      if (isEarly && canAutoReload) {
+        if (isEarly && canAutoReload) {
         console.log("[AutoUpdate] Early update detected. Applying auto-reload...");
         applyUpdate(true);
       } else {
         console.log("[AutoUpdate] Mid-session update detected. Showing banner...");
         setUpdateAvailable(true);
+        if (typeof onUpdateAvailable === "function") {
+          onUpdateAvailable(true);
+        }
       }
     };
 
-    // 4. التأثير الأولي عند تحميل المكون
+    // إتاحة دالة تطبيق التحديث عالمياً ليستخدمها زر التحديث في الترويسة والشريط العلوي
+    React.useEffect(function() {
+      window.applyAppUpdateNow = function() { applyUpdate(false); };
+      return function() {
+        if (window.applyAppUpdateNow) {
+          try { delete window.applyAppUpdateNow; } catch (e) { window.applyAppUpdateNow = null; }
+        }
+      };
+    }, []);
+
+    // 4. التأثير الأولي عند تحميل المكون (يعمل مرة واحدة فقط ولا يعاد تشغيله مع إغلاق التنبيه)
     React.useEffect(function() {
       // أ. فحص رسالة التأكيد بعد إعادة التحميل السابقة
       try {
         var justUpdated = localStorage.getItem(KEY_JUST_UPDATED);
         if (justUpdated) {
           var updatedTime = parseInt(justUpdated, 10);
-          if (Date.now() - updatedTime < 30000) {
+          if (Date.now() - updatedTime < 60000) {
             localStorage.removeItem(KEY_JUST_UPDATED);
             setShowUpdatedToast(true);
           } else {
@@ -221,15 +236,7 @@
         }
       } catch (e) {}
 
-      // جـ. إخفاء رسالة التأكيد تلقائياً بعد 4.5 ثوانٍ
-      var toastTimer = null;
-      if (showUpdatedToast) {
-        toastTimer = setTimeout(function() {
-          setShowUpdatedToast(false);
-        }, 4500);
-      }
-
-      // د. جدولة فحوصات الخادم
+      // جـ. جدولة فحوصات الخادم
       // 1) فحص فوري بعد 500 مللي ثانية
       var t1 = setTimeout(function() {
         checkForUpdate();
@@ -240,10 +247,10 @@
         checkForUpdate();
       }, 30000);
 
-      // 3) فحص دوري كل دقيقتين
+      // 3) فحص دوري كل 30 ثانية
       var interval = setInterval(function() {
         checkForUpdate();
-      }, 120000);
+      }, 30000);
 
       // 4) فحص فوري عند عودة المستخدم للتطبيق
       var handleVisibilityChange = function() {
@@ -262,18 +269,28 @@
         clearTimeout(t1);
         clearTimeout(t2);
         clearInterval(interval);
-        if (toastTimer) clearTimeout(toastTimer);
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         window.removeEventListener('focus', handleFocus);
       };
-    }, [showUpdatedToast]);
+    }, []);
+
+    // إخفاء رسالة «تم تحديث التطبيق» بعد 5 ثوانٍ فقط من انتهاء شاشة البداية حتى يراها المستخدم بوضوح
+    React.useEffect(function() {
+      if (!showUpdatedToast || showSplash) return;
+      var toastTimer = setTimeout(function() {
+        setShowUpdatedToast(false);
+      }, 5000);
+      return function() {
+        clearTimeout(toastTimer);
+      };
+    }, [showUpdatedToast, showSplash]);
 
     // عرض واجهة المستخدم
     var h = React.createElement;
 
-    // 1. شريط التأكيد العلوي الأنيق بعد التحديث
+    // 1. شريط التأكيد العلوي الأنيق بعد التحديث (يظهر بعد انتهاء شاشة البداية)
     var renderUpdatedToast = function() {
-      if (!showUpdatedToast) return null;
+      if (!showUpdatedToast || showSplash) return null;
       return h(
         "div",
         {
