@@ -544,12 +544,12 @@ window.UsersManagementPage = function(props) {
     // التبويبات الرئيسية: إدارة الطلبات مقابل سجل التتبع والدخول
     React.createElement(
       "div",
-      { className: "flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2" },
+      { className: "grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3" },
       React.createElement(
         "button",
         {
           onClick: function() { setMainTab("approval"); },
-          className: "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 " +
+          className: "px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center sm:justify-start gap-1.5 min-w-0 " +
             (mainTab === "approval"
               ? "bg-slate-900 text-white dark:bg-emerald-600 shadow-sm"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800")
@@ -562,7 +562,7 @@ window.UsersManagementPage = function(props) {
         "button",
         {
           onClick: function() { setMainTab("analytics"); },
-          className: "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 " +
+          className: "px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center sm:justify-start gap-1.5 min-w-0 " +
             (mainTab === "analytics"
               ? "bg-slate-900 text-white dark:bg-emerald-600 shadow-sm"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800")
@@ -575,7 +575,7 @@ window.UsersManagementPage = function(props) {
         "button",
         {
           onClick: function() { setMainTab("tracking"); },
-          className: "px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 " +
+          className: "px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center sm:justify-start gap-1.5 min-w-0 " +
             (mainTab === "tracking"
               ? "bg-slate-900 text-white dark:bg-emerald-600 shadow-sm"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800")
@@ -589,7 +589,7 @@ window.UsersManagementPage = function(props) {
         "button",
         {
           onClick: function() { setMainTab("approval"); setActiveFilter("online"); },
-          className: "px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 " +
+          className: "px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center sm:justify-start gap-1.5 min-w-0 " +
             (mainTab === "approval" && activeFilter === "online"
               ? "bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-400/40"
               : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100")
@@ -813,7 +813,7 @@ window.UsersManagementPage = function(props) {
 
               React.createElement(
                 "div",
-                { className: "flex items-center gap-2 shrink-0 self-end sm:self-center" },
+                { className: "flex flex-wrap items-center justify-end sm:justify-start gap-2 w-full sm:w-auto" },
                 isPending && React.createElement(
                   "button",
                   {
@@ -1281,7 +1281,7 @@ window.UsersManagementPage = function(props) {
                 ),
                 React.createElement(
                   "div",
-                  { className: "flex items-center gap-2 shrink-0 self-end sm:self-center" },
+                  { className: "flex flex-wrap items-center justify-end sm:justify-start gap-2 w-full sm:w-auto" },
                   (u.whatsapp || u.phone) && React.createElement(
                     "a",
                     {
@@ -1434,7 +1434,7 @@ window.UsersManagementPage = function(props) {
         // أزرار فرز المشرف مقابل الدارسين
         React.createElement(
           "div",
-          { className: "flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-end sm:self-center shrink-0 text-xs" },
+          { className: "flex flex-wrap items-center justify-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-stretch sm:self-center text-xs" },
           React.createElement(
             "button",
             {

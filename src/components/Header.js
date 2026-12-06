@@ -28,11 +28,11 @@ window.Header = function(props) {
     },
     React.createElement(
       "div",
-      { className: "px-2.5 sm:px-4 md:px-8 h-16 flex items-center justify-between" },
+      { className: "px-2 sm:px-4 md:px-8 h-16 flex items-center justify-between gap-1.5 min-w-0" },
 
       React.createElement(
         "div",
-        { className: "flex items-center gap-2 sm:gap-3 shrink-0 min-w-0" },
+        { className: "flex items-center gap-1.5 sm:gap-3 min-w-0" },
         React.createElement(
           "button",
           {
@@ -74,7 +74,7 @@ window.Header = function(props) {
           React.createElement("span", { className: "text-xs shrink-0" }, isPreviewMode ? "🔙" : "👁️"),
           React.createElement(
             "span",
-            { className: "whitespace-nowrap text-[11px] sm:text-xs" },
+            { className: "whitespace-nowrap text-[11px] sm:text-xs " + (isPreviewMode ? "inline" : "hidden sm:inline") },
             isPreviewMode ? "إنهاء المعاينة" : "الرؤية كمستخدم"
           )
         ),
