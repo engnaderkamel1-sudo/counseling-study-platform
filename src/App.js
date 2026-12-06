@@ -282,6 +282,7 @@ function App() {
     }
   }, [activeToast]);
 
+  var [isAccountModalOpen, setIsAccountModalOpen] = React.useState(false);
   var [isInstallPromptOpen, setIsInstallPromptOpen] = React.useState(false);
   var [deferredPrompt, setDeferredPrompt] = React.useState(null);
   var [isAppInstalled, setIsAppInstalled] = React.useState(function() {
@@ -1130,6 +1131,7 @@ function App() {
             isPreviewMode: isPreviewMode,
             onTogglePreviewMode: handleTogglePreviewMode,
             onOpenAuth: function() { setIsAuthOpen(true); },
+            onOpenAccount: function() { setIsAccountModalOpen(true); },
             onLogout: handleLogout,
             onOpenErrorReport: function() { setIsErrorReportOpen(true); },
             hasNotificationPermission: hasNotificationPermission,
@@ -1509,6 +1511,18 @@ function App() {
       isOpen: isAuthOpen,
       onClose: function() { setIsAuthOpen(false); },
       onLoginSuccess: handleLoginSuccess
+    }),
+
+    React.createElement(window.AccountProfileModal, {
+      isOpen: isAccountModalOpen,
+      onClose: function() { setIsAccountModalOpen(false); },
+      currentUser: effectiveUser,
+      isRealAdmin: isRealAdmin,
+      isPreviewMode: isPreviewMode,
+      hasNotificationPermission: hasNotificationPermission,
+      onOpenAuth: function() { setIsAuthOpen(true); },
+      onLogout: handleLogout,
+      onToggleNotification: handleToggleNotification
     }),
 
     React.createElement(window.ErrorReporterModal, {

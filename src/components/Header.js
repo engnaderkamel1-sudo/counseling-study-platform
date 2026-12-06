@@ -87,8 +87,8 @@ window.Header = function(props) {
           return React.createElement(
             "div",
             {
-              onClick: onOpenAuth,
-              title: "الحساب: " + (currentUser.fullName || "") + (isAdmin ? " (مشرف)" : (isPreviewMode ? " (وضع المعاينة)" : " (دارس)")),
+              onClick: props.onOpenAccount || onOpenAuth,
+              title: "اضغط لعرض بيانات حسابك الحالي",
               className: "flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-xs cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shadow-2xs shrink-0"
             },
             React.createElement("span", { className: "w-2 h-2 rounded-full shrink-0 " + (isRealAdmin ? (isPreviewMode ? "bg-amber-500" : "bg-purple-500") : "bg-emerald-500") }),

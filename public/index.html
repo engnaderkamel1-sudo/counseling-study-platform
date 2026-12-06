@@ -725,13 +725,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"},{"hash":"b0c4741","date":"2026-11-09 08:19","message":"fix: bump cache to v5 to reflect cleared legacy summaries and keep only the 5 approved summaries"}];
+window.APP_UPDATES_HISTORY = [{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1796541457",
-  buildTime: "2026-12-06T07:17:37",
+  version: "1.2.1796542004",
+  buildTime: "2026-12-06T07:26:44",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -37248,8 +37248,8 @@ window.Header = function(props) {
           return React.createElement(
             "div",
             {
-              onClick: onOpenAuth,
-              title: "الحساب: " + (currentUser.fullName || "") + (isAdmin ? " (مشرف)" : (isPreviewMode ? " (وضع المعاينة)" : " (دارس)")),
+              onClick: props.onOpenAccount || onOpenAuth,
+              title: "اضغط لعرض بيانات حسابك الحالي",
               className: "flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-xs cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shadow-2xs shrink-0"
             },
             React.createElement("span", { className: "w-2 h-2 rounded-full shrink-0 " + (isRealAdmin ? (isPreviewMode ? "bg-amber-500" : "bg-purple-500") : "bg-emerald-500") }),
@@ -38282,6 +38282,179 @@ window.AuthModal = function(props) {
             },
             "لديك حساب بالفعل؟ تسجيل الدخول"
           )
+        )
+      )
+    )
+  );
+};
+
+// Module: components/AccountProfileModal.js
+// نافذة عرض بيانات الحساب الحالي مع خيارات تبديل الحساب وتسجيل الخروج
+window.AccountProfileModal = function(props) {
+  var isOpen = props.isOpen;
+  var onClose = props.onClose;
+  var currentUser = props.currentUser;
+  var isRealAdmin = !!props.isRealAdmin;
+  var isPreviewMode = !!props.isPreviewMode;
+  var hasNotificationPermission = !!props.hasNotificationPermission;
+  var onOpenAuth = props.onOpenAuth;
+  var onLogout = props.onLogout;
+  var onToggleNotification = props.onToggleNotification;
+
+  if (!isOpen || !currentUser) return null;
+
+  var isAdmin = !isPreviewMode && currentUser.role === "admin";
+  var roleLabel = isAdmin ? "مشرف المنصة" : (isPreviewMode ? "وضع المعاينة كدارس" : "دارس معتمد");
+  var roleIcon = isAdmin ? "🛡️" : (isPreviewMode ? "👁️" : "🎓");
+
+  var renderInfoRow = function(icon, label, value, dirAttr) {
+    if (!value) return null;
+    return React.createElement(
+      "div",
+      { className: "flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs" },
+      React.createElement(
+        "span",
+        { className: "flex items-center gap-2 text-slate-500 dark:text-slate-400 font-semibold shrink-0" },
+        React.createElement("span", null, icon),
+        React.createElement("span", null, label)
+      ),
+      React.createElement(
+        "span",
+        {
+          dir: dirAttr || "rtl",
+          className: "font-bold text-slate-900 dark:text-white truncate text-left"
+        },
+        value
+      )
+    );
+  };
+
+  return React.createElement(
+    "div",
+    {
+      onClick: onClose,
+      className: "fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+    },
+    React.createElement(
+      "div",
+      {
+        onClick: function(e) { e.stopPropagation(); },
+        className: "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-5 text-right font-cairo"
+      },
+      // رأس البطاقة
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3.5" },
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-3 min-w-0" },
+          React.createElement(
+            "div",
+            {
+              className: "w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 border " +
+                (isAdmin
+                  ? "bg-purple-50 dark:bg-purple-950/50 border-purple-200 dark:border-purple-800"
+                  : isPreviewMode
+                    ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800"
+                    : "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800")
+            },
+            roleIcon
+          ),
+          React.createElement(
+            "div",
+            { className: "min-w-0" },
+            React.createElement("h3", { className: "text-base font-extrabold text-slate-900 dark:text-white truncate" }, currentUser.fullName || "الحساب الحالي"),
+            React.createElement(
+              "span",
+              {
+                className: "inline-block mt-0.5 text-[11px] px-2 py-0.5 rounded-full font-bold " +
+                  (isAdmin
+                    ? "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300"
+                    : isPreviewMode
+                      ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
+                      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300")
+              },
+              roleLabel
+            )
+          )
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: onClose,
+            className: "w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-sm font-bold shrink-0 cursor-pointer"
+          },
+          "✕"
+        )
+      ),
+
+      // تفاصيل الحساب
+      React.createElement(
+        "div",
+        { className: "space-y-2" },
+        renderInfoRow("📧", "البريد الإلكتروني", currentUser.email, "ltr"),
+        currentUser.studyType && renderInfoRow("📚", "البرنامج الدراسي", currentUser.studyType + (currentUser.studyYear ? (" • " + currentUser.studyYear) : "")),
+        currentUser.church && currentUser.church !== "غير محدد" && renderInfoRow("⛪", "الكنيسة", currentUser.church),
+        currentUser.diocese && currentUser.diocese !== "غير محدد" && renderInfoRow("📍", "الإيبارشية", currentUser.diocese),
+        currentUser.governorate && renderInfoRow("🗺️", "المحافظة", currentUser.governorate),
+
+        // حالة إشعارات هذا الجهاز
+        React.createElement(
+          "div",
+          { className: "flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs" },
+          React.createElement(
+            "span",
+            { className: "flex items-center gap-2 text-slate-500 dark:text-slate-400 font-semibold" },
+            React.createElement("span", null, "🔔"),
+            React.createElement("span", null, "إشعارات هذا الجهاز")
+          ),
+          hasNotificationPermission
+            ? React.createElement("span", { className: "font-bold text-emerald-600 dark:text-emerald-400" }, "مفعّلة ✓")
+            : React.createElement(
+                "button",
+                {
+                  type: "button",
+                  onClick: function() {
+                    onClose();
+                    if (onToggleNotification) onToggleNotification();
+                  },
+                  className: "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer transition"
+                },
+                "تفعيل الآن"
+              )
+        )
+      ),
+
+      // أزرار الإجراءات الواضحة
+      React.createElement(
+        "div",
+        { className: "grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800" },
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() {
+              onClose();
+              if (onOpenAuth) onOpenAuth();
+            },
+            className: "py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer"
+          },
+          React.createElement("span", null, "🔄"),
+          React.createElement("span", null, "تبديل الحساب")
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() {
+              onClose();
+              if (onLogout) onLogout();
+            },
+            className: "py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+          },
+          React.createElement("span", null, "🚪"),
+          React.createElement("span", null, "تسجيل الخروج")
         )
       )
     )
@@ -64698,6 +64871,7 @@ function App() {
     }
   }, [activeToast]);
 
+  var [isAccountModalOpen, setIsAccountModalOpen] = React.useState(false);
   var [isInstallPromptOpen, setIsInstallPromptOpen] = React.useState(false);
   var [deferredPrompt, setDeferredPrompt] = React.useState(null);
   var [isAppInstalled, setIsAppInstalled] = React.useState(function() {
@@ -65546,6 +65720,7 @@ function App() {
             isPreviewMode: isPreviewMode,
             onTogglePreviewMode: handleTogglePreviewMode,
             onOpenAuth: function() { setIsAuthOpen(true); },
+            onOpenAccount: function() { setIsAccountModalOpen(true); },
             onLogout: handleLogout,
             onOpenErrorReport: function() { setIsErrorReportOpen(true); },
             hasNotificationPermission: hasNotificationPermission,
@@ -65925,6 +66100,18 @@ function App() {
       isOpen: isAuthOpen,
       onClose: function() { setIsAuthOpen(false); },
       onLoginSuccess: handleLoginSuccess
+    }),
+
+    React.createElement(window.AccountProfileModal, {
+      isOpen: isAccountModalOpen,
+      onClose: function() { setIsAccountModalOpen(false); },
+      currentUser: effectiveUser,
+      isRealAdmin: isRealAdmin,
+      isPreviewMode: isPreviewMode,
+      hasNotificationPermission: hasNotificationPermission,
+      onOpenAuth: function() { setIsAuthOpen(true); },
+      onLogout: handleLogout,
+      onToggleNotification: handleToggleNotification
     }),
 
     React.createElement(window.ErrorReporterModal, {

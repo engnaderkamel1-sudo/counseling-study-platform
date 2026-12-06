@@ -37,6 +37,7 @@ function Build-App {
         "components/Header.js",
         "components/BottomNav.js",
         "components/AuthModal.js",
+        "components/AccountProfileModal.js",
         "components/ErrorBoundary.js",
         "components/ErrorReporterModal.js",
         "components/FeatureRequestModal.js",
