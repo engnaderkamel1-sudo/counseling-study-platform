@@ -391,6 +391,35 @@ window.NotificationService = {
     }
   },
 
+  // إرسال إشعار للأدمن عند تسجيل تقييم جديد للمنصة من أحد الدارسين
+  notifyAdminNewAppRating: async function(rating) {
+    if (!window.db || !rating) return;
+    try {
+      var starsVal = Number(rating.stars || 0);
+      var notifData = {
+        title: "⭐ تقييم جديد للمنصة (" + starsVal + " من 5)",
+        body: (rating.senderName ? "من: " + rating.senderName + " • " : "") + (rating.userDescription || rating.category || "تم تسجيل التقييم في لوحة التقييمات"),
+        type: "error_report",
+        target: "admin",
+        linkTab: "errors",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await window.db.collection("notifications").add(notifData);
+      if (window.WebPushService && typeof window.WebPushService.triggerServerPush === "function") {
+        window.WebPushService.triggerServerPush({
+          title: notifData.title,
+          body: notifData.body,
+          url: "/#errors",
+          target: "admin",
+          tag: "rate_" + Date.now(),
+          ttl: 86400
+        }).catch(function() {});
+      }
+    } catch (e) {
+      console.warn("Could not send admin rating notification:", e);
+    }
+  },
+
   // إرسال رد المشرف في إشعار شخصي خاص للدارس صاحب الاقتراح
   notifyStudentFeatureReply: async function(studentEmail, studentId, featureTitle, replyText, status) {
     if (!window.db || !studentEmail) return;

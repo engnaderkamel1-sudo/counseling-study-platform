@@ -725,13 +725,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"},{"hash":"d340532","date":"2026-11-09 08:53","message":"fix(security): purge legacy summaryData and add strict UI guard preventing summaries for unuploaded lectures"}];
+window.APP_UPDATES_HISTORY = [{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"},{"hash":"8e8de7e","date":"2026-11-10 10:49","message":"feat(audit): add admin-only quality and coverage audit engine for summary and quiz cards"},{"hash":"55c1396","date":"2026-11-10 09:20","message":"feat(ai-engine): adopt two-phase generation pipeline, coverage guard, and upgrade lecture 2 to comprehensive 8-section study package"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1796542004",
-  buildTime: "2026-12-06T07:26:44",
+  version: "1.2.1796821194",
+  buildTime: "2026-12-09T12:59:54",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -33460,6 +33460,35 @@ window.NotificationService = {
     }
   },
 
+  // إرسال إشعار للأدمن عند تسجيل تقييم جديد للمنصة من أحد الدارسين
+  notifyAdminNewAppRating: async function(rating) {
+    if (!window.db || !rating) return;
+    try {
+      var starsVal = Number(rating.stars || 0);
+      var notifData = {
+        title: "⭐ تقييم جديد للمنصة (" + starsVal + " من 5)",
+        body: (rating.senderName ? "من: " + rating.senderName + " • " : "") + (rating.userDescription || rating.category || "تم تسجيل التقييم في لوحة التقييمات"),
+        type: "error_report",
+        target: "admin",
+        linkTab: "errors",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await window.db.collection("notifications").add(notifData);
+      if (window.WebPushService && typeof window.WebPushService.triggerServerPush === "function") {
+        window.WebPushService.triggerServerPush({
+          title: notifData.title,
+          body: notifData.body,
+          url: "/#errors",
+          target: "admin",
+          tag: "rate_" + Date.now(),
+          ttl: 86400
+        }).catch(function() {});
+      }
+    } catch (e) {
+      console.warn("Could not send admin rating notification:", e);
+    }
+  },
+
   // إرسال رد المشرف في إشعار شخصي خاص للدارس صاحب الاقتراح
   notifyStudentFeatureReply: async function(studentEmail, studentId, featureTitle, replyText, status) {
     if (!window.db || !studentEmail) return;
@@ -33924,6 +33953,7 @@ window.ErrorReportService = {
       var deletePromises = [];
       snap.forEach(function(doc) {
         var data = doc.data();
+        if (data && data.type === "app_rating") return;
         var isOld = false;
         if (data.resolvedAt && typeof data.resolvedAt.toDate === "function") {
           isOld = data.resolvedAt.toDate() < twoWeeksAgo;
@@ -37070,6 +37100,19 @@ window.Sidebar = function(props) {
             ),
             React.createElement("span", { className: "text-[11px] opacity-75" }, props.hasNotificationPermission ? "✓" : "👈")
           ),
+          // زر تقييم المنصة وإعادة التقييم
+          React.createElement(
+            "button",
+            {
+              onClick: function() {
+                if (props.onOpenAppRating) props.onOpenAppRating();
+                if (onClose) onClose();
+              },
+              className: "w-full py-1.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
+            },
+            React.createElement("span", { className: "text-sm" }, "⭐"),
+            React.createElement("span", null, "تقييم المنصة / تحديث رأيك")
+          ),
           // زر اقترح ميزة جديدة
           React.createElement(
             "button",
@@ -38300,6 +38343,7 @@ window.AccountProfileModal = function(props) {
   var onOpenAuth = props.onOpenAuth;
   var onLogout = props.onLogout;
   var onToggleNotification = props.onToggleNotification;
+  var onOpenAppRating = props.onOpenAppRating;
 
   if (!isOpen || !currentUser) return null;
 
@@ -38424,6 +38468,21 @@ window.AccountProfileModal = function(props) {
                 "تفعيل الآن"
               )
         )
+      ),
+
+      // زر تقييم المنصة وتحديث الرأي
+      onOpenAppRating && React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() {
+            onClose();
+            onOpenAppRating();
+          },
+          className: "w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+        },
+        React.createElement("span", null, "⭐"),
+        React.createElement("span", null, currentUser.appRatingStatus === "rated" ? "تحديث تقييمك للمنصة" : "قيّم المنصة الآن")
       ),
 
       // أزرار الإجراءات الواضحة
@@ -39520,6 +39579,404 @@ window.FeatureRequestModal = function(props) {
           );
         }))
       )
+    )
+  );
+};
+
+// Module: components/AppRatingWidget.js
+// بطاقة التقييم الجانبية الذكية للمنصة (تظهر بهدوء دون تغطية المحتوى)
+window.AppRatingWidget = function(props) {
+  var isOpen = !!props.isOpen;
+  var isReRating = !!props.isReRating;
+  var currentUser = props.currentUser || {};
+  var usageMinutes = Number(props.usageMinutes || 0);
+  var loginCount = Number(props.loginCount || 0);
+  var hasFloatingAudio = !!props.hasFloatingAudio;
+  var onDismiss = props.onDismiss;
+  var onSubmitted = props.onSubmitted;
+
+  var [step, setStep] = React.useState(1);
+  var [stars, setStars] = React.useState(0);
+  var [hoverStars, setHoverStars] = React.useState(0);
+  var [selectedParts, setSelectedParts] = React.useState([]);
+  var [comment, setComment] = React.useState("");
+  var [isSubmitting, setIsSubmitting] = React.useState(false);
+  var [errorMsg, setErrorMsg] = React.useState("");
+
+  React.useEffect(function() {
+    if (isOpen) {
+      setStep(1);
+      setStars(0);
+      setHoverStars(0);
+      setSelectedParts([]);
+      setComment("");
+      setIsSubmitting(false);
+      setErrorMsg("");
+    }
+  }, [isOpen, isReRating]);
+
+  if (!isOpen) return null;
+
+  var POSITIVE_PARTS = [
+    "التطبيق كله ممتاز",
+    "المحاضرات والتسجيلات",
+    "الكتب والقارئ التفاعلي",
+    "الملخصات والحوار الصوتي",
+    "المساعد الدراسي والاختبارات",
+    "المذكرات وجدول المذاكرة"
+  ];
+
+  var NEGATIVE_PARTS = [
+    "التجربة العامة وسرعة التطبيق",
+    "المحاضرات والتسجيلات",
+    "الكتب والقارئ التفاعلي",
+    "الملخصات والحوار الصوتي",
+    "المساعد الدراسي والاختبارات",
+    "المذكرات وجدول المذاكرة"
+  ];
+
+  var STAR_LABELS = {
+    1: "غير راضٍ أبداً",
+    2: "يحتاج لتحسين كبير",
+    3: "جيد لكن به ملاحظات",
+    4: "جيد جداً وأعجبني",
+    5: "ممتاز ورائع!"
+  };
+
+  var detectDeviceLabel = function() {
+    var ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    if (/android|iphone|ipad|ipod|mobile/i.test(ua)) return "هاتف";
+    return "كمبيوتر";
+  };
+
+  var togglePart = function(part) {
+    setSelectedParts(function(prev) {
+      if (prev.indexOf(part) !== -1) {
+        return prev.filter(function(item) { return item !== part; });
+      }
+      return prev.concat([part]);
+    });
+  };
+
+  var handleSelectStars = function(count) {
+    setStars(count);
+    setSelectedParts([]);
+    setComment("");
+    setErrorMsg("");
+    setStep(2);
+  };
+
+  var handleSubmit = async function() {
+    if (isSubmitting) return;
+    var trimmed = (comment || "").trim();
+    var isLow = stars <= 3;
+    if (isLow && trimmed.length < 10) {
+      setErrorMsg("يرجى كتابة 10 أحرف على الأقل لتوضيح ما لم يعجبك.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMsg("");
+
+    try {
+      var userId = currentUser.id || "";
+      var userEmail = (currentUser.email || "").toLowerCase().trim();
+      var prevStars = null;
+
+      try {
+        var metaKey = "counsel_rating_meta_" + (userId || userEmail || "guest");
+        var rawMeta = localStorage.getItem(metaKey);
+        if (rawMeta) {
+          var parsedMeta = JSON.parse(rawMeta);
+          if (parsedMeta && parsedMeta.lastStars) prevStars = parsedMeta.lastStars;
+        }
+      } catch (eMeta) {}
+      if (!prevStars && currentUser.appRatingStars) {
+        prevStars = Number(currentUser.appRatingStars);
+      }
+
+      var docId = "rate_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
+      var payload = {
+        id: docId,
+        type: "app_rating",
+        status: "rated",
+        stars: stars,
+        selectedParts: selectedParts.slice(),
+        userDescription: trimmed,
+        previousStars: prevStars || null,
+        isReRating: !!(isReRating || prevStars),
+        usageMinutes: Math.round(usageMinutes),
+        loginCount: Math.round(loginCount),
+        deviceType: detectDeviceLabel(),
+        page: "تقييم المنصة",
+        category: selectedParts.length > 0 ? selectedParts.join("، ") : "تقييم عام",
+        senderName: currentUser.fullName || "دارس غير مسجل",
+        senderPhone: currentUser.phone || currentUser.whatsapp || "-",
+        senderEmail: userEmail,
+        senderId: userId,
+        createdAtClient: new Date().toISOString()
+      };
+
+      if (window.db) {
+        await window.db.collection("error_reports").doc(docId).set(
+          Object.assign({}, payload, {
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          })
+        );
+      } else {
+        throw new Error("قاعدة البيانات غير متصلة حالياً");
+      }
+
+      // تحديث بيانات حالة التقييم في حساب الدارس سحابياً
+      if (userId && window.db) {
+        try {
+          await window.db.collection("users").doc(userId).set({
+            appRatingStatus: "rated",
+            appRatingStars: stars,
+            appRatingLastAt: new Date().toISOString(),
+            appRatingCount: firebase.firestore.FieldValue.increment(1)
+          }, { merge: true });
+        } catch (uErr) {
+          console.warn("User rating metadata update note:", uErr);
+        }
+      }
+
+      // إشعار لطيف للأدمن بالتقييم الجديد
+      try {
+        if (window.NotificationService && typeof window.NotificationService.notifyAdminNewAppRating === "function") {
+          window.NotificationService.notifyAdminNewAppRating(payload);
+        }
+      } catch (nErr) {}
+
+      setStep(3);
+      if (typeof onSubmitted === "function") {
+        onSubmitted(stars, payload);
+      }
+    } catch (err) {
+      setErrorMsg("تعذر إرسال التقييم حالياً، يرجى المحاولة بعد قليل.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  var bottomClass = hasFloatingAudio ? "bottom-36 md:bottom-6" : "bottom-20 md:bottom-6";
+  var activeDisplayStars = hoverStars || stars;
+  var isPositive = stars >= 4;
+  var trimmedLen = (comment || "").trim().length;
+  var canSubmit = stars > 0 && (isPositive || trimmedLen >= 10) && !isSubmitting;
+
+  return React.createElement(
+    "div",
+    {
+      dir: "rtl",
+      className: "fixed " + bottomClass + " left-3 right-3 sm:right-auto sm:left-5 sm:w-[22rem] z-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 rounded-2xl p-4 shadow-2xl font-cairo animate-fade-in"
+    },
+
+    // الخطوة الأولى: اختيار النجوم
+    step === 1 && React.createElement(
+      "div",
+      { className: "space-y-2.5" },
+      React.createElement(
+        "div",
+        { className: "flex items-start justify-between gap-2" },
+        React.createElement(
+          "div",
+          null,
+          React.createElement("h4", { className: "text-sm font-extrabold text-slate-900 dark:text-white leading-snug" }, isReRating ? "تحديث تقييمك للمنصة" : "رأيك يهمنا جداً"),
+          React.createElement("p", { className: "text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5" }, isReRating ? "هل تغيرت تجربتك بعد التحديثات؟ شاركنا رأيك الجديد" : "ساعدنا نطوّر المنصة لك ولزملائك في 10 ثوانٍ")
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { if (onDismiss) onDismiss(false); },
+            title: "إغلاق",
+            className: "w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer"
+          },
+          "✕"
+        )
+      ),
+
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-center gap-2 pt-1" },
+        [1, 2, 3, 4, 5].map(function(s) {
+          var isLit = activeDisplayStars >= s;
+          return React.createElement(
+            "button",
+            {
+              key: s,
+              type: "button",
+              onMouseEnter: function() { setHoverStars(s); },
+              onMouseLeave: function() { setHoverStars(0); },
+              onClick: function() { handleSelectStars(s); },
+              className: "w-11 h-11 rounded-xl border text-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 " +
+                (isLit
+                  ? "bg-amber-50 dark:bg-amber-500/20 border-amber-400 dark:border-amber-500 text-amber-500 scale-105 shadow-xs"
+                  : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:border-amber-300")
+            },
+            "★"
+          );
+        })
+      ),
+
+      React.createElement(
+        "div",
+        { className: "text-center text-xs font-bold text-amber-600 dark:text-amber-400 min-h-[18px]" },
+        STAR_LABELS[activeDisplayStars] || "اختر من نجمة إلى خمس نجوم"
+      ),
+
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800" },
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { if (onDismiss) onDismiss(true); },
+            className: "text-[11.5px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+          },
+          "ربما لاحقاً"
+        ),
+        React.createElement("span", { className: "text-[10.5px] text-slate-400" }, "تقييم خاص بالإدارة فقط")
+      )
+    ),
+
+    // الخطوة الثانية: اختيار الأجزاء وكتابة الملاحظة
+    step === 2 && React.createElement(
+      "div",
+      { className: "space-y-2.5" },
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-between gap-2" },
+        React.createElement(
+          "span",
+          {
+            className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold " +
+              (isPositive
+                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                : "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800")
+          },
+          "تقييمك: " + stars + " ★"
+        ),
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-2" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setStep(1); setErrorMsg(""); },
+              className: "text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+            },
+            "تعديل النجوم"
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (onDismiss) onDismiss(false); },
+              className: "w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-xs font-bold cursor-pointer"
+            },
+            "✕"
+          )
+        )
+      ),
+
+      React.createElement(
+        "div",
+        { className: "text-[13px] font-extrabold text-slate-900 dark:text-white" },
+        isPositive ? "ما أكثر شيء أعجبك في المنصة؟" : "ما أكثر شيء لم يعجبك أو أزعجك؟"
+      ),
+
+      React.createElement(
+        "div",
+        { className: "flex flex-wrap gap-1.5" },
+        (isPositive ? POSITIVE_PARTS : NEGATIVE_PARTS).map(function(part) {
+          var isSelected = selectedParts.indexOf(part) !== -1;
+          var activeCls = isPositive
+            ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+            : "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-700 dark:text-rose-300";
+          var idleCls = "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300";
+          return React.createElement(
+            "button",
+            {
+              key: part,
+              type: "button",
+              onClick: function() { togglePart(part); },
+              className: "px-2.5 py-1 rounded-full border text-[11.5px] font-bold transition-all cursor-pointer " + (isSelected ? activeCls : idleCls)
+            },
+            part
+          );
+        })
+      ),
+
+      React.createElement("textarea", {
+        rows: 2,
+        value: comment,
+        onChange: function(e) { setComment(e.target.value); setErrorMsg(""); },
+        placeholder: isPositive
+          ? "ما الحاجات التي تتمنى تطويرها أو إضافتها مستقبلاً؟ (اختياري)"
+          : "أخبرنا باختصار ما الذي لم يعجبك لنتمكن من إصلاحه فوراً...",
+        className: "w-full rounded-xl border p-2.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 " +
+          (!isPositive && trimmedLen < 10
+            ? "border-amber-400 dark:border-amber-500 focus:ring-amber-400/40"
+            : "border-slate-200 dark:border-slate-700 focus:ring-emerald-500/40")
+      }),
+
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-between text-[11px]" },
+        isPositive
+          ? React.createElement("span", { className: "text-slate-400" }, "الكتابة اختيارية تماماً")
+          : (trimmedLen < 10
+              ? React.createElement("span", { className: "text-amber-600 dark:text-amber-400 font-bold" }, "مطلوب توضيح السبب (10 أحرف على الأقل)")
+              : React.createElement("span", { className: "text-emerald-600 dark:text-emerald-400 font-bold" }, "شكراً لتوضيحك، يمكنك الإرسال الآن")),
+        !isPositive && React.createElement(
+          "span",
+          { className: trimmedLen < 10 ? "text-amber-600 dark:text-amber-400 font-bold" : "text-slate-400" },
+          trimmedLen < 10 ? (trimmedLen + " / 10") : (trimmedLen + " حرف")
+        )
+      ),
+
+      errorMsg && React.createElement(
+        "div",
+        { className: "text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg px-2.5 py-1.5" },
+        errorMsg
+      ),
+
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-between gap-2 pt-1" },
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { if (onDismiss) onDismiss(false); },
+            className: "text-[11.5px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1 cursor-pointer"
+          },
+          "إلغاء"
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            disabled: !canSubmit,
+            onClick: handleSubmit,
+            className: "flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+          },
+          isSubmitting ? "جاري الإرسال..." : "إرسال التقييم"
+        )
+      )
+    ),
+
+    // الخطوة الثالثة: رسالة الشكر
+    step === 3 && React.createElement(
+      "div",
+      { className: "py-4 px-2 text-center space-y-1.5" },
+      React.createElement("div", { className: "text-3xl" }, "💚"),
+      React.createElement("h4", { className: "text-sm font-extrabold text-slate-900 dark:text-white" }, "شكراً لك يا " + (currentUser.fullName || "دارسنا العزيز") + "!"),
+      React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400" }, "وصل تقييمك بنجاح وسيساعدنا في تحسين المنصة باستمرار.")
     )
   );
 };
@@ -63463,8 +63920,11 @@ window.ErrorReportsAdminPage = function(props) {
   var [replyInputText, setReplyInputText] = React.useState("");
   var [isSendingReply, setIsSendingReply] = React.useState(false);
 
+  var ratingsList = reports.filter(function(r) { return r.type === "app_rating"; });
+
   var filteredList = reports.filter(function(r) {
-    if (filterTab === "bugs") return r.type !== "suggestion" && r.type !== "feature_request";
+    if (filterTab === "ratings") return r.type === "app_rating";
+    if (filterTab === "bugs") return r.type !== "suggestion" && r.type !== "feature_request" && r.type !== "app_rating";
     if (filterTab === "features") return r.type === "feature_request";
     if (filterTab === "suggestions") return r.type === "suggestion";
     return true;
@@ -63472,6 +63932,107 @@ window.ErrorReportsAdminPage = function(props) {
 
   var openReports = filteredList.filter(function(r) { return r.status !== "resolved" && r.status !== "implemented" && r.status !== "not_applicable"; });
   var resolvedReports = filteredList.filter(function(r) { return r.status === "resolved" || r.status === "implemented" || r.status === "not_applicable"; });
+
+  var renderRatingSummary = function() {
+    var total = ratingsList.length;
+    var sumStars = 0;
+    var posCounts = {};
+    var negCounts = {};
+
+    ratingsList.forEach(function(r) {
+      var st = Number(r.stars || 0);
+      sumStars += st;
+      var parts = Array.isArray(r.selectedParts) ? r.selectedParts : [];
+      var targetMap = st >= 4 ? posCounts : negCounts;
+      parts.forEach(function(p) {
+        targetMap[p] = (targetMap[p] || 0) + 1;
+      });
+    });
+
+    var avg = total > 0 ? (sumStars / total).toFixed(1) : "0";
+    var topLiked = Object.keys(posCounts).sort(function(a, b) { return posCounts[b] - posCounts[a]; })[0] || "لا يوجد بعد";
+    var topIssue = Object.keys(negCounts).sort(function(a, b) { return negCounts[b] - negCounts[a]; })[0] || "لا يوجد بعد";
+
+    return React.createElement(
+      "div",
+      { className: "grid grid-cols-2 lg:grid-cols-4 gap-3" },
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-xl font-black text-emerald-600 dark:text-emerald-400" }, avg + " ★"),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "متوسط التقييم العام")
+      ),
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-xl font-black text-slate-900 dark:text-white" }, total),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "إجمالي التقييمات")
+      ),
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-sm font-extrabold text-emerald-700 dark:text-emerald-300 leading-snug" }, topLiked),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "أكثر جزء نال إعجابهم")
+      ),
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-sm font-extrabold text-amber-600 dark:text-amber-400 leading-snug" }, topIssue),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "أكثر جزء يحتاج تحسيناً")
+      )
+    );
+  };
+
+  var renderRatingCard = function(r) {
+    var st = Number(r.stars || 0);
+    var isPos = st >= 4;
+    var dateStr = "-";
+    if (r.createdAt && typeof r.createdAt.toDate === "function") {
+      dateStr = r.createdAt.toDate().toLocaleString("ar-EG");
+    } else if (r.createdAtClient) {
+      dateStr = new Date(r.createdAtClient).toLocaleString("ar-EG");
+    }
+    var hoursUsed = (Math.round((Number(r.usageMinutes || 0) / 60) * 10) / 10);
+    var parts = Array.isArray(r.selectedParts) ? r.selectedParts : [];
+    var cardBorder = isPos
+      ? "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/20"
+      : (st === 3 ? "border-amber-200 dark:border-amber-900/60 bg-amber-50/20 dark:bg-amber-950/20" : "border-rose-200 dark:border-rose-900/60 bg-rose-50/20 dark:bg-rose-950/20");
+    var starBadge = isPos
+      ? "bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300"
+      : (st === 3 ? "bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300" : "bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-300");
+
+    return React.createElement(
+      "div",
+      { key: r.id, className: "p-4 sm:p-5 rounded-2xl border " + cardBorder + " space-y-2.5" },
+      React.createElement(
+        "div",
+        { className: "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2" },
+        React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
+          React.createElement("span", { className: "text-xs font-extrabold px-2.5 py-0.5 rounded-lg " + starBadge }, "⭐ " + st + " من 5"),
+          r.previousStars ? React.createElement("span", { className: "text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300" }, "تحديث — السابق " + r.previousStars + " ★") : null,
+          React.createElement("span", { className: "text-xs font-bold text-slate-800 dark:text-slate-200" }, "👤 " + (r.senderName || "دارس") + (r.senderPhone && r.senderPhone !== "-" ? " (" + r.senderPhone + ")" : "")),
+          React.createElement("span", { className: "text-[11px] text-slate-400" }, "⏱️ " + hoursUsed + " ساعة • 🚪 " + (r.loginCount || 0) + " دخول • 📱 " + (r.deviceType || "غير محدد") + " • 🕒 " + dateStr)
+        ),
+        React.createElement("button", {
+          onClick: function() { handleDelete(r); },
+          title: "حذف التقييم",
+          className: "px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-bold transition-all shrink-0"
+        }, "🗑️")
+      ),
+      parts.length > 0 && React.createElement(
+        "div",
+        { className: "flex flex-wrap gap-1.5" },
+        parts.map(function(p) {
+          return React.createElement("span", {
+            key: p,
+            className: "text-[11px] font-bold px-2.5 py-0.5 rounded-full border " +
+              (isPos
+                ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300")
+          }, p);
+        })
+      ),
+      React.createElement(
+        "div",
+        { className: "p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200" },
+        r.userDescription
+          ? r.userDescription
+          : React.createElement("span", { className: "text-slate-400 italic" }, "لم يكتب ملاحظة إضافية")
+      )
+    );
+  };
 
   var handleUpdateStatus = async function(reportId, newStatus) {
     if (!window.db) return;
@@ -63528,6 +64089,7 @@ window.ErrorReportsAdminPage = function(props) {
   };
 
   var renderReportCard = function(r, isResolved) {
+    if (r.type === "app_rating") return renderRatingCard(r);
     var isFeature = r.type === "feature_request";
     var isSuggestion = r.type === "suggestion";
     var dateStr = "-";
@@ -63762,15 +64324,43 @@ window.ErrorReportsAdminPage = function(props) {
       React.createElement("button", {
         onClick: function() { setFilterTab("bugs"); },
         className: "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all " + (filterTab === "bugs" ? "bg-rose-600 text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200")
-      }, "🚨 الأعطال (" + reports.filter(function(r) { return r.type !== "suggestion" && r.type !== "feature_request"; }).length + ")"),
+      }, "🚨 الأعطال (" + reports.filter(function(r) { return r.type !== "suggestion" && r.type !== "feature_request" && r.type !== "app_rating"; }).length + ")"),
       React.createElement("button", {
         onClick: function() { setFilterTab("suggestions"); },
         className: "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all " + (filterTab === "suggestions" ? "bg-sky-600 text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200")
-      }, "📝 الاقتراحات العامة (" + reports.filter(function(r) { return r.type === "suggestion"; }).length + ")")
+      }, "📝 الاقتراحات العامة (" + reports.filter(function(r) { return r.type === "suggestion"; }).length + ")"),
+      React.createElement("button", {
+        onClick: function() { setFilterTab("ratings"); },
+        className: "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all " + (filterTab === "ratings" ? "bg-emerald-600 text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200")
+      }, "⭐ تقييمات الدارسين (" + ratingsList.length + ")")
+    ),
+
+    // عرض مخصص لتبويب تقييمات الدارسين
+    filterTab === "ratings" && React.createElement(
+      "div",
+      { className: "space-y-4" },
+      renderRatingSummary(),
+      React.createElement(
+        "div",
+        { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4" },
+        React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3" },
+          React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white" }, "آراء وتقييمات الدارسين (" + ratingsList.length + ")"),
+          React.createElement("span", { className: "text-xs bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 px-2.5 py-0.5 rounded-full font-bold" }, "خاص بالإدارة فقط")
+        ),
+        ratingsList.length > 0 ? React.createElement(
+          "div",
+          { className: "space-y-3" },
+          ratingsList.map(function(r) { return renderRatingCard(r); })
+        ) : React.createElement(
+          "div",
+          { className: "p-6 text-center text-xs text-slate-400" },
+          "لم يصل أي تقييم من الدارسين بعد."
+        )
+      )
     ),
 
     // السجلات المفتوحة
-    React.createElement(
+    filterTab !== "ratings" && React.createElement(
       "div",
       { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4" },
       React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3" },
@@ -63790,7 +64380,7 @@ window.ErrorReportsAdminPage = function(props) {
     ),
 
     // السجلات المنتهية
-    resolvedReports.length > 0 ? React.createElement(
+    (filterTab !== "ratings" && resolvedReports.length > 0) ? React.createElement(
       "div",
       { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4" },
       React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3" },
@@ -64760,6 +65350,10 @@ function App() {
   var [isAuthOpen, setIsAuthOpen] = React.useState(false);
   var [isErrorReportOpen, setIsErrorReportOpen] = React.useState(false);
   var [isFeatureRequestOpen, setIsFeatureRequestOpen] = React.useState(false);
+  var [isAppRatingOpen, setIsAppRatingOpen] = React.useState(false);
+  var [isAppRatingReRate, setIsAppRatingReRate] = React.useState(false);
+  var [ratingUsageMinutes, setRatingUsageMinutes] = React.useState(0);
+  var [ratingLoginCount, setRatingLoginCount] = React.useState(0);
   var [isRecycleBinOpen, setIsRecycleBinOpen] = React.useState(false);
   var [isNotificationCenterOpen, setIsNotificationCenterOpen] = React.useState(false);
   var [notificationsList, setNotificationsList] = React.useState([]);
@@ -65546,6 +66140,144 @@ function App() {
     }
   }, [currentUser && currentUser.id]);
 
+  // تتبع الاستخدام الفعلي (ساعتين أو 5 مرات دخول) وإظهار بطاقة التقييم الجانبية بذكاء
+  var getRatingMetaKey = function(userObj) {
+    var u = userObj || currentUser || {};
+    return "counsel_rating_meta_" + (u.id || (u.email || "guest").toLowerCase().trim());
+  };
+
+  var readRatingMeta = function(userObj) {
+    var u = userObj || currentUser || {};
+    var key = getRatingMetaKey(u);
+    var saved = {};
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) saved = JSON.parse(raw) || {};
+    } catch (e) {}
+    return {
+      minutes: Math.max(Number(saved.minutes || 0), Number(u.totalMinutes || 0)),
+      visits: Math.max(Number(saved.visits || 0), Number(u.loginCount || 0)),
+      status: (saved.status === "rated" || u.appRatingStatus === "rated") ? "rated" : "pending",
+      lastStars: Number(saved.lastStars || u.appRatingStars || 0) || null,
+      dismissCount: Math.max(Number(saved.dismissCount || 0), Number(u.appRatingDismissCount || 0)),
+      snoozeUntil: Math.max(Number(saved.snoozeUntil || 0), Number(u.appRatingSnoozeUntil || 0))
+    };
+  };
+
+  var writeRatingMeta = function(userObj, patch) {
+    var cur = readRatingMeta(userObj);
+    var next = Object.assign({}, cur, patch || {});
+    try {
+      localStorage.setItem(getRatingMetaKey(userObj), JSON.stringify(next));
+    } catch (e) {}
+    return next;
+  };
+
+  React.useEffect(function() {
+    if (!currentUser || currentUser.status !== "approved") return;
+    var userKey = currentUser.id || (currentUser.email || "guest").toLowerCase().trim();
+    var visitFlagKey = "counsel_rating_visit_counted_" + userKey;
+    var currentMeta = readRatingMeta(currentUser);
+    var countedNow = false;
+    try {
+      countedNow = !!sessionStorage.getItem(visitFlagKey);
+      if (!countedNow) {
+        sessionStorage.setItem(visitFlagKey, "1");
+        currentMeta = writeRatingMeta(currentUser, { visits: currentMeta.visits + 1 });
+      }
+    } catch (e) {}
+
+    setRatingUsageMinutes(currentMeta.minutes);
+    setRatingLoginCount(currentMeta.visits);
+
+    var minuteTimer = setInterval(function() {
+      var isAudioPlaying = false;
+      try {
+        if (window.__ACTIVE_PLAYING_AUDIO) isAudioPlaying = true;
+        else if (document.querySelector("audio:not([paused])")) isAudioPlaying = true;
+      } catch (eAud) {}
+      var isVisible = (typeof document.visibilityState === "undefined" || document.visibilityState !== "hidden");
+      if (isVisible || isAudioPlaying) {
+        var latest = readRatingMeta(currentUser);
+        var updated = writeRatingMeta(currentUser, { minutes: latest.minutes + 1 });
+        setRatingUsageMinutes(updated.minutes);
+      }
+    }, 60 * 1000);
+
+    return function() {
+      clearInterval(minuteTimer);
+    };
+  }, [currentUser && currentUser.id]);
+
+  React.useEffect(function() {
+    if (!effectiveUser || effectiveUser.role === "admin" || effectiveUser.status !== "approved") return;
+    if (showSplash || isAppRatingOpen) return;
+    if (isAuthOpen || isAccountModalOpen || isErrorReportOpen || isFeatureRequestOpen || isRecycleBinOpen || isInstallPromptOpen || isNotifPromptOpen || isNotificationCenterOpen) return;
+
+    var meta = readRatingMeta(currentUser);
+    if (meta.status === "rated") return;
+    if (meta.dismissCount >= 2) return;
+    if (meta.snoozeUntil && Date.now() < meta.snoozeUntil) return;
+
+    var meetsCondition = (ratingUsageMinutes >= 120) || (ratingLoginCount >= 5);
+    if (!meetsCondition) return;
+
+    var openTimer = setTimeout(function() {
+      setIsAppRatingReRate(false);
+      setIsAppRatingOpen(true);
+    }, 3000);
+
+    return function() { clearTimeout(openTimer); };
+  }, [
+    effectiveUser, showSplash, isAppRatingOpen,
+    isAuthOpen, isAccountModalOpen, isErrorReportOpen, isFeatureRequestOpen,
+    isRecycleBinOpen, isInstallPromptOpen, isNotifPromptOpen, isNotificationCenterOpen,
+    ratingUsageMinutes, ratingLoginCount
+  ]);
+
+  var handleOpenManualAppRating = function() {
+    var meta = readRatingMeta(currentUser);
+    setRatingUsageMinutes(meta.minutes);
+    setRatingLoginCount(meta.visits);
+    setIsAppRatingReRate(meta.status === "rated");
+    setIsAppRatingOpen(true);
+  };
+
+  var handleDismissAppRating = function() {
+    setIsAppRatingOpen(false);
+    if (isAppRatingReRate || !currentUser) return;
+    var meta = readRatingMeta(currentUser);
+    if (meta.status === "rated") return;
+
+    var nextDismiss = meta.dismissCount + 1;
+    var nextSnooze = nextDismiss === 1 ? (Date.now() + 3 * 24 * 60 * 60 * 1000) : meta.snoozeUntil;
+    writeRatingMeta(currentUser, { dismissCount: nextDismiss, snoozeUntil: nextSnooze });
+
+    if (currentUser.id && window.db) {
+      try {
+        window.db.collection("users").doc(currentUser.id).set({
+          appRatingDismissCount: nextDismiss,
+          appRatingSnoozeUntil: nextSnooze
+        }, { merge: true }).catch(function() {});
+      } catch (e) {}
+    }
+  };
+
+  var handleAppRatingSubmitted = function(stars) {
+    if (currentUser) {
+      writeRatingMeta(currentUser, { status: "rated", lastStars: stars });
+      var updatedUser = Object.assign({}, currentUser, {
+        appRatingStatus: "rated",
+        appRatingStars: stars
+      });
+      setCurrentUser(updatedUser);
+      utils.setLocal("counsel_current_user", updatedUser);
+    }
+    setTimeout(function() {
+      setIsAppRatingOpen(false);
+    }, 2200);
+  };
+
   var handleLogout = function() {
     if (confirm("هل تريد بالتأكيد تسجيل الخروج من حسابك؟")) {
       utils.removeLocal("counsel_current_user");
@@ -65654,6 +66386,7 @@ function App() {
       onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); },
       onOpenErrorReport: function() { setIsErrorReportOpen(true); },
       onOpenFeatureRequest: function() { setIsFeatureRequestOpen(true); },
+      onOpenAppRating: handleOpenManualAppRating,
       onOpenRecycleBin: function() { setIsRecycleBinOpen(true); }
     }),
 
@@ -66111,7 +66844,8 @@ function App() {
       hasNotificationPermission: hasNotificationPermission,
       onOpenAuth: function() { setIsAuthOpen(true); },
       onLogout: handleLogout,
-      onToggleNotification: handleToggleNotification
+      onToggleNotification: handleToggleNotification,
+      onOpenAppRating: handleOpenManualAppRating
     }),
 
     React.createElement(window.ErrorReporterModal, {
@@ -66125,6 +66859,17 @@ function App() {
       isOpen: isFeatureRequestOpen,
       onClose: function() { setIsFeatureRequestOpen(false); },
       currentUser: currentUser
+    }),
+
+    window.AppRatingWidget && React.createElement(window.AppRatingWidget, {
+      isOpen: isAppRatingOpen,
+      isReRating: isAppRatingReRate,
+      currentUser: currentUser,
+      usageMinutes: ratingUsageMinutes,
+      loginCount: ratingLoginCount,
+      hasFloatingAudio: !!(floatingAudio && activeTab !== "books"),
+      onDismiss: handleDismissAppRating,
+      onSubmitted: handleAppRatingSubmitted
     }),
 
     React.createElement(window.RecycleBinModal, {

@@ -145,6 +145,19 @@ window.Sidebar = function(props) {
             ),
             React.createElement("span", { className: "text-[11px] opacity-75" }, props.hasNotificationPermission ? "✓" : "👈")
           ),
+          // زر تقييم المنصة وإعادة التقييم
+          React.createElement(
+            "button",
+            {
+              onClick: function() {
+                if (props.onOpenAppRating) props.onOpenAppRating();
+                if (onClose) onClose();
+              },
+              className: "w-full py-1.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
+            },
+            React.createElement("span", { className: "text-sm" }, "⭐"),
+            React.createElement("span", null, "تقييم المنصة / تحديث رأيك")
+          ),
           // زر اقترح ميزة جديدة
           React.createElement(
             "button",

@@ -171,6 +171,10 @@ function App() {
   var [isAuthOpen, setIsAuthOpen] = React.useState(false);
   var [isErrorReportOpen, setIsErrorReportOpen] = React.useState(false);
   var [isFeatureRequestOpen, setIsFeatureRequestOpen] = React.useState(false);
+  var [isAppRatingOpen, setIsAppRatingOpen] = React.useState(false);
+  var [isAppRatingReRate, setIsAppRatingReRate] = React.useState(false);
+  var [ratingUsageMinutes, setRatingUsageMinutes] = React.useState(0);
+  var [ratingLoginCount, setRatingLoginCount] = React.useState(0);
   var [isRecycleBinOpen, setIsRecycleBinOpen] = React.useState(false);
   var [isNotificationCenterOpen, setIsNotificationCenterOpen] = React.useState(false);
   var [notificationsList, setNotificationsList] = React.useState([]);
@@ -957,6 +961,144 @@ function App() {
     }
   }, [currentUser && currentUser.id]);
 
+  // تتبع الاستخدام الفعلي (ساعتين أو 5 مرات دخول) وإظهار بطاقة التقييم الجانبية بذكاء
+  var getRatingMetaKey = function(userObj) {
+    var u = userObj || currentUser || {};
+    return "counsel_rating_meta_" + (u.id || (u.email || "guest").toLowerCase().trim());
+  };
+
+  var readRatingMeta = function(userObj) {
+    var u = userObj || currentUser || {};
+    var key = getRatingMetaKey(u);
+    var saved = {};
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) saved = JSON.parse(raw) || {};
+    } catch (e) {}
+    return {
+      minutes: Math.max(Number(saved.minutes || 0), Number(u.totalMinutes || 0)),
+      visits: Math.max(Number(saved.visits || 0), Number(u.loginCount || 0)),
+      status: (saved.status === "rated" || u.appRatingStatus === "rated") ? "rated" : "pending",
+      lastStars: Number(saved.lastStars || u.appRatingStars || 0) || null,
+      dismissCount: Math.max(Number(saved.dismissCount || 0), Number(u.appRatingDismissCount || 0)),
+      snoozeUntil: Math.max(Number(saved.snoozeUntil || 0), Number(u.appRatingSnoozeUntil || 0))
+    };
+  };
+
+  var writeRatingMeta = function(userObj, patch) {
+    var cur = readRatingMeta(userObj);
+    var next = Object.assign({}, cur, patch || {});
+    try {
+      localStorage.setItem(getRatingMetaKey(userObj), JSON.stringify(next));
+    } catch (e) {}
+    return next;
+  };
+
+  React.useEffect(function() {
+    if (!currentUser || currentUser.status !== "approved") return;
+    var userKey = currentUser.id || (currentUser.email || "guest").toLowerCase().trim();
+    var visitFlagKey = "counsel_rating_visit_counted_" + userKey;
+    var currentMeta = readRatingMeta(currentUser);
+    var countedNow = false;
+    try {
+      countedNow = !!sessionStorage.getItem(visitFlagKey);
+      if (!countedNow) {
+        sessionStorage.setItem(visitFlagKey, "1");
+        currentMeta = writeRatingMeta(currentUser, { visits: currentMeta.visits + 1 });
+      }
+    } catch (e) {}
+
+    setRatingUsageMinutes(currentMeta.minutes);
+    setRatingLoginCount(currentMeta.visits);
+
+    var minuteTimer = setInterval(function() {
+      var isAudioPlaying = false;
+      try {
+        if (window.__ACTIVE_PLAYING_AUDIO) isAudioPlaying = true;
+        else if (document.querySelector("audio:not([paused])")) isAudioPlaying = true;
+      } catch (eAud) {}
+      var isVisible = (typeof document.visibilityState === "undefined" || document.visibilityState !== "hidden");
+      if (isVisible || isAudioPlaying) {
+        var latest = readRatingMeta(currentUser);
+        var updated = writeRatingMeta(currentUser, { minutes: latest.minutes + 1 });
+        setRatingUsageMinutes(updated.minutes);
+      }
+    }, 60 * 1000);
+
+    return function() {
+      clearInterval(minuteTimer);
+    };
+  }, [currentUser && currentUser.id]);
+
+  React.useEffect(function() {
+    if (!effectiveUser || effectiveUser.role === "admin" || effectiveUser.status !== "approved") return;
+    if (showSplash || isAppRatingOpen) return;
+    if (isAuthOpen || isAccountModalOpen || isErrorReportOpen || isFeatureRequestOpen || isRecycleBinOpen || isInstallPromptOpen || isNotifPromptOpen || isNotificationCenterOpen) return;
+
+    var meta = readRatingMeta(currentUser);
+    if (meta.status === "rated") return;
+    if (meta.dismissCount >= 2) return;
+    if (meta.snoozeUntil && Date.now() < meta.snoozeUntil) return;
+
+    var meetsCondition = (ratingUsageMinutes >= 120) || (ratingLoginCount >= 5);
+    if (!meetsCondition) return;
+
+    var openTimer = setTimeout(function() {
+      setIsAppRatingReRate(false);
+      setIsAppRatingOpen(true);
+    }, 3000);
+
+    return function() { clearTimeout(openTimer); };
+  }, [
+    effectiveUser, showSplash, isAppRatingOpen,
+    isAuthOpen, isAccountModalOpen, isErrorReportOpen, isFeatureRequestOpen,
+    isRecycleBinOpen, isInstallPromptOpen, isNotifPromptOpen, isNotificationCenterOpen,
+    ratingUsageMinutes, ratingLoginCount
+  ]);
+
+  var handleOpenManualAppRating = function() {
+    var meta = readRatingMeta(currentUser);
+    setRatingUsageMinutes(meta.minutes);
+    setRatingLoginCount(meta.visits);
+    setIsAppRatingReRate(meta.status === "rated");
+    setIsAppRatingOpen(true);
+  };
+
+  var handleDismissAppRating = function() {
+    setIsAppRatingOpen(false);
+    if (isAppRatingReRate || !currentUser) return;
+    var meta = readRatingMeta(currentUser);
+    if (meta.status === "rated") return;
+
+    var nextDismiss = meta.dismissCount + 1;
+    var nextSnooze = nextDismiss === 1 ? (Date.now() + 3 * 24 * 60 * 60 * 1000) : meta.snoozeUntil;
+    writeRatingMeta(currentUser, { dismissCount: nextDismiss, snoozeUntil: nextSnooze });
+
+    if (currentUser.id && window.db) {
+      try {
+        window.db.collection("users").doc(currentUser.id).set({
+          appRatingDismissCount: nextDismiss,
+          appRatingSnoozeUntil: nextSnooze
+        }, { merge: true }).catch(function() {});
+      } catch (e) {}
+    }
+  };
+
+  var handleAppRatingSubmitted = function(stars) {
+    if (currentUser) {
+      writeRatingMeta(currentUser, { status: "rated", lastStars: stars });
+      var updatedUser = Object.assign({}, currentUser, {
+        appRatingStatus: "rated",
+        appRatingStars: stars
+      });
+      setCurrentUser(updatedUser);
+      utils.setLocal("counsel_current_user", updatedUser);
+    }
+    setTimeout(function() {
+      setIsAppRatingOpen(false);
+    }, 2200);
+  };
+
   var handleLogout = function() {
     if (confirm("هل تريد بالتأكيد تسجيل الخروج من حسابك؟")) {
       utils.removeLocal("counsel_current_user");
@@ -1065,6 +1207,7 @@ function App() {
       onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); },
       onOpenErrorReport: function() { setIsErrorReportOpen(true); },
       onOpenFeatureRequest: function() { setIsFeatureRequestOpen(true); },
+      onOpenAppRating: handleOpenManualAppRating,
       onOpenRecycleBin: function() { setIsRecycleBinOpen(true); }
     }),
 
@@ -1522,7 +1665,8 @@ function App() {
       hasNotificationPermission: hasNotificationPermission,
       onOpenAuth: function() { setIsAuthOpen(true); },
       onLogout: handleLogout,
-      onToggleNotification: handleToggleNotification
+      onToggleNotification: handleToggleNotification,
+      onOpenAppRating: handleOpenManualAppRating
     }),
 
     React.createElement(window.ErrorReporterModal, {
@@ -1536,6 +1680,17 @@ function App() {
       isOpen: isFeatureRequestOpen,
       onClose: function() { setIsFeatureRequestOpen(false); },
       currentUser: currentUser
+    }),
+
+    window.AppRatingWidget && React.createElement(window.AppRatingWidget, {
+      isOpen: isAppRatingOpen,
+      isReRating: isAppRatingReRate,
+      currentUser: currentUser,
+      usageMinutes: ratingUsageMinutes,
+      loginCount: ratingLoginCount,
+      hasFloatingAudio: !!(floatingAudio && activeTab !== "books"),
+      onDismiss: handleDismissAppRating,
+      onSubmitted: handleAppRatingSubmitted
     }),
 
     React.createElement(window.RecycleBinModal, {

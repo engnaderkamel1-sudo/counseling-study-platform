@@ -41,6 +41,7 @@ function Build-App {
         "components/ErrorBoundary.js",
         "components/ErrorReporterModal.js",
         "components/FeatureRequestModal.js",
+        "components/AppRatingWidget.js",
         "components/InstallPromptModal.js",
         "components/NotificationPromptModal.js",
         "components/NotificationCenterModal.js",

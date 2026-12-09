@@ -92,8 +92,11 @@ window.ErrorReportsAdminPage = function(props) {
   var [replyInputText, setReplyInputText] = React.useState("");
   var [isSendingReply, setIsSendingReply] = React.useState(false);
 
+  var ratingsList = reports.filter(function(r) { return r.type === "app_rating"; });
+
   var filteredList = reports.filter(function(r) {
-    if (filterTab === "bugs") return r.type !== "suggestion" && r.type !== "feature_request";
+    if (filterTab === "ratings") return r.type === "app_rating";
+    if (filterTab === "bugs") return r.type !== "suggestion" && r.type !== "feature_request" && r.type !== "app_rating";
     if (filterTab === "features") return r.type === "feature_request";
     if (filterTab === "suggestions") return r.type === "suggestion";
     return true;
@@ -101,6 +104,107 @@ window.ErrorReportsAdminPage = function(props) {
 
   var openReports = filteredList.filter(function(r) { return r.status !== "resolved" && r.status !== "implemented" && r.status !== "not_applicable"; });
   var resolvedReports = filteredList.filter(function(r) { return r.status === "resolved" || r.status === "implemented" || r.status === "not_applicable"; });
+
+  var renderRatingSummary = function() {
+    var total = ratingsList.length;
+    var sumStars = 0;
+    var posCounts = {};
+    var negCounts = {};
+
+    ratingsList.forEach(function(r) {
+      var st = Number(r.stars || 0);
+      sumStars += st;
+      var parts = Array.isArray(r.selectedParts) ? r.selectedParts : [];
+      var targetMap = st >= 4 ? posCounts : negCounts;
+      parts.forEach(function(p) {
+        targetMap[p] = (targetMap[p] || 0) + 1;
+      });
+    });
+
+    var avg = total > 0 ? (sumStars / total).toFixed(1) : "0";
+    var topLiked = Object.keys(posCounts).sort(function(a, b) { return posCounts[b] - posCounts[a]; })[0] || "لا يوجد بعد";
+    var topIssue = Object.keys(negCounts).sort(function(a, b) { return negCounts[b] - negCounts[a]; })[0] || "لا يوجد بعد";
+
+    return React.createElement(
+      "div",
+      { className: "grid grid-cols-2 lg:grid-cols-4 gap-3" },
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-xl font-black text-emerald-600 dark:text-emerald-400" }, avg + " ★"),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "متوسط التقييم العام")
+      ),
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-xl font-black text-slate-900 dark:text-white" }, total),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "إجمالي التقييمات")
+      ),
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-sm font-extrabold text-emerald-700 dark:text-emerald-300 leading-snug" }, topLiked),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "أكثر جزء نال إعجابهم")
+      ),
+      React.createElement("div", { className: "bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs" },
+        React.createElement("div", { className: "text-sm font-extrabold text-amber-600 dark:text-amber-400 leading-snug" }, topIssue),
+        React.createElement("div", { className: "text-xs text-slate-500 mt-0.5 font-semibold" }, "أكثر جزء يحتاج تحسيناً")
+      )
+    );
+  };
+
+  var renderRatingCard = function(r) {
+    var st = Number(r.stars || 0);
+    var isPos = st >= 4;
+    var dateStr = "-";
+    if (r.createdAt && typeof r.createdAt.toDate === "function") {
+      dateStr = r.createdAt.toDate().toLocaleString("ar-EG");
+    } else if (r.createdAtClient) {
+      dateStr = new Date(r.createdAtClient).toLocaleString("ar-EG");
+    }
+    var hoursUsed = (Math.round((Number(r.usageMinutes || 0) / 60) * 10) / 10);
+    var parts = Array.isArray(r.selectedParts) ? r.selectedParts : [];
+    var cardBorder = isPos
+      ? "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/20 dark:bg-emerald-950/20"
+      : (st === 3 ? "border-amber-200 dark:border-amber-900/60 bg-amber-50/20 dark:bg-amber-950/20" : "border-rose-200 dark:border-rose-900/60 bg-rose-50/20 dark:bg-rose-950/20");
+    var starBadge = isPos
+      ? "bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300"
+      : (st === 3 ? "bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-300" : "bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-300");
+
+    return React.createElement(
+      "div",
+      { key: r.id, className: "p-4 sm:p-5 rounded-2xl border " + cardBorder + " space-y-2.5" },
+      React.createElement(
+        "div",
+        { className: "flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2" },
+        React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
+          React.createElement("span", { className: "text-xs font-extrabold px-2.5 py-0.5 rounded-lg " + starBadge }, "⭐ " + st + " من 5"),
+          r.previousStars ? React.createElement("span", { className: "text-[11px] font-bold px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300" }, "تحديث — السابق " + r.previousStars + " ★") : null,
+          React.createElement("span", { className: "text-xs font-bold text-slate-800 dark:text-slate-200" }, "👤 " + (r.senderName || "دارس") + (r.senderPhone && r.senderPhone !== "-" ? " (" + r.senderPhone + ")" : "")),
+          React.createElement("span", { className: "text-[11px] text-slate-400" }, "⏱️ " + hoursUsed + " ساعة • 🚪 " + (r.loginCount || 0) + " دخول • 📱 " + (r.deviceType || "غير محدد") + " • 🕒 " + dateStr)
+        ),
+        React.createElement("button", {
+          onClick: function() { handleDelete(r); },
+          title: "حذف التقييم",
+          className: "px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-bold transition-all shrink-0"
+        }, "🗑️")
+      ),
+      parts.length > 0 && React.createElement(
+        "div",
+        { className: "flex flex-wrap gap-1.5" },
+        parts.map(function(p) {
+          return React.createElement("span", {
+            key: p,
+            className: "text-[11px] font-bold px-2.5 py-0.5 rounded-full border " +
+              (isPos
+                ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300")
+          }, p);
+        })
+      ),
+      React.createElement(
+        "div",
+        { className: "p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200" },
+        r.userDescription
+          ? r.userDescription
+          : React.createElement("span", { className: "text-slate-400 italic" }, "لم يكتب ملاحظة إضافية")
+      )
+    );
+  };
 
   var handleUpdateStatus = async function(reportId, newStatus) {
     if (!window.db) return;
@@ -157,6 +261,7 @@ window.ErrorReportsAdminPage = function(props) {
   };
 
   var renderReportCard = function(r, isResolved) {
+    if (r.type === "app_rating") return renderRatingCard(r);
     var isFeature = r.type === "feature_request";
     var isSuggestion = r.type === "suggestion";
     var dateStr = "-";
@@ -391,15 +496,43 @@ window.ErrorReportsAdminPage = function(props) {
       React.createElement("button", {
         onClick: function() { setFilterTab("bugs"); },
         className: "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all " + (filterTab === "bugs" ? "bg-rose-600 text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200")
-      }, "🚨 الأعطال (" + reports.filter(function(r) { return r.type !== "suggestion" && r.type !== "feature_request"; }).length + ")"),
+      }, "🚨 الأعطال (" + reports.filter(function(r) { return r.type !== "suggestion" && r.type !== "feature_request" && r.type !== "app_rating"; }).length + ")"),
       React.createElement("button", {
         onClick: function() { setFilterTab("suggestions"); },
         className: "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all " + (filterTab === "suggestions" ? "bg-sky-600 text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200")
-      }, "📝 الاقتراحات العامة (" + reports.filter(function(r) { return r.type === "suggestion"; }).length + ")")
+      }, "📝 الاقتراحات العامة (" + reports.filter(function(r) { return r.type === "suggestion"; }).length + ")"),
+      React.createElement("button", {
+        onClick: function() { setFilterTab("ratings"); },
+        className: "px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all " + (filterTab === "ratings" ? "bg-emerald-600 text-white shadow-xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200")
+      }, "⭐ تقييمات الدارسين (" + ratingsList.length + ")")
+    ),
+
+    // عرض مخصص لتبويب تقييمات الدارسين
+    filterTab === "ratings" && React.createElement(
+      "div",
+      { className: "space-y-4" },
+      renderRatingSummary(),
+      React.createElement(
+        "div",
+        { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4" },
+        React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3" },
+          React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white" }, "آراء وتقييمات الدارسين (" + ratingsList.length + ")"),
+          React.createElement("span", { className: "text-xs bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 px-2.5 py-0.5 rounded-full font-bold" }, "خاص بالإدارة فقط")
+        ),
+        ratingsList.length > 0 ? React.createElement(
+          "div",
+          { className: "space-y-3" },
+          ratingsList.map(function(r) { return renderRatingCard(r); })
+        ) : React.createElement(
+          "div",
+          { className: "p-6 text-center text-xs text-slate-400" },
+          "لم يصل أي تقييم من الدارسين بعد."
+        )
+      )
     ),
 
     // السجلات المفتوحة
-    React.createElement(
+    filterTab !== "ratings" && React.createElement(
       "div",
       { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4" },
       React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3" },
@@ -419,7 +552,7 @@ window.ErrorReportsAdminPage = function(props) {
     ),
 
     // السجلات المنتهية
-    resolvedReports.length > 0 ? React.createElement(
+    (filterTab !== "ratings" && resolvedReports.length > 0) ? React.createElement(
       "div",
       { className: "bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4" },
       React.createElement("div", { className: "flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3" },

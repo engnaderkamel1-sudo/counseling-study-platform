@@ -94,6 +94,7 @@ window.ErrorReportService = {
       var deletePromises = [];
       snap.forEach(function(doc) {
         var data = doc.data();
+        if (data && data.type === "app_rating") return;
         var isOld = false;
         if (data.resolvedAt && typeof data.resolvedAt.toDate === "function") {
           isOld = data.resolvedAt.toDate() < twoWeeksAgo;

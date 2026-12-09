@@ -9,6 +9,7 @@ window.AccountProfileModal = function(props) {
   var onOpenAuth = props.onOpenAuth;
   var onLogout = props.onLogout;
   var onToggleNotification = props.onToggleNotification;
+  var onOpenAppRating = props.onOpenAppRating;
 
   if (!isOpen || !currentUser) return null;
 
@@ -133,6 +134,21 @@ window.AccountProfileModal = function(props) {
                 "تفعيل الآن"
               )
         )
+      ),
+
+      // زر تقييم المنصة وتحديث الرأي
+      onOpenAppRating && React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() {
+            onClose();
+            onOpenAppRating();
+          },
+          className: "w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"
+        },
+        React.createElement("span", null, "⭐"),
+        React.createElement("span", null, currentUser.appRatingStatus === "rated" ? "تحديث تقييمك للمنصة" : "قيّم المنصة الآن")
       ),
 
       // أزرار الإجراءات الواضحة
