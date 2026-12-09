@@ -9,7 +9,7 @@ function App() {
   var [activeTab, setActiveTab] = React.useState(function() {
     var hash = (window.location.hash || "").replace("#", "").trim();
     var saved = utils.getLocal("counsel_active_tab");
-    var validTabs = ["lectures", "books", "student_guide", "guide", "curriculum", "notes", "tasks", "summary_podcast", "users_admin", "users", "error_reports", "errors", "settings", "updates"];
+    var validTabs = ["lectures", "books", "student_guide", "guide", "curriculum", "notes", "rating", "tasks", "summary_podcast", "users_admin", "users", "error_reports", "errors", "settings", "updates"];
     if (hash === "guide") hash = "student_guide";
     if (hash && validTabs.indexOf(hash) !== -1) return hash;
     if (saved === "guide") saved = "student_guide";
@@ -1060,8 +1060,8 @@ function App() {
     var meta = readRatingMeta(currentUser);
     setRatingUsageMinutes(meta.minutes);
     setRatingLoginCount(meta.visits);
-    setIsAppRatingReRate(meta.status === "rated");
-    setIsAppRatingOpen(true);
+    setIsAppRatingOpen(false);
+    setActiveTab("rating");
   };
 
   var handleDismissAppRating = function() {
@@ -1554,6 +1554,15 @@ function App() {
         activeTab === "student_guide" && React.createElement(window.StudentGuidePage, { currentUser: effectiveUser }),
         activeTab === "curriculum" && React.createElement(window.CurriculumPage, { currentUser: effectiveUser }),
         activeTab === "notes" && React.createElement(window.NotesPage, { currentUser: effectiveUser }),
+        activeTab === "rating" && window.AppRatingWidget && React.createElement(window.AppRatingWidget, {
+          isOpen: true,
+          isPageMode: true,
+          isReRating: !!(effectiveUser && (effectiveUser.appRatingStatus === "rated" || readRatingMeta(effectiveUser).status === "rated")),
+          currentUser: effectiveUser,
+          usageMinutes: ratingUsageMinutes,
+          loginCount: ratingLoginCount,
+          onSubmitted: handleAppRatingSubmitted
+        }),
         activeTab === "users" && React.createElement(window.UsersManagementPage, { currentUser: effectiveUser }),
         activeTab === "errors" && React.createElement(window.ErrorReportsAdminPage, { currentUser: effectiveUser }),
         activeTab === "settings" && React.createElement(window.SettingsPage, { currentUser: effectiveUser }),
@@ -1683,7 +1692,7 @@ function App() {
     }),
 
     window.AppRatingWidget && React.createElement(window.AppRatingWidget, {
-      isOpen: isAppRatingOpen,
+      isOpen: isAppRatingOpen && activeTab !== "rating",
       isReRating: isAppRatingReRate,
       currentUser: currentUser,
       usageMinutes: ratingUsageMinutes,

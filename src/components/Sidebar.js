@@ -15,7 +15,8 @@ window.Sidebar = function(props) {
     { id: "books", label: "المراجع والكتب", icon: "📚" },
     { id: "student_guide", label: "دليل الدارس واللوائح", icon: "📋" },
     { id: "curriculum", label: "المنهج الدراسي والتقارير", icon: "📑" },
-    { id: "notes", label: "ملاحظاتي الدراسية", icon: "📝" }
+    { id: "notes", label: "ملاحظاتي الدراسية", icon: "📝" },
+    { id: "rating", label: "التقييم", icon: "⭐" }
   ];
 
   var isAdmin = !!(currentUser && currentUser.role === "admin");
@@ -26,7 +27,7 @@ window.Sidebar = function(props) {
       icon: "👥",
       badge: pendingCount > 0 ? pendingCount : null
     });
-    menuItems.push({ id: "errors", label: "بلاغات الأعطال والاقتراحات", icon: "💡" });
+    menuItems.push({ id: "errors", label: "بلاغات الأعطال والاقتراحات والتقييم", icon: "💡" });
     menuItems.push({ id: "recycle_bin", label: "المحذوفات", icon: "🗑️", isModal: true });
     menuItems.push({ id: "settings", label: "إعدادات الربط السحابي", icon: "⚙️" });
     menuItems.push({ id: "updates", label: "سجل التحديثات", icon: "🚀" });
@@ -144,19 +145,6 @@ window.Sidebar = function(props) {
               React.createElement("span", null, props.hasNotificationPermission ? "الإشعارات مفعلة بنجاح" : "اضغط هنا لتفعيل التنبيهات")
             ),
             React.createElement("span", { className: "text-[11px] opacity-75" }, props.hasNotificationPermission ? "✓" : "👈")
-          ),
-          // زر تقييم المنصة وإعادة التقييم
-          React.createElement(
-            "button",
-            {
-              onClick: function() {
-                if (props.onOpenAppRating) props.onOpenAppRating();
-                if (onClose) onClose();
-              },
-              className: "w-full py-1.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
-            },
-            React.createElement("span", { className: "text-sm" }, "⭐"),
-            React.createElement("span", null, "تقييم المنصة / تحديث رأيك")
           ),
           // زر اقترح ميزة جديدة
           React.createElement(

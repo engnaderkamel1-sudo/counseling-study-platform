@@ -469,7 +469,7 @@ window.ErrorReportsAdminPage = function(props) {
         null,
         React.createElement("h2", { className: "text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2" },
           React.createElement("span", null, "💡"),
-          "سجل بلاغات الأعطال وطلبات الميزات والاقتراحات"
+          "سجل بلاغات الأعطال والاقتراحات والتقييمات"
         ),
         React.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "استمع لفويسات الدارسين واقتراحاتهم وقم بالرد المباشر عليهم بضغطة زر واحدة")
       ),

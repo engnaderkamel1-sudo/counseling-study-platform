@@ -1,6 +1,7 @@
 // بطاقة التقييم الجانبية الذكية للمنصة (تظهر بهدوء دون تغطية المحتوى)
 window.AppRatingWidget = function(props) {
   var isOpen = !!props.isOpen;
+  var isPageMode = !!props.isPageMode;
   var isReRating = !!props.isReRating;
   var currentUser = props.currentUser || {};
   var usageMinutes = Number(props.usageMinutes || 0);
@@ -29,7 +30,7 @@ window.AppRatingWidget = function(props) {
     }
   }, [isOpen, isReRating]);
 
-  if (!isOpen) return null;
+  if (!isOpen && !isPageMode) return null;
 
   var POSITIVE_PARTS = [
     "التطبيق كله ممتاز",
@@ -174,6 +175,9 @@ window.AppRatingWidget = function(props) {
   };
 
   var bottomClass = hasFloatingAudio ? "bottom-36 md:bottom-6" : "bottom-20 md:bottom-6";
+  var containerClass = isPageMode
+    ? "max-w-lg mx-auto my-4 sm:my-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 rounded-3xl p-5 sm:p-6 shadow-sm font-cairo animate-fade-in"
+    : ("fixed " + bottomClass + " left-3 right-3 sm:right-auto sm:left-5 sm:w-[22rem] z-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 rounded-2xl p-4 shadow-2xl font-cairo animate-fade-in");
   var activeDisplayStars = hoverStars || stars;
   var isPositive = stars >= 4;
   var trimmedLen = (comment || "").trim().length;
@@ -183,7 +187,7 @@ window.AppRatingWidget = function(props) {
     "div",
     {
       dir: "rtl",
-      className: "fixed " + bottomClass + " left-3 right-3 sm:right-auto sm:left-5 sm:w-[22rem] z-40 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 rounded-2xl p-4 shadow-2xl font-cairo animate-fade-in"
+      className: containerClass
     },
 
     // الخطوة الأولى: اختيار النجوم
@@ -196,10 +200,15 @@ window.AppRatingWidget = function(props) {
         React.createElement(
           "div",
           null,
-          React.createElement("h4", { className: "text-sm font-extrabold text-slate-900 dark:text-white leading-snug" }, isReRating ? "تحديث تقييمك للمنصة" : "رأيك يهمنا جداً"),
-          React.createElement("p", { className: "text-[11.5px] text-slate-500 dark:text-slate-400 mt-0.5" }, isReRating ? "هل تغيرت تجربتك بعد التحديثات؟ شاركنا رأيك الجديد" : "ساعدنا نطوّر المنصة لك ولزملائك في 10 ثوانٍ")
+          React.createElement("h4", { className: (isPageMode ? "text-lg " : "text-sm ") + "font-extrabold text-slate-900 dark:text-white leading-snug" }, isReRating ? "تحديث تقييمك للمنصة" : (isPageMode ? "تقييم المنصة" : "رأيك يهمنا جداً")),
+          React.createElement("p", { className: (isPageMode ? "text-xs " : "text-[11.5px] ") + "text-slate-500 dark:text-slate-400 mt-0.5" }, isReRating ? "هل تغيرت تجربتك بعد التحديثات؟ شاركنا رأيك الجديد" : "ساعدنا نطوّر المنصة لك ولزملائك في 10 ثوانٍ"),
+          (isPageMode && currentUser && currentUser.appRatingStars) ? React.createElement(
+            "span",
+            { className: "inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" },
+            "تقييمك المسجل سابقاً: " + currentUser.appRatingStars + " ★"
+          ) : null
         ),
-        React.createElement(
+        !isPageMode && React.createElement(
           "button",
           {
             type: "button",
@@ -243,7 +252,7 @@ window.AppRatingWidget = function(props) {
       React.createElement(
         "div",
         { className: "flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800" },
-        React.createElement(
+        !isPageMode ? React.createElement(
           "button",
           {
             type: "button",
@@ -251,7 +260,7 @@ window.AppRatingWidget = function(props) {
             className: "text-[11.5px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
           },
           "ربما لاحقاً"
-        ),
+        ) : React.createElement("span", null),
         React.createElement("span", { className: "text-[10.5px] text-slate-400" }, "تقييم خاص بالإدارة فقط")
       )
     ),
@@ -285,7 +294,7 @@ window.AppRatingWidget = function(props) {
             },
             "تعديل النجوم"
           ),
-          React.createElement(
+          !isPageMode && React.createElement(
             "button",
             {
               type: "button",
@@ -362,7 +371,7 @@ window.AppRatingWidget = function(props) {
       React.createElement(
         "div",
         { className: "flex items-center justify-between gap-2 pt-1" },
-        React.createElement(
+        !isPageMode && React.createElement(
           "button",
           {
             type: "button",
@@ -387,10 +396,19 @@ window.AppRatingWidget = function(props) {
     // الخطوة الثالثة: رسالة الشكر
     step === 3 && React.createElement(
       "div",
-      { className: "py-4 px-2 text-center space-y-1.5" },
+      { className: "py-4 px-2 text-center space-y-2" },
       React.createElement("div", { className: "text-3xl" }, "💚"),
       React.createElement("h4", { className: "text-sm font-extrabold text-slate-900 dark:text-white" }, "شكراً لك يا " + (currentUser.fullName || "دارسنا العزيز") + "!"),
-      React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400" }, "وصل تقييمك بنجاح وسيساعدنا في تحسين المنصة باستمرار.")
+      React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400" }, "وصل تقييمك بنجاح وسيساعدنا في تحسين المنصة باستمرار."),
+      isPageMode && React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setStep(1); setStars(0); setSelectedParts([]); setComment(""); },
+          className: "mt-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition-all cursor-pointer"
+        },
+        "إرسال تقييم جديد"
+      )
     )
   );
 };
