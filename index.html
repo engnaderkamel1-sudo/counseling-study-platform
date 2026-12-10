@@ -725,13 +725,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"},{"hash":"b0ee910","date":"2026-11-10 11:54","message":"fix(quiz): bind regenerate quiz to organic section count instead of legacy question count"}];
+window.APP_UPDATES_HISTORY = [{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"},{"hash":"dee7098","date":"2026-11-10 13:09","message":"fix(syntax): remove unescaped quote in educationalAiService prompt causing bundle parse error"},{"hash":"c945752","date":"2026-11-10 12:53","message":"fix(quiz): enforce strict 2-questions-per-approved-section schema to prevent model truncation"},{"hash":"bbb1537","date":"2026-11-10 12:36","message":"feat(audit): refine summary evaluation to measure organic depth and visual quality fairly, and enable parallel quiz generation batches"},{"hash":"9e6fd38","date":"2026-11-10 12:16","message":"fix(quiz): move renderQuizAuditModal before empty quiz return guard to fix TypeError"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1796883221",
-  buildTime: "2026-12-10T06:13:41",
+  version: "1.2.1796884634",
+  buildTime: "2026-12-10T06:37:14",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -38667,6 +38667,7 @@ window.AuthModal = function(props) {
   var [diocese, setDiocese] = React.useState("");
   var [governorate, setGovernorate] = React.useState("القاهرة");
   var [whatsapp, setWhatsapp] = React.useState("");
+  var [hasWhatsappConfirmed, setHasWhatsappConfirmed] = React.useState(false);
 
   var [isLoading, setIsLoading] = React.useState(false);
   var [pendingNotice, setPendingNotice] = React.useState(false);
@@ -38702,6 +38703,15 @@ window.AuthModal = function(props) {
 
       if (!cleanFullName || !cleanEmail || !cleanPassword || !cleanWhatsapp || !cleanChurch || !cleanDiocese || !cleanGov) {
         throw new Error("يرجى ملء جميع الحقول الإلزامية المطلوبة (بما في ذلك رقم الواتساب).");
+      }
+
+      var whatsappDigits = cleanWhatsapp.replace(/[^0-9]/g, "");
+      if (whatsappDigits.length < 8) {
+        throw new Error("يرجى إدخال رقم واتساب صحيح لا يقل عن 8 أرقام.");
+      }
+
+      if (!hasWhatsappConfirmed) {
+        throw new Error("يرجى التأشير على مربع التأكيد بأن رقم الهاتف مُفعّل عليه تطبيق واتساب لتصلك رسالة التفعيل.");
       }
 
       if (cleanPassword.length < 4) {
@@ -38828,6 +38838,7 @@ window.AuthModal = function(props) {
         window.NotificationService.notifyAdminNewUserRegistration(userData);
       }
 
+      setHasWhatsappConfirmed(false);
       setPendingNotice(true);
     } catch (err) {
       setErrorMsg(err.message || "حدث خطأ أثناء إرسال طلب الانضمام.");
@@ -39057,7 +39068,7 @@ window.AuthModal = function(props) {
           { className: "space-y-1.5" },
           React.createElement("h4", { className: "text-base font-bold text-slate-900 dark:text-white" }, "تم استلام طلب انضمامك بنجاح!"),
           React.createElement("p", { className: "text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto" },
-            "طلب انضمامك الآن قيد المراجعة والاعتماد من قِبل مشرف المنصة. ستتمكن من تسجيل الدخول وتصفح المحاضرات والكتب فور تفعيل حسابك."
+            "طلب انضمامك الآن قيد المراجعة والاعتماد من قِبل مشرف المنصة. ستصلك رسالة التفعيل وبيانات الدخول عبر تطبيق واتساب على الرقم الذي سجلته فور تفعيل حسابك."
           )
         ),
         React.createElement(
@@ -39243,10 +39254,38 @@ window.AuthModal = function(props) {
               required: true,
               value: whatsapp,
               onChange: function(e) { setWhatsapp(e.target.value); },
-              placeholder: "01xxxxxxxxx (للتواصل عبر واتساب)",
+              placeholder: "01xxxxxxxxx (رقم عليه واتساب)",
               dir: "ltr",
               className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white text-right"
             })
+          )
+        ),
+
+        // تنبيه ومربع تأكيد إلزامي أن الرقم عليه واتساب
+        React.createElement(
+          "div",
+          { className: "p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2" },
+          React.createElement(
+            "p",
+            { className: "text-[11px] text-emerald-900 dark:text-emerald-200 leading-relaxed font-medium" },
+            "💬 تنبيه مهم: يجب أن يكون رقم الهاتف المُدخل مُفعّلاً عليه تطبيق واتساب، لأن رسالة قبول الطلب وتفعيل الحساب وبيانات الدخول ستُرسل لك عليه." +
+              (governorate === "خارج مصر / مقيم بالخارج" ? " (للمقيمين بالخارج: يرجى كتابة رمز الدولة مع الرقم)." : "")
+          ),
+          React.createElement(
+            "label",
+            { className: "flex items-center gap-2 cursor-pointer select-none" },
+            React.createElement("input", {
+              type: "checkbox",
+              required: true,
+              checked: hasWhatsappConfirmed,
+              onChange: function(e) { setHasWhatsappConfirmed(e.target.checked); },
+              className: "w-4 h-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500 shrink-0 cursor-pointer"
+            }),
+            React.createElement(
+              "span",
+              { className: "text-xs font-bold text-emerald-950 dark:text-emerald-100" },
+              "أؤكد أن رقم الهاتف المُدخل مُفعّل عليه واتساب لاستلام رسالة التفعيل *"
+            )
           )
         ),
 
@@ -63054,6 +63093,8 @@ window.UsersManagementPage = function(props) {
   var [resetSuccessData, setResetSuccessData] = React.useState(null);
   var [isSendingResetEmail, setIsSendingResetEmail] = React.useState(false);
   var [resetEmailStatus, setResetEmailStatus] = React.useState("");
+  var [approvalSuccessData, setApprovalSuccessData] = React.useState(null);
+  var [approvingUserId, setApprovingUserId] = React.useState(null);
 
   var governoratesList = [
     "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية",
@@ -63271,20 +63312,99 @@ window.UsersManagementPage = function(props) {
     }
   }, [mainTab]);
 
+  var formatWhatsappNumber = function(rawPhone) {
+    if (!rawPhone) return "";
+    var digits = String(rawPhone).trim().replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (digits.indexOf("00") === 0) {
+      digits = digits.substring(2);
+    } else if (digits.indexOf("0") === 0) {
+      digits = "20" + digits.substring(1);
+    }
+    return digits;
+  };
+
+  var buildApprovalWhatsappData = function(user) {
+    if (!user) return null;
+    var phone = formatWhatsappNumber(user.whatsapp || user.phone);
+    var appUrl = window.location.origin + window.location.pathname;
+    var pwdText = user.password ? user.password : "التي قمت بإنشائها أثناء التسجيل";
+    var msg =
+      "سلام ونعمة، أهلاً بك معنا يا " + (user.fullName || "") + "،\n" +
+      "تمت الموافقة على طلب انضمامك وتفعيل حسابك بنجاح في منصة دراسة المشورة.\n\n" +
+      "بيانات الدخول الخاصة بك:\n" +
+      "📧 البريد الإلكتروني: " + (user.email || "") + "\n" +
+      "🔑 كلمة المرور: " + pwdText + "\n\n" +
+      "رابط المنصة:\n" + appUrl + "\n\n" +
+      "برجاء تثبيت التطبيق على الهاتف وتفعيل التنبيهات فور الدخول، حتى تصلك المحاضرات والإشعارات أولاً بأول.";
+    var url = phone ? ("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg)) : "";
+    return {
+      user: user,
+      phone: phone,
+      rawPhone: user.whatsapp || user.phone || "",
+      passwordText: pwdText,
+      message: msg,
+      url: url
+    };
+  };
+
   var handleUpdateStatus = async function(userId, newStatus) {
-    if (!window.db) return;
+    if (!window.db) return false;
     try {
       await window.db.collection("users").doc(userId).set({
         status: newStatus,
         reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
 
-      setUsers(users.map(function(u) {
-        if (u.id === userId) return Object.assign({}, u, { status: newStatus });
-        return u;
-      }));
+      setUsers(function(prev) {
+        return prev.map(function(u) {
+          if (u.id === userId) return Object.assign({}, u, { status: newStatus });
+          return u;
+        });
+      });
+      return true;
     } catch (e) {
       alert("حدث خطأ أثناء تعديل حالة الحساب: " + e.message);
+      return false;
+    }
+  };
+
+  var handleApproveAndNotify = async function(user) {
+    if (!user || !window.db) return;
+    var waData = buildApprovalWhatsappData(user);
+    var waWin = null;
+    if (waData && waData.url) {
+      try {
+        waWin = window.open("", "_blank");
+      } catch (e) {
+        waWin = null;
+      }
+    }
+
+    setApprovingUserId(user.id);
+    var ok = await handleUpdateStatus(user.id, "approved");
+    setApprovingUserId(null);
+
+    if (!ok) {
+      if (waWin && !waWin.closed) {
+        try { waWin.close(); } catch (e) {}
+      }
+      return;
+    }
+
+    if (waData) {
+      setApprovalSuccessData(waData);
+      if (waData.url) {
+        if (waWin && !waWin.closed) {
+          try {
+            waWin.location.href = waData.url;
+          } catch (e) {
+            window.open(waData.url, "_blank", "noopener,noreferrer");
+          }
+        } else {
+          window.open(waData.url, "_blank", "noopener,noreferrer");
+        }
+      }
     }
   };
 
@@ -63822,11 +63942,12 @@ window.UsersManagementPage = function(props) {
                 isPending && React.createElement(
                   "button",
                   {
-                    onClick: function() { handleUpdateStatus(u.id, "approved"); },
-                    className: "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1.5"
+                    onClick: function() { handleApproveAndNotify(u); },
+                    disabled: approvingUserId === u.id,
+                    className: "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
                   },
                   React.createElement("span", null, "✓"),
-                  React.createElement("span", null, "قبول واعتماد")
+                  React.createElement("span", null, approvingUserId === u.id ? "جاري الاعتماد..." : "قبول واعتماد")
                 ),
                 isPending && React.createElement(
                   "button",
@@ -64942,6 +65063,89 @@ window.UsersManagementPage = function(props) {
             { className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed" },
             resetEmailStatus
           )
+        )
+      )
+    ),
+
+    // نافذة تأكيد الاعتماد وإرسال رسالة الواتساب التلقائية للدارس
+    approvalSuccessData && React.createElement(
+      "div",
+      {
+        className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto",
+        onClick: function(e) { if (e.target === e.currentTarget) setApprovalSuccessData(null); }
+      },
+      React.createElement(
+        "div",
+        { className: "bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 my-auto" },
+        React.createElement(
+          "div",
+          { className: "flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3" },
+          React.createElement(
+            "div",
+            null,
+            React.createElement("h3", { className: "text-base font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2" },
+              React.createElement("span", null, "✅"),
+              React.createElement("span", null, "تم اعتماد وتفعيل الحساب بنجاح")
+            ),
+            React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5" },
+              (approvalSuccessData.user.fullName || "") + " • " + (approvalSuccessData.rawPhone || "بدون رقم مسجل")
+            )
+          ),
+          React.createElement("button", {
+            type: "button",
+            onClick: function() { setApprovalSuccessData(null); },
+            className: "text-slate-400 hover:text-slate-600 text-sm p-1"
+          }, "✕")
+        ),
+        React.createElement(
+          "div",
+          { className: "p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs" },
+          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
+            React.createElement("strong", null, "البريد الإلكتروني: "),
+            React.createElement("span", { dir: "ltr", className: "font-mono" }, approvalSuccessData.user.email || "—")
+          ),
+          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
+            React.createElement("strong", null, "كلمة المرور: "),
+            React.createElement("span", { dir: "ltr", className: "font-mono font-bold" }, approvalSuccessData.passwordText)
+          )
+        ),
+        approvalSuccessData.url ? React.createElement(
+          "a",
+          {
+            href: approvalSuccessData.url,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+          },
+          React.createElement("span", null, "💬"),
+          React.createElement("span", null, "فتح محادثة واتساب وإرسال رسالة التفعيل")
+        ) : React.createElement(
+          "div",
+          { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-800" },
+          "⚠️ لا يوجد رقم واتساب مسجل لهذا الحساب. يمكنك نسخ نص الرسالة بالأسفل."
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(approvalSuccessData.message);
+                alert("تم نسخ نص رسالة التفعيل إلى الحافظة! ✓");
+              }
+            },
+            className: "w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
+          },
+          "📋 نسخ نص رسالة التفعيل"
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { setApprovalSuccessData(null); },
+            className: "w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold"
+          },
+          "إغلاق"
         )
       )
     )

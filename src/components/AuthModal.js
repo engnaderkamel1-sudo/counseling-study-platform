@@ -53,6 +53,7 @@ window.AuthModal = function(props) {
   var [diocese, setDiocese] = React.useState("");
   var [governorate, setGovernorate] = React.useState("القاهرة");
   var [whatsapp, setWhatsapp] = React.useState("");
+  var [hasWhatsappConfirmed, setHasWhatsappConfirmed] = React.useState(false);
 
   var [isLoading, setIsLoading] = React.useState(false);
   var [pendingNotice, setPendingNotice] = React.useState(false);
@@ -88,6 +89,15 @@ window.AuthModal = function(props) {
 
       if (!cleanFullName || !cleanEmail || !cleanPassword || !cleanWhatsapp || !cleanChurch || !cleanDiocese || !cleanGov) {
         throw new Error("يرجى ملء جميع الحقول الإلزامية المطلوبة (بما في ذلك رقم الواتساب).");
+      }
+
+      var whatsappDigits = cleanWhatsapp.replace(/[^0-9]/g, "");
+      if (whatsappDigits.length < 8) {
+        throw new Error("يرجى إدخال رقم واتساب صحيح لا يقل عن 8 أرقام.");
+      }
+
+      if (!hasWhatsappConfirmed) {
+        throw new Error("يرجى التأشير على مربع التأكيد بأن رقم الهاتف مُفعّل عليه تطبيق واتساب لتصلك رسالة التفعيل.");
       }
 
       if (cleanPassword.length < 4) {
@@ -214,6 +224,7 @@ window.AuthModal = function(props) {
         window.NotificationService.notifyAdminNewUserRegistration(userData);
       }
 
+      setHasWhatsappConfirmed(false);
       setPendingNotice(true);
     } catch (err) {
       setErrorMsg(err.message || "حدث خطأ أثناء إرسال طلب الانضمام.");
@@ -443,7 +454,7 @@ window.AuthModal = function(props) {
           { className: "space-y-1.5" },
           React.createElement("h4", { className: "text-base font-bold text-slate-900 dark:text-white" }, "تم استلام طلب انضمامك بنجاح!"),
           React.createElement("p", { className: "text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto" },
-            "طلب انضمامك الآن قيد المراجعة والاعتماد من قِبل مشرف المنصة. ستتمكن من تسجيل الدخول وتصفح المحاضرات والكتب فور تفعيل حسابك."
+            "طلب انضمامك الآن قيد المراجعة والاعتماد من قِبل مشرف المنصة. ستصلك رسالة التفعيل وبيانات الدخول عبر تطبيق واتساب على الرقم الذي سجلته فور تفعيل حسابك."
           )
         ),
         React.createElement(
@@ -629,10 +640,38 @@ window.AuthModal = function(props) {
               required: true,
               value: whatsapp,
               onChange: function(e) { setWhatsapp(e.target.value); },
-              placeholder: "01xxxxxxxxx (للتواصل عبر واتساب)",
+              placeholder: "01xxxxxxxxx (رقم عليه واتساب)",
               dir: "ltr",
               className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white text-right"
             })
+          )
+        ),
+
+        // تنبيه ومربع تأكيد إلزامي أن الرقم عليه واتساب
+        React.createElement(
+          "div",
+          { className: "p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-2" },
+          React.createElement(
+            "p",
+            { className: "text-[11px] text-emerald-900 dark:text-emerald-200 leading-relaxed font-medium" },
+            "💬 تنبيه مهم: يجب أن يكون رقم الهاتف المُدخل مُفعّلاً عليه تطبيق واتساب، لأن رسالة قبول الطلب وتفعيل الحساب وبيانات الدخول ستُرسل لك عليه." +
+              (governorate === "خارج مصر / مقيم بالخارج" ? " (للمقيمين بالخارج: يرجى كتابة رمز الدولة مع الرقم)." : "")
+          ),
+          React.createElement(
+            "label",
+            { className: "flex items-center gap-2 cursor-pointer select-none" },
+            React.createElement("input", {
+              type: "checkbox",
+              required: true,
+              checked: hasWhatsappConfirmed,
+              onChange: function(e) { setHasWhatsappConfirmed(e.target.checked); },
+              className: "w-4 h-4 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500 shrink-0 cursor-pointer"
+            }),
+            React.createElement(
+              "span",
+              { className: "text-xs font-bold text-emerald-950 dark:text-emerald-100" },
+              "أؤكد أن رقم الهاتف المُدخل مُفعّل عليه واتساب لاستلام رسالة التفعيل *"
+            )
           )
         ),
 

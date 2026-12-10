@@ -49,6 +49,8 @@ window.UsersManagementPage = function(props) {
   var [resetSuccessData, setResetSuccessData] = React.useState(null);
   var [isSendingResetEmail, setIsSendingResetEmail] = React.useState(false);
   var [resetEmailStatus, setResetEmailStatus] = React.useState("");
+  var [approvalSuccessData, setApprovalSuccessData] = React.useState(null);
+  var [approvingUserId, setApprovingUserId] = React.useState(null);
 
   var governoratesList = [
     "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية",
@@ -266,20 +268,99 @@ window.UsersManagementPage = function(props) {
     }
   }, [mainTab]);
 
+  var formatWhatsappNumber = function(rawPhone) {
+    if (!rawPhone) return "";
+    var digits = String(rawPhone).trim().replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (digits.indexOf("00") === 0) {
+      digits = digits.substring(2);
+    } else if (digits.indexOf("0") === 0) {
+      digits = "20" + digits.substring(1);
+    }
+    return digits;
+  };
+
+  var buildApprovalWhatsappData = function(user) {
+    if (!user) return null;
+    var phone = formatWhatsappNumber(user.whatsapp || user.phone);
+    var appUrl = window.location.origin + window.location.pathname;
+    var pwdText = user.password ? user.password : "التي قمت بإنشائها أثناء التسجيل";
+    var msg =
+      "سلام ونعمة، أهلاً بك معنا يا " + (user.fullName || "") + "،\n" +
+      "تمت الموافقة على طلب انضمامك وتفعيل حسابك بنجاح في منصة دراسة المشورة.\n\n" +
+      "بيانات الدخول الخاصة بك:\n" +
+      "📧 البريد الإلكتروني: " + (user.email || "") + "\n" +
+      "🔑 كلمة المرور: " + pwdText + "\n\n" +
+      "رابط المنصة:\n" + appUrl + "\n\n" +
+      "برجاء تثبيت التطبيق على الهاتف وتفعيل التنبيهات فور الدخول، حتى تصلك المحاضرات والإشعارات أولاً بأول.";
+    var url = phone ? ("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg)) : "";
+    return {
+      user: user,
+      phone: phone,
+      rawPhone: user.whatsapp || user.phone || "",
+      passwordText: pwdText,
+      message: msg,
+      url: url
+    };
+  };
+
   var handleUpdateStatus = async function(userId, newStatus) {
-    if (!window.db) return;
+    if (!window.db) return false;
     try {
       await window.db.collection("users").doc(userId).set({
         status: newStatus,
         reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
 
-      setUsers(users.map(function(u) {
-        if (u.id === userId) return Object.assign({}, u, { status: newStatus });
-        return u;
-      }));
+      setUsers(function(prev) {
+        return prev.map(function(u) {
+          if (u.id === userId) return Object.assign({}, u, { status: newStatus });
+          return u;
+        });
+      });
+      return true;
     } catch (e) {
       alert("حدث خطأ أثناء تعديل حالة الحساب: " + e.message);
+      return false;
+    }
+  };
+
+  var handleApproveAndNotify = async function(user) {
+    if (!user || !window.db) return;
+    var waData = buildApprovalWhatsappData(user);
+    var waWin = null;
+    if (waData && waData.url) {
+      try {
+        waWin = window.open("", "_blank");
+      } catch (e) {
+        waWin = null;
+      }
+    }
+
+    setApprovingUserId(user.id);
+    var ok = await handleUpdateStatus(user.id, "approved");
+    setApprovingUserId(null);
+
+    if (!ok) {
+      if (waWin && !waWin.closed) {
+        try { waWin.close(); } catch (e) {}
+      }
+      return;
+    }
+
+    if (waData) {
+      setApprovalSuccessData(waData);
+      if (waData.url) {
+        if (waWin && !waWin.closed) {
+          try {
+            waWin.location.href = waData.url;
+          } catch (e) {
+            window.open(waData.url, "_blank", "noopener,noreferrer");
+          }
+        } else {
+          window.open(waData.url, "_blank", "noopener,noreferrer");
+        }
+      }
     }
   };
 
@@ -817,11 +898,12 @@ window.UsersManagementPage = function(props) {
                 isPending && React.createElement(
                   "button",
                   {
-                    onClick: function() { handleUpdateStatus(u.id, "approved"); },
-                    className: "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95 flex items-center gap-1.5"
+                    onClick: function() { handleApproveAndNotify(u); },
+                    disabled: approvingUserId === u.id,
+                    className: "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95 disabled:opacity-50 flex items-center gap-1.5"
                   },
                   React.createElement("span", null, "✓"),
-                  React.createElement("span", null, "قبول واعتماد")
+                  React.createElement("span", null, approvingUserId === u.id ? "جاري الاعتماد..." : "قبول واعتماد")
                 ),
                 isPending && React.createElement(
                   "button",
@@ -1937,6 +2019,89 @@ window.UsersManagementPage = function(props) {
             { className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed" },
             resetEmailStatus
           )
+        )
+      )
+    ),
+
+    // نافذة تأكيد الاعتماد وإرسال رسالة الواتساب التلقائية للدارس
+    approvalSuccessData && React.createElement(
+      "div",
+      {
+        className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto",
+        onClick: function(e) { if (e.target === e.currentTarget) setApprovalSuccessData(null); }
+      },
+      React.createElement(
+        "div",
+        { className: "bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 my-auto" },
+        React.createElement(
+          "div",
+          { className: "flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3" },
+          React.createElement(
+            "div",
+            null,
+            React.createElement("h3", { className: "text-base font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2" },
+              React.createElement("span", null, "✅"),
+              React.createElement("span", null, "تم اعتماد وتفعيل الحساب بنجاح")
+            ),
+            React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5" },
+              (approvalSuccessData.user.fullName || "") + " • " + (approvalSuccessData.rawPhone || "بدون رقم مسجل")
+            )
+          ),
+          React.createElement("button", {
+            type: "button",
+            onClick: function() { setApprovalSuccessData(null); },
+            className: "text-slate-400 hover:text-slate-600 text-sm p-1"
+          }, "✕")
+        ),
+        React.createElement(
+          "div",
+          { className: "p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs" },
+          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
+            React.createElement("strong", null, "البريد الإلكتروني: "),
+            React.createElement("span", { dir: "ltr", className: "font-mono" }, approvalSuccessData.user.email || "—")
+          ),
+          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
+            React.createElement("strong", null, "كلمة المرور: "),
+            React.createElement("span", { dir: "ltr", className: "font-mono font-bold" }, approvalSuccessData.passwordText)
+          )
+        ),
+        approvalSuccessData.url ? React.createElement(
+          "a",
+          {
+            href: approvalSuccessData.url,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+          },
+          React.createElement("span", null, "💬"),
+          React.createElement("span", null, "فتح محادثة واتساب وإرسال رسالة التفعيل")
+        ) : React.createElement(
+          "div",
+          { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-800" },
+          "⚠️ لا يوجد رقم واتساب مسجل لهذا الحساب. يمكنك نسخ نص الرسالة بالأسفل."
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(approvalSuccessData.message);
+                alert("تم نسخ نص رسالة التفعيل إلى الحافظة! ✓");
+              }
+            },
+            className: "w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
+          },
+          "📋 نسخ نص رسالة التفعيل"
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { setApprovalSuccessData(null); },
+            className: "w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold"
+          },
+          "إغلاق"
         )
       )
     )
