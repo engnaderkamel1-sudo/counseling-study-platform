@@ -28,6 +28,7 @@ window.UsersManagementPage = function(props) {
   var isMountedRef = React.useRef(true);
   var [searchQuery, setSearchQuery] = React.useState("");
   var [activeFilter, setActiveFilter] = React.useState("all"); // "pending", "approved", "rejected", "all"
+  var [approvalSortBy, setApprovalSortBy] = React.useState("recent"); // "recent", "oldest", "approved_recent"
 
   // نافذة إضافة دارس يدوياً ومعتمد فوراً
   var [showManualAddModal, setShowManualAddModal] = React.useState(false);
@@ -106,10 +107,12 @@ window.UsersManagementPage = function(props) {
 
     var hasDelivered = false; // منع استبدال البيانات الحقيقية بقائمة فارغة لاحقاً
     var sortUsersList = function(list) {
+      var getTs = function(v) {
+        var d = window.APP_UTILS && window.APP_UTILS.parseTimestampDate ? window.APP_UTILS.parseTimestampDate(v) : null;
+        return d ? d.getTime() : 0;
+      };
       list.sort(function(a, b) {
-        var tA = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
-        var tB = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
-        return tB - tA;
+        return getTs(b.createdAt) - getTs(a.createdAt);
       });
       return list;
     };
@@ -307,14 +310,28 @@ window.UsersManagementPage = function(props) {
   var handleUpdateStatus = async function(userId, newStatus) {
     if (!window.db) return false;
     try {
-      await window.db.collection("users").doc(userId).set({
+      var targetUser = users.find(function(u) { return u.id === userId; });
+      var updatePayload = {
         status: newStatus,
         reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
+      };
+      var shouldSetApprovedAt = (newStatus === "approved" && (!targetUser || !targetUser.approvedAt));
+      if (shouldSetApprovedAt) {
+        updatePayload.approvedAt = firebase.firestore.FieldValue.serverTimestamp();
+      }
 
+      await window.db.collection("users").doc(userId).set(updatePayload, { merge: true });
+
+      var nowIso = new Date().toISOString();
       setUsers(function(prev) {
         return prev.map(function(u) {
-          if (u.id === userId) return Object.assign({}, u, { status: newStatus });
+          if (u.id === userId) {
+            var patch = { status: newStatus, reviewedAt: nowIso };
+            if (newStatus === "approved" && !u.approvedAt) {
+              patch.approvedAt = nowIso;
+            }
+            return Object.assign({}, u, patch);
+          }
           return u;
         });
       });
@@ -482,6 +499,7 @@ window.UsersManagementPage = function(props) {
       var cleanEmail = manualEmail.trim().toLowerCase();
       var cleanDocId = "user_" + cleanEmail.replace(/[^a-zA-Z0-9]/g, "_");
 
+      var nowIso = new Date().toISOString();
       var newUserData = {
         id: cleanDocId,
         fullName: manualFullName.trim(),
@@ -497,12 +515,19 @@ window.UsersManagementPage = function(props) {
         role: "student",
         status: "approved", // معتمد فوراً بواسطة المشرف
         createdByAdmin: true,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        reviewedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
       await window.db.collection("users").doc(cleanDocId).set(newUserData, { merge: true });
 
-      setUsers([newUserData].concat(users));
+      var localUserCopy = Object.assign({}, newUserData, {
+        createdAt: nowIso,
+        approvedAt: nowIso,
+        reviewedAt: nowIso
+      });
+      setUsers([localUserCopy].concat(users));
       alert("تم إنشاء حساب الدارس وتفعيله بنجاح! يمكنه تسجيل الدخول فوراً بالبريد وكلمة المرور.");
       setShowManualAddModal(false);
       setManualFullName("");
@@ -524,19 +549,11 @@ window.UsersManagementPage = function(props) {
 
   // حساب الدارسين النشطين والمتواجدين الآن (خلال آخر 5 دقائق)
   var onlineUsers = approvedUsers.filter(function(u) {
-    var lastActiveDate = null;
-    if (u.lastActiveAt && typeof u.lastActiveAt.toDate === "function") {
-      lastActiveDate = u.lastActiveAt.toDate();
-    } else if (u.lastActiveAt && typeof u.lastActiveAt.seconds === "number") {
-      lastActiveDate = new Date(u.lastActiveAt.seconds * 1000);
-    } else if (u.lastActiveClient) {
-      lastActiveDate = new Date(u.lastActiveClient);
-    } else if (u.lastLoginAt && typeof u.lastLoginAt.toDate === "function") {
-      lastActiveDate = u.lastLoginAt.toDate();
-    } else if (u.lastLoginAt && typeof u.lastLoginAt.seconds === "number") {
-      lastActiveDate = new Date(u.lastLoginAt.seconds * 1000);
-    }
-    if (!lastActiveDate || isNaN(lastActiveDate.getTime())) return false;
+    var parseDate = window.APP_UTILS && window.APP_UTILS.parseTimestampDate;
+    var lastActiveDate = parseDate
+      ? (parseDate(u.lastActiveAt) || parseDate(u.lastActiveClient) || parseDate(u.lastLoginAt))
+      : null;
+    if (!lastActiveDate) return false;
     var diffMs = Date.now() - lastActiveDate.getTime();
     return diffMs <= 5 * 60 * 1000; // نشط خلال الـ 5 دقائق الماضية
   });
@@ -572,6 +589,23 @@ window.UsersManagementPage = function(props) {
       return matchName || matchEmail || matchPhone || matchChurch || matchDiocese || matchGov;
     }
     return true;
+  }).slice().sort(function(a, b) {
+    var getMeta = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
+      ? function(u) { return window.APP_UTILS.getUserMembershipDates(u); }
+      : function() { return { joinTimestampMs: 0, registeredTimestampMs: 0, approvedTimestampMs: 0 }; };
+    var mA = getMeta(a);
+    var mB = getMeta(b);
+    if (approvalSortBy === "oldest") {
+      var tA = mA.joinTimestampMs || Number.MAX_SAFE_INTEGER;
+      var tB = mB.joinTimestampMs || Number.MAX_SAFE_INTEGER;
+      return tA - tB;
+    }
+    if (approvalSortBy === "approved_recent") {
+      var apA = mA.approvedTimestampMs || mA.registeredTimestampMs || 0;
+      var apB = mB.approvedTimestampMs || mB.registeredTimestampMs || 0;
+      return apB - apA;
+    }
+    return (mB.registeredTimestampMs || 0) - (mA.registeredTimestampMs || 0);
   });
 
   if (!currentUser || currentUser.role !== "admin") {
@@ -783,19 +817,58 @@ window.UsersManagementPage = function(props) {
       null,
       React.createElement(
         "div",
-        { className: "bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3 shadow-2xs" },
-        React.createElement("span", { className: "text-slate-400 text-sm" }, "🔍"),
-        React.createElement("input", {
-          type: "text",
-          value: searchQuery,
-          onChange: function(e) { setSearchQuery(e.target.value); },
-          placeholder: "بحث باسم الدارس، الكنيسة، الإيبارشية، المحافظة، أو الإيميل...",
-          className: "flex-1 bg-transparent border-none text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
-        }),
-        searchQuery && React.createElement(
-          "button",
-          { onClick: function() { setSearchQuery(""); }, className: "text-xs text-slate-400 hover:text-slate-600 px-2" },
-          "مسح"
+        { className: "bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-2xs" },
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-3 flex-1" },
+          React.createElement("span", { className: "text-slate-400 text-sm" }, "🔍"),
+          React.createElement("input", {
+            type: "text",
+            value: searchQuery,
+            onChange: function(e) { setSearchQuery(e.target.value); },
+            placeholder: "بحث باسم الدارس، الكنيسة، الإيبارشية، المحافظة، أو الإيميل...",
+            className: "flex-1 bg-transparent border-none text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+          }),
+          searchQuery && React.createElement(
+            "button",
+            { onClick: function() { setSearchQuery(""); }, className: "text-xs text-slate-400 hover:text-slate-600 px-2" },
+            "مسح"
+          )
+        ),
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-1.5 flex-wrap border-t md:border-t-0 md:border-r border-slate-100 dark:border-slate-800 pt-2.5 md:pt-0 md:pr-3" },
+          React.createElement("span", { className: "text-[11px] text-slate-400 font-bold ml-1" }, "ترتيب:"),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setApprovalSortBy("recent"); },
+              className: "px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all " +
+                (approvalSortBy === "recent" ? "bg-slate-900 text-white dark:bg-emerald-600 shadow-2xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200")
+            },
+            "🆕 الأحدث تسجيلاً"
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setApprovalSortBy("approved_recent"); },
+              className: "px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all " +
+                (approvalSortBy === "approved_recent" ? "bg-emerald-600 text-white shadow-2xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200")
+            },
+            "✅ الأحدث موافقة"
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setApprovalSortBy("oldest"); },
+              className: "px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all " +
+                (approvalSortBy === "oldest" ? "bg-indigo-600 text-white shadow-2xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200")
+            },
+            "📅 الأقدم التحاقاً"
+          )
         )
       ),
 
@@ -967,12 +1040,11 @@ window.UsersManagementPage = function(props) {
             ),
 
             (function() {
-              var lastLoginDate = null;
-              if (u.lastLoginAt && typeof u.lastLoginAt.toDate === "function") {
-                lastLoginDate = u.lastLoginAt.toDate();
-              } else if (u.lastLoginAt) {
-                lastLoginDate = new Date(u.lastLoginAt);
-              }
+              var parseDate = window.APP_UTILS && window.APP_UTILS.parseTimestampDate;
+              var lastLoginDate = parseDate ? parseDate(u.lastLoginAt) : null;
+              var membership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
+                ? window.APP_UTILS.getUserMembershipDates(u)
+                : { registeredText: "", approvedText: "", tenureText: "" };
 
               var isOnlineNow = false;
               var lastSeenStr = "لم يسجل دخول بعد";
@@ -1004,7 +1076,7 @@ window.UsersManagementPage = function(props) {
                 { className: "flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-400 pt-1.5 gap-2 border-t border-slate-50 dark:border-slate-800/50" },
                 React.createElement(
                   "div",
-                  { className: "flex items-center gap-3 flex-wrap" },
+                  { className: "flex items-center gap-2.5 flex-wrap" },
                   // شارة التواجد والنشاط
                   React.createElement(
                     "span",
@@ -1030,8 +1102,25 @@ window.UsersManagementPage = function(props) {
                     { className: "text-slate-600 dark:text-slate-300 font-semibold flex items-center gap-1" },
                     "📍 " + u.lastLoginCountry + (u.lastDevice ? " (" + u.lastDevice + ")" : "")
                   ),
-                  React.createElement("span", { className: "text-slate-400" },
-                    "تاريخ التسجيل: " + (u.createdAt && u.createdAt.toDate ? u.createdAt.toDate().toLocaleDateString("ar-EG") : "حديثاً")
+                  membership.tenureText && React.createElement(
+                    "span",
+                    {
+                      className: "px-2 py-0.5 rounded-md font-bold flex items-center gap-1 " +
+                        (isApproved
+                          ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300")
+                    },
+                    isApproved ? "🗓️ في التطبيق: " + membership.tenureText : "⏳ منذ الطلب: " + membership.tenureText
+                  ),
+                  membership.registeredText && React.createElement(
+                    "span",
+                    { className: "text-slate-500 dark:text-slate-400 font-medium" },
+                    "📅 التسجيل: " + membership.registeredText
+                  ),
+                  isApproved && membership.approvedText && React.createElement(
+                    "span",
+                    { className: "text-emerald-700 dark:text-emerald-400 font-semibold" },
+                    "✅ الموافقة: " + membership.approvedText
                   )
                 ),
                 React.createElement("span", { className: "font-mono text-[10px] text-slate-400 self-end sm:self-center" },
@@ -1055,6 +1144,8 @@ window.UsersManagementPage = function(props) {
       var avgMinutes = activeWithTime.length > 0 ? Math.round(totalMinutesSum / activeWithTime.length) : 0;
 
       // 2. فرز وترتيب الدارسين حسب الاختيار
+      var parseTs = window.APP_UTILS && window.APP_UTILS.parseTimestampDate;
+      var getMembership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates;
       var sortedUsers = approvedUsers.slice().sort(function(a, b) {
         if (analyticsSortBy === "minutes") {
           var minA = a.totalMinutes || 0;
@@ -1067,9 +1158,17 @@ window.UsersManagementPage = function(props) {
           if (vB !== vA) return vB - vA;
           return (b.totalMinutes || 0) - (a.totalMinutes || 0);
         } else if (analyticsSortBy === "recent") {
-          var tA = a.lastActiveAt && a.lastActiveAt.seconds ? a.lastActiveAt.seconds : (a.lastLoginAt && a.lastLoginAt.seconds ? a.lastLoginAt.seconds : 0);
-          var tB = b.lastActiveAt && b.lastActiveAt.seconds ? b.lastActiveAt.seconds : (b.lastLoginAt && b.lastLoginAt.seconds ? b.lastLoginAt.seconds : 0);
-          return tB - tA;
+          var dA = parseTs ? (parseTs(a.lastActiveAt) || parseTs(a.lastActiveClient) || parseTs(a.lastLoginAt)) : null;
+          var dB = parseTs ? (parseTs(b.lastActiveAt) || parseTs(b.lastActiveClient) || parseTs(b.lastLoginAt)) : null;
+          return (dB ? dB.getTime() : 0) - (dA ? dA.getTime() : 0);
+        } else if (analyticsSortBy === "oldest_joined") {
+          var jA = getMembership ? (getMembership(a).joinTimestampMs || Number.MAX_SAFE_INTEGER) : 0;
+          var jB = getMembership ? (getMembership(b).joinTimestampMs || Number.MAX_SAFE_INTEGER) : 0;
+          return jA - jB;
+        } else if (analyticsSortBy === "newest_joined") {
+          var nA = getMembership ? (getMembership(a).joinTimestampMs || 0) : 0;
+          var nB = getMembership ? (getMembership(b).joinTimestampMs || 0) : 0;
+          return nB - nA;
         } else if (analyticsSortBy === "name") {
           return (a.fullName || "").localeCompare(b.fullName || "", "ar");
         }
@@ -1251,6 +1350,26 @@ window.UsersManagementPage = function(props) {
                   (analyticsSortBy === "recent" ? "bg-slate-900 text-white dark:bg-slate-700 shadow-2xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200")
               },
               "🟢 الأحدث نشاطاً"
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setAnalyticsSortBy("oldest_joined"); },
+                className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all " +
+                  (analyticsSortBy === "oldest_joined" ? "bg-amber-600 text-white shadow-2xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200")
+              },
+              "📅 الأقدم التحاقاً"
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setAnalyticsSortBy("newest_joined"); },
+                className: "px-3 py-1.5 rounded-xl text-xs font-bold transition-all " +
+                  (analyticsSortBy === "newest_joined" ? "bg-teal-600 text-white shadow-2xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200")
+              },
+              "🆕 الأحدث التحاقاً"
             )
           )
         ),
@@ -1271,10 +1390,12 @@ window.UsersManagementPage = function(props) {
 
             var progressPct = maxMinutes > 0 ? Math.min(100, Math.round(((u.totalMinutes || 0) / maxMinutes) * 100)) : 0;
 
-            var lastActiveDate = null;
-            if (u.lastActiveAt && typeof u.lastActiveAt.toDate === "function") lastActiveDate = u.lastActiveAt.toDate();
-            else if (u.lastActiveClient) lastActiveDate = new Date(u.lastActiveClient);
-            else if (u.lastLoginAt && typeof u.lastLoginAt.toDate === "function") lastActiveDate = u.lastLoginAt.toDate();
+            var lastActiveDate = parseTs
+              ? (parseTs(u.lastActiveAt) || parseTs(u.lastActiveClient) || parseTs(u.lastLoginAt))
+              : null;
+            var membership = getMembership
+              ? getMembership(u)
+              : { registeredText: "", approvedText: "", tenureText: "" };
 
             var statusText = "لم يسجل دخول بعد";
             var isOnlineNow = false;
@@ -1391,7 +1512,7 @@ window.UsersManagementPage = function(props) {
 
               React.createElement(
                 "div",
-                { className: "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs" },
+                { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/60 text-xs" },
                 React.createElement(
                   "div",
                   { className: "bg-indigo-50/60 dark:bg-indigo-950/20 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-950/40 space-y-0.5" },
@@ -1406,13 +1527,24 @@ window.UsersManagementPage = function(props) {
                 ),
                 React.createElement(
                   "div",
+                  { className: "bg-amber-50/60 dark:bg-amber-950/20 p-2.5 rounded-xl border border-amber-100 dark:border-amber-950/40 space-y-0.5" },
+                  React.createElement("span", { className: "text-[10px] text-amber-700 dark:text-amber-400 font-bold block" }, "في التطبيق"),
+                  React.createElement("span", { className: "text-sm font-black text-slate-900 dark:text-white block truncate" }, "🗓️ " + (membership.tenureText || "—")),
+                  (membership.approvedText || membership.registeredText) && React.createElement(
+                    "span",
+                    { className: "text-[10px] text-slate-500 dark:text-slate-400 block truncate" },
+                    membership.approvedText ? ("الموافقة: " + membership.approvedText) : ("التسجيل: " + membership.registeredText)
+                  )
+                ),
+                React.createElement(
+                  "div",
                   { className: "bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 space-y-0.5" },
                   React.createElement("span", { className: "text-[10px] text-slate-500 dark:text-slate-400 font-bold block" }, "مدة آخر جلسة"),
                   React.createElement("span", { className: "text-sm font-bold text-slate-700 dark:text-slate-300" }, (u.lastSessionMinutes ? (u.lastSessionMinutes + " دقيقة") : "—"))
                 ),
                 React.createElement(
                   "div",
-                  { className: "bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 space-y-0.5" },
+                  { className: "bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 space-y-0.5 col-span-2 sm:col-span-1" },
                   React.createElement("span", { className: "text-[10px] text-slate-500 dark:text-slate-400 font-bold block" }, "الجهاز وموقع الدخول"),
                   React.createElement("span", { className: "text-xs font-semibold text-slate-600 dark:text-slate-300 truncate block", title: u.lastLoginCountry || "" },
                     (u.lastDevice ? (u.lastDevice + " • ") : "") + (u.lastLoginCountry || "—")

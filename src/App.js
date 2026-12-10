@@ -845,7 +845,10 @@ function App() {
           }
 
           if (uData.status === "approved") {
-            if (currentUser.status !== "approved" || currentUser.password !== uData.password) {
+            var needsDatesSync = (!currentUser.approvedAt && uData.approvedAt) ||
+              (!currentUser.reviewedAt && uData.reviewedAt) ||
+              (!currentUser.createdAt && uData.createdAt);
+            if (currentUser.status !== "approved" || currentUser.password !== uData.password || needsDatesSync) {
               var merged = Object.assign({}, currentUser, uData);
               utils.setLocal("counsel_current_user", merged);
               setCurrentUser(merged);

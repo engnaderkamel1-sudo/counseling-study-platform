@@ -100,41 +100,56 @@ window.AccountProfileModal = function(props) {
       ),
 
       // تفاصيل الحساب
-      React.createElement(
-        "div",
-        { className: "space-y-2" },
-        renderInfoRow("📧", "البريد الإلكتروني", currentUser.email, "ltr"),
-        currentUser.studyType && renderInfoRow("📚", "البرنامج الدراسي", currentUser.studyType + (currentUser.studyYear ? (" • " + currentUser.studyYear) : "")),
-        currentUser.church && currentUser.church !== "غير محدد" && renderInfoRow("⛪", "الكنيسة", currentUser.church),
-        currentUser.diocese && currentUser.diocese !== "غير محدد" && renderInfoRow("📍", "الإيبارشية", currentUser.diocese),
-        currentUser.governorate && renderInfoRow("🗺️", "المحافظة", currentUser.governorate),
-
-        // حالة إشعارات هذا الجهاز
-        React.createElement(
+      (function() {
+        var membership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
+          ? window.APP_UTILS.getUserMembershipDates(currentUser)
+          : null;
+        var joinDateVal = "";
+        if (membership) {
+          var dateStr = membership.approvedText || membership.registeredText;
+          if (dateStr) {
+            joinDateVal = dateStr + (membership.tenureText ? (" (" + membership.tenureText + ")") : "");
+          } else if (membership.tenureText) {
+            joinDateVal = membership.tenureText;
+          }
+        }
+        return React.createElement(
           "div",
-          { className: "flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs" },
+          { className: "space-y-2" },
+          renderInfoRow("📧", "البريد الإلكتروني", currentUser.email, "ltr"),
+          joinDateVal && renderInfoRow("🗓️", isAdmin ? "تاريخ الانضمام" : "تاريخ اعتماد الحساب", joinDateVal),
+          currentUser.studyType && renderInfoRow("📚", "البرنامج الدراسي", currentUser.studyType + (currentUser.studyYear ? (" • " + currentUser.studyYear) : "")),
+          currentUser.church && currentUser.church !== "غير محدد" && renderInfoRow("⛪", "الكنيسة", currentUser.church),
+          currentUser.diocese && currentUser.diocese !== "غير محدد" && renderInfoRow("📍", "الإيبارشية", currentUser.diocese),
+          currentUser.governorate && renderInfoRow("🗺️", "المحافظة", currentUser.governorate),
+
+          // حالة إشعارات هذا الجهاز
           React.createElement(
-            "span",
-            { className: "flex items-center gap-2 text-slate-500 dark:text-slate-400 font-semibold" },
-            React.createElement("span", null, "🔔"),
-            React.createElement("span", null, "إشعارات هذا الجهاز")
-          ),
-          hasNotificationPermission
-            ? React.createElement("span", { className: "font-bold text-emerald-600 dark:text-emerald-400" }, "مفعّلة ✓")
-            : React.createElement(
-                "button",
-                {
-                  type: "button",
-                  onClick: function() {
-                    onClose();
-                    if (onToggleNotification) onToggleNotification();
+            "div",
+            { className: "flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs" },
+            React.createElement(
+              "span",
+              { className: "flex items-center gap-2 text-slate-500 dark:text-slate-400 font-semibold" },
+              React.createElement("span", null, "🔔"),
+              React.createElement("span", null, "إشعارات هذا الجهاز")
+            ),
+            hasNotificationPermission
+              ? React.createElement("span", { className: "font-bold text-emerald-600 dark:text-emerald-400" }, "مفعّلة ✓")
+              : React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() {
+                      onClose();
+                      if (onToggleNotification) onToggleNotification();
+                    },
+                    className: "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer transition"
                   },
-                  className: "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] cursor-pointer transition"
-                },
-                "تفعيل الآن"
-              )
-        )
-      ),
+                  "تفعيل الآن"
+                )
+          )
+        );
+      })(),
 
       // زر تقييم المنصة وتحديث الرأي
       onOpenAppRating && React.createElement(

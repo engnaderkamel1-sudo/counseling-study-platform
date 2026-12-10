@@ -1220,6 +1220,125 @@ window.APP_UTILS = window.utils = {
     } else {
       this.downloadCalendarIcs(lecture);
     }
+  },
+
+  // تحويل أي صيغة تاريخ (Firestore Timestamp أو REST أو ISO أو رقم) إلى كائن Date صالح
+  parseTimestampDate: function(val) {
+    if (!val) return null;
+    if (val instanceof Date) return isNaN(val.getTime()) ? null : val;
+    if (typeof val.toDate === "function") {
+      try {
+        var dFn = val.toDate();
+        return (dFn instanceof Date && !isNaN(dFn.getTime())) ? dFn : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    if (typeof val === "object") {
+      if (typeof val.seconds === "number") return new Date(val.seconds * 1000);
+      if (typeof val._seconds === "number") return new Date(val._seconds * 1000);
+      if (val.timestampValue) {
+        var dTv = new Date(val.timestampValue);
+        return isNaN(dTv.getTime()) ? null : dTv;
+      }
+      return null;
+    }
+    if (typeof val === "number" || typeof val === "string") {
+      var dRaw = new Date(val);
+      return isNaN(dRaw.getTime()) ? null : dRaw;
+    }
+    return null;
+  },
+
+  // تنسيق التاريخ بالعربية بشكل واضح ومقروء
+  formatArabicDate: function(val) {
+    var d = this.parseTimestampDate(val);
+    if (!d) return "";
+    try {
+      return d.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
+    } catch (e) {
+      return d.toLocaleDateString("ar-EG");
+    }
+  },
+
+  // حساب المدة المنقضية منذ تاريخ معين بصيغة عربية دقيقة
+  formatArabicTenure: function(val) {
+    var d = this.parseTimestampDate(val);
+    if (!d) return "";
+    var now = new Date();
+    if (now.getTime() <= d.getTime()) return "منذ اليوم";
+
+    var years = now.getFullYear() - d.getFullYear();
+    var months = now.getMonth() - d.getMonth();
+    var days = now.getDate() - d.getDate();
+
+    if (days < 0) {
+      months -= 1;
+      var prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      days += prevMonthDays;
+    }
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+
+    var formatUnit = function(count, singular, dual, plural, accusative) {
+      if (count === 1) return singular;
+      if (count === 2) return dual;
+      if (count <= 10) return count + " " + plural;
+      return count + " " + accusative;
+    };
+
+    var parts = [];
+    if (years > 0) {
+      parts.push(formatUnit(years, "سنة", "سنتين", "سنوات", "سنة"));
+      if (months > 0) parts.push(formatUnit(months, "شهر", "شهرين", "أشهر", "شهراً"));
+      return "منذ " + parts.join(" و ");
+    }
+    if (months > 0) {
+      parts.push(formatUnit(months, "شهر", "شهرين", "أشهر", "شهراً"));
+      if (days > 0) parts.push(formatUnit(days, "يوم", "يومين", "أيام", "يوماً"));
+      return "منذ " + parts.join(" و ");
+    }
+    if (days === 0) return "منذ اليوم";
+    return "منذ " + formatUnit(days, "يوم واحد", "يومين", "أيام", "يوماً");
+  },
+
+  // استخراج تواريخ التسجيل والموافقة ومدة البقاء في المنصة لأي مستخدم
+  getUserMembershipDates: function(user) {
+    if (!user) {
+      return {
+        registeredDate: null,
+        approvedDate: null,
+        effectiveJoinDate: null,
+        hasExplicitApprovedAt: false,
+        registeredText: "",
+        approvedText: "",
+        tenureText: "",
+        joinTimestampMs: 0,
+        registeredTimestampMs: 0,
+        approvedTimestampMs: 0
+      };
+    }
+
+    var registeredDate = this.parseTimestampDate(user.createdAt);
+    var explicitApproved = this.parseTimestampDate(user.approvedAt);
+    var reviewedDate = (user.status === "approved") ? this.parseTimestampDate(user.reviewedAt) : null;
+    var approvedDate = explicitApproved || reviewedDate || ((user.status === "approved") ? registeredDate : null);
+    var effectiveJoinDate = approvedDate || registeredDate;
+
+    return {
+      registeredDate: registeredDate,
+      approvedDate: approvedDate,
+      effectiveJoinDate: effectiveJoinDate,
+      hasExplicitApprovedAt: Boolean(explicitApproved || reviewedDate),
+      registeredText: this.formatArabicDate(registeredDate),
+      approvedText: this.formatArabicDate(approvedDate),
+      tenureText: this.formatArabicTenure(effectiveJoinDate),
+      joinTimestampMs: effectiveJoinDate ? effectiveJoinDate.getTime() : 0,
+      registeredTimestampMs: registeredDate ? registeredDate.getTime() : 0,
+      approvedTimestampMs: approvedDate ? approvedDate.getTime() : 0
+    };
   }
 };
 
