@@ -11,7 +11,8 @@ window.ErrorBoundary = class ErrorBoundary extends React.Component {
       isRecording: false,
       audioBlob: null,
       audioUrl: null,
-      recordingDuration: 0
+      recordingDuration: 0,
+      copiedError: false
     };
     this.mediaRecorder = null;
     this.audioChunks = [];
@@ -131,6 +132,47 @@ window.ErrorBoundary = class ErrorBoundary extends React.Component {
     } catch (err) {
       console.warn("فشل إرسال البلاغ:", err);
       this.setState({ isSending: false });
+    }
+  };
+
+  handleCopyErrorDetails = () => {
+    var errText = "الرسالة: " + (this.state.error ? (this.state.error.message || this.state.error.toString()) : "خطأ غير معروف") + "\n" +
+      "الرابط: " + window.location.href + "\n" +
+      "Stack: " + (this.state.error && this.state.error.stack ? this.state.error.stack : "") + "\n" +
+      "ComponentStack: " + (this.state.errorInfo ? this.state.errorInfo.componentStack : "");
+
+    var self = this;
+    var markCopied = function() {
+      self.setState({ copiedError: true });
+      setTimeout(function() {
+        self.setState({ copiedError: false });
+      }, 2000);
+    };
+
+    var fallbackCopy = function(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        markCopied();
+      } catch (e) {
+        alert("تعذر النسخ التلقائي، يرجى تحديد النص ونسخه يدوياً.");
+      }
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(errText).then(markCopied).catch(function() {
+        fallbackCopy(errText);
+      });
+    } else {
+      fallbackCopy(errText);
     }
   };
 
@@ -257,11 +299,23 @@ window.ErrorBoundary = class ErrorBoundary extends React.Component {
           )
         ),
 
-        // إظهار كود الخطأ بشكل مصغر قابل للطي
+        // إظهار كود الخطأ بشكل مصغر قابل للطي مع زر نسخ سريع
         React.createElement(
           "details",
           { className: "text-right text-[11px] text-slate-400 bg-slate-900/40 p-3 rounded-xl border border-slate-700/40" },
           React.createElement("summary", { className: "cursor-pointer font-bold select-none text-slate-400 hover:text-slate-200" }, "عرض التفاصيل التقنية للخطأ"),
+          React.createElement(
+            "div",
+            { className: "mt-2 flex justify-end" },
+            React.createElement("button", {
+              type: "button",
+              onClick: this.handleCopyErrorDetails,
+              className: "px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all " +
+                (this.state.copiedError
+                  ? "bg-emerald-600 text-white"
+                  : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600")
+            }, this.state.copiedError ? "✓ تم نسخ العطل" : "📋 نسخ تفاصيل العطل")
+          ),
           React.createElement("pre", { className: "mt-2 font-mono whitespace-pre-wrap text-[10px] text-rose-300 max-h-32 overflow-y-auto ltr", dir: "ltr" },
             (this.state.error ? this.state.error.toString() : "") + "\n" +
             (this.state.errorInfo ? this.state.errorInfo.componentStack : "")

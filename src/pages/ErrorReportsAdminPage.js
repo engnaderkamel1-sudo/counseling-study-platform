@@ -91,6 +91,49 @@ window.ErrorReportsAdminPage = function(props) {
   var [replyingReportId, setReplyingReportId] = React.useState(null);
   var [replyInputText, setReplyInputText] = React.useState("");
   var [isSendingReply, setIsSendingReply] = React.useState(false);
+  var [copiedReportId, setCopiedReportId] = React.useState(null);
+
+  var handleCopyReportError = function(report, techText) {
+    var copyStr = [
+      "القسم: " + (report.category || report.page || "عام"),
+      "الوقت: " + (report.createdAt && typeof report.createdAt.toDate === "function" ? report.createdAt.toDate().toISOString() : "-"),
+      "المستخدم: " + (report.senderName || "دارس") + (report.senderEmail && report.senderEmail !== "-" ? " (" + report.senderEmail + ")" : ""),
+      techText || ""
+    ].join("\n");
+
+    var markCopied = function() {
+      setCopiedReportId(report.id);
+      setTimeout(function() {
+        setCopiedReportId(function(prev) { return prev === report.id ? null : prev; });
+      }, 2000);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(copyStr).then(markCopied).catch(function() {
+        fallbackCopy(copyStr, markCopied);
+      });
+    } else {
+      fallbackCopy(copyStr, markCopied);
+    }
+  };
+
+  var fallbackCopy = function(text, onDone) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    } catch (err) {
+      alert("تعذر النسخ التلقائي، يرجى تحديد النص ونسخه يدوياً.");
+    }
+  };
 
   var ratingsList = reports.filter(function(r) { return r.type === "app_rating"; });
 
@@ -451,9 +494,31 @@ window.ErrorReportsAdminPage = function(props) {
       ),
 
       // التفاصيل التقنية للأعطال فقط
-      (!isSuggestion && !isFeature && r.errorDetails) ? React.createElement("div", { className: "p-3 bg-slate-900 rounded-xl text-[11px] font-mono text-emerald-400 overflow-x-auto whitespace-pre-wrap max-h-36 ltr", dir: "ltr" },
-        r.errorDetails
-      ) : null
+      (function() {
+        var techDetails = r.errorDetails || r.error || "";
+        if (isSuggestion || isFeature || !techDetails) return null;
+        var isCopied = copiedReportId === r.id;
+        return React.createElement(
+          "div",
+          { className: "bg-slate-900 rounded-xl overflow-hidden border border-slate-800" },
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between px-3 py-2 bg-slate-950/70 border-b border-slate-800" },
+            React.createElement("span", { className: "text-[11px] font-bold text-slate-300" }, "التفاصيل التقنية للعطل"),
+            React.createElement("button", {
+              type: "button",
+              onClick: function() { handleCopyReportError(r, techDetails); },
+              className: "px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 " +
+                (isCopied
+                  ? "bg-emerald-600 text-white"
+                  : "bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700")
+            }, isCopied ? "✓ تم النسخ" : "📋 نسخ تفاصيل العطل")
+          ),
+          React.createElement("pre", { className: "p-3 text-[11px] font-mono text-emerald-400 overflow-x-auto whitespace-pre-wrap max-h-40 m-0", dir: "ltr" },
+            techDetails
+          )
+        );
+      })()
     );
   };
 

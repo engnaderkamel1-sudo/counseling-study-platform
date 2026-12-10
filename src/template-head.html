@@ -209,6 +209,44 @@
       }
     };
 
+    window.__preReactCopyError = function(btn) {
+      var errBox = document.getElementById('pre-react-error-details');
+      var txt = (window.__preReactError || (errBox ? errBox.textContent : '') || 'Unknown pre-react error') + '\nURL: ' + window.location.href;
+      var done = function() {
+        if (!btn) return;
+        var orig = btn.textContent;
+        btn.textContent = '✓ تم النسخ';
+        setTimeout(function() { btn.textContent = orig; }, 2000);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(txt).then(done).catch(function() {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (e) {}
+        });
+      } else {
+        try {
+          var ta2 = document.createElement('textarea');
+          ta2.value = txt;
+          ta2.style.position = 'fixed';
+          ta2.style.opacity = '0';
+          document.body.appendChild(ta2);
+          ta2.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta2);
+          done();
+        } catch (e2) {}
+      }
+    };
+
     window.__preReactSendReport = function() {
       var badge = document.getElementById('pre-react-sent-badge');
       var err = window.__preReactError || 'Pre-react crash';
@@ -645,6 +683,9 @@
 
           <details style="text-align: right; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 0.5rem 0.75rem; margin-bottom: 1rem; font-size: 0.75rem; color: #94a3b8;">
             <summary style="cursor: pointer; font-weight: 600; color: #cbd5e1; user-select: none;">عرض التفاصيل التقنية للخطأ</summary>
+            <div style="margin-top: 0.5rem; text-align: left;">
+              <button type="button" onclick="window.__preReactCopyError(this)" style="background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px; padding: 0.35rem 0.65rem; font-size: 0.7rem; font-weight: 700; cursor: pointer; font-family: inherit;">📋 نسخ تفاصيل العطل</button>
+            </div>
             <div id="pre-react-error-details" style="font-family: monospace; font-size: 0.7rem; color: #fca5a5; word-break: break-all; margin-top: 0.5rem; direction: ltr; text-align: left;">
             </div>
           </details>

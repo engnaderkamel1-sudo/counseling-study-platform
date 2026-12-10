@@ -901,7 +901,7 @@ window.APP_UTILS = window.utils = {
   // استخراج وتحديد التوقيت الدقيق للمحاضرة وتاريخها بدقة تدعم العربية والتوقيت المسائي
   parseLectureDateTime: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return null;
-    var normDate = this.normalizeArabicDigits(String(dateStr).trim());
+    var normDate = window.APP_UTILS.normalizeArabicDigits(String(dateStr).trim());
     var p = normDate.split(/[-/]/);
     var year = 0, month = 0, day = 0;
     if (p.length === 3) {
@@ -934,7 +934,7 @@ window.APP_UTILS = window.utils = {
     }
     if (!year || isNaN(year)) return null;
 
-    var textToScan = this.normalizeArabicDigits((timeStr || "") + " " + (notesStr || ""));
+    var textToScan = window.APP_UTILS.normalizeArabicDigits((timeStr || "") + " " + (notesStr || ""));
     // التوقيت الافتراضي لمحاضرات المعهد (السادسة مساءً 18:00)
     var hours = 18;
     var mins = 0;
@@ -998,7 +998,7 @@ window.APP_UTILS = window.utils = {
   // فحص هل انتهت صلاحية رابط زوم (الساعة 9:00 مساءً من يوم المحاضرة أو بعدها)
   isZoomExpired: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return false;
-    var parsed = this.parseLectureDateTime(dateStr, timeStr, notesStr);
+    var parsed = window.APP_UTILS.parseLectureDateTime(dateStr, timeStr, notesStr);
     var now = new Date();
     if (parsed && parsed.isValid) {
       // موعد انتهاء الرابط الإلزامي: الساعة 9:00 مساءً (21:00) من تاريخ المحاضرة
@@ -1007,7 +1007,7 @@ window.APP_UTILS = window.utils = {
     }
     // معالجة احتياطية لأي تنسيق تاريخ
     try {
-      var norm = this.normalizeArabicDigits ? this.normalizeArabicDigits(String(dateStr).trim()) : String(dateStr).trim();
+      var norm = window.APP_UTILS.normalizeArabicDigits ? window.APP_UTILS.normalizeArabicDigits(String(dateStr).trim()) : String(dateStr).trim();
       var parts = norm.split(/[-/.]/);
       if (parts.length === 3) {
         var d = parseInt(parts[0], 10), m = parseInt(parts[1], 10) - 1, y = parseInt(parts[2], 10);
@@ -1024,14 +1024,14 @@ window.APP_UTILS = window.utils = {
   getCountdownInfo: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return null;
     var now = new Date();
-    var parsed = this.parseLectureDateTime(dateStr, timeStr, notesStr);
+    var parsed = window.APP_UTILS.parseLectureDateTime(dateStr, timeStr, notesStr);
     if (!parsed || !parsed.isValid) return null;
 
     var targetDate = parsed.targetDate;
     var diffMs = targetDate.getTime() - now.getTime();
 
     // انتهاء صلاحية رابط الزوم الإلزامي: عند الساعة 9:00 مساءً من يوم المحاضرة
-    if (this.isZoomExpired(dateStr, timeStr, notesStr)) {
+    if (window.APP_UTILS.isZoomExpired(dateStr, timeStr, notesStr)) {
       return {
         status: "past",
         label: "انتهت المحاضرة",
@@ -1099,7 +1099,7 @@ window.APP_UTILS = window.utils = {
   // إنشاء رابط تقويم Google Calendar مع تنبيهات تلقائية
   getGoogleCalendarUrl: function(lecture) {
     if (!lecture) return "";
-    var parsed = this.parseLectureDateTime(lecture.date, lecture.zoomTimeStr || lecture.startTime, lecture.notes);
+    var parsed = window.APP_UTILS.parseLectureDateTime(lecture.date, lecture.zoomTimeStr || lecture.startTime, lecture.notes);
     if (!parsed || !parsed.isValid) return "";
 
     var start = parsed.targetDate;
@@ -1127,7 +1127,7 @@ window.APP_UTILS = window.utils = {
   // تنزيل ملف التقويم iCalendar (.ics) لضبط منبهات الموبايل القياسية (تنبيه قبلها بيوم وقبلها بـ 15 دقيقة)
   downloadCalendarIcs: function(lecture) {
     if (!lecture) return;
-    var parsed = this.parseLectureDateTime(lecture.date, lecture.zoomTimeStr || lecture.startTime, lecture.notes);
+    var parsed = window.APP_UTILS.parseLectureDateTime(lecture.date, lecture.zoomTimeStr || lecture.startTime, lecture.notes);
     if (!parsed || !parsed.isValid) {
       alert("تعذر تحديد موعد المحاضرة بدقة لإضافتها للتقويم.");
       return;
@@ -1209,7 +1209,7 @@ window.APP_UTILS = window.utils = {
   // إظهار خيارات إضافة المحاضرة للتقويم (Google Calendar أو تقويم الموبايل الافتراضي)
   addToCalendarPrompt: function(lecture) {
     if (!lecture) return;
-    var gUrl = this.getGoogleCalendarUrl(lecture);
+    var gUrl = window.APP_UTILS.getGoogleCalendarUrl(lecture);
     var choice = window.confirm(
       "📅 هل ترغب في فتح تقويم Google Calendar لضبط المنبه؟\n\n" +
       "• اضغط (موافق / OK) لفتح Google Calendar مباشرة على هاتفك أو حاسوبك.\n" +
@@ -1218,7 +1218,7 @@ window.APP_UTILS = window.utils = {
     if (choice && gUrl) {
       window.open(gUrl, "_blank");
     } else {
-      this.downloadCalendarIcs(lecture);
+      window.APP_UTILS.downloadCalendarIcs(lecture);
     }
   },
 
@@ -1252,7 +1252,7 @@ window.APP_UTILS = window.utils = {
 
   // تنسيق التاريخ بالعربية بشكل واضح ومقروء
   formatArabicDate: function(val) {
-    var d = this.parseTimestampDate(val);
+    var d = window.APP_UTILS.parseTimestampDate(val);
     if (!d) return "";
     try {
       return d.toLocaleDateString("ar-EG", { year: "numeric", month: "short", day: "numeric" });
@@ -1263,7 +1263,7 @@ window.APP_UTILS = window.utils = {
 
   // حساب المدة المنقضية منذ تاريخ معين بصيغة عربية دقيقة
   formatArabicTenure: function(val) {
-    var d = this.parseTimestampDate(val);
+    var d = window.APP_UTILS.parseTimestampDate(val);
     if (!d) return "";
     var now = new Date();
     if (now.getTime() <= d.getTime()) return "منذ اليوم";
@@ -1321,9 +1321,9 @@ window.APP_UTILS = window.utils = {
       };
     }
 
-    var registeredDate = this.parseTimestampDate(user.createdAt);
-    var explicitApproved = this.parseTimestampDate(user.approvedAt);
-    var reviewedDate = (user.status === "approved") ? this.parseTimestampDate(user.reviewedAt) : null;
+    var registeredDate = window.APP_UTILS.parseTimestampDate(user.createdAt);
+    var explicitApproved = window.APP_UTILS.parseTimestampDate(user.approvedAt);
+    var reviewedDate = (user.status === "approved") ? window.APP_UTILS.parseTimestampDate(user.reviewedAt) : null;
     var approvedDate = explicitApproved || reviewedDate || ((user.status === "approved") ? registeredDate : null);
     var effectiveJoinDate = approvedDate || registeredDate;
 
@@ -1332,9 +1332,9 @@ window.APP_UTILS = window.utils = {
       approvedDate: approvedDate,
       effectiveJoinDate: effectiveJoinDate,
       hasExplicitApprovedAt: Boolean(explicitApproved || reviewedDate),
-      registeredText: this.formatArabicDate(registeredDate),
-      approvedText: this.formatArabicDate(approvedDate),
-      tenureText: this.formatArabicTenure(effectiveJoinDate),
+      registeredText: window.APP_UTILS.formatArabicDate(registeredDate),
+      approvedText: window.APP_UTILS.formatArabicDate(approvedDate),
+      tenureText: window.APP_UTILS.formatArabicTenure(effectiveJoinDate),
       joinTimestampMs: effectiveJoinDate ? effectiveJoinDate.getTime() : 0,
       registeredTimestampMs: registeredDate ? registeredDate.getTime() : 0,
       approvedTimestampMs: approvedDate ? approvedDate.getTime() : 0

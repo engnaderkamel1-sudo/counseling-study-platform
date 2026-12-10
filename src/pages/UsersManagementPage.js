@@ -1144,8 +1144,12 @@ window.UsersManagementPage = function(props) {
       var avgMinutes = activeWithTime.length > 0 ? Math.round(totalMinutesSum / activeWithTime.length) : 0;
 
       // 2. فرز وترتيب الدارسين حسب الاختيار
-      var parseTs = window.APP_UTILS && window.APP_UTILS.parseTimestampDate;
-      var getMembership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates;
+      var parseTs = window.APP_UTILS && window.APP_UTILS.parseTimestampDate
+        ? function(v) { return window.APP_UTILS.parseTimestampDate(v); }
+        : null;
+      var getMembership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
+        ? function(u) { return window.APP_UTILS.getUserMembershipDates(u); }
+        : null;
       var sortedUsers = approvedUsers.slice().sort(function(a, b) {
         if (analyticsSortBy === "minutes") {
           var minA = a.totalMinutes || 0;
