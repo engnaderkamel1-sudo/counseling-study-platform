@@ -1360,11 +1360,292 @@ window.APP_UTILS = window.utils = {
     "خريج / متابع عام"
   ],
 
+  PHONE_COUNTRIES_LIST: [
+    { code: "20", name: "مصر", flag: "🇪🇬", minLocal: 10, maxLocal: 10, stripLeadingZero: true, egyptMobile: true, example: "01012345678" },
+    { code: "966", name: "السعودية", flag: "🇸🇦", minLocal: 9, maxLocal: 9, stripLeadingZero: true, example: "0551234567" },
+    { code: "971", name: "الإمارات", flag: "🇦🇪", minLocal: 9, maxLocal: 9, stripLeadingZero: true, example: "0501234567" },
+    { code: "965", name: "الكويت", flag: "🇰🇼", minLocal: 8, maxLocal: 8, stripLeadingZero: false, example: "50123456" },
+    { code: "974", name: "قطر", flag: "🇶🇦", minLocal: 8, maxLocal: 8, stripLeadingZero: false, example: "50123456" },
+    { code: "973", name: "البحرين", flag: "🇧🇭", minLocal: 8, maxLocal: 8, stripLeadingZero: false, example: "36123456" },
+    { code: "968", name: "عُمان", flag: "🇴🇲", minLocal: 8, maxLocal: 8, stripLeadingZero: false, example: "91234567" },
+    { code: "962", name: "الأردن", flag: "🇯🇴", minLocal: 9, maxLocal: 9, stripLeadingZero: true, example: "0791234567" },
+    { code: "961", name: "لبنان", flag: "🇱🇧", minLocal: 7, maxLocal: 8, stripLeadingZero: true, example: "71123456" },
+    { code: "964", name: "العراق", flag: "🇮🇶", minLocal: 10, maxLocal: 10, stripLeadingZero: true, example: "07701234567" },
+    { code: "249", name: "السودان", flag: "🇸🇩", minLocal: 9, maxLocal: 9, stripLeadingZero: true, example: "0912345678" },
+    { code: "1", name: "أمريكا / كندا", flag: "🇺🇸", minLocal: 10, maxLocal: 10, stripLeadingZero: false, example: "5551234567" },
+    { code: "44", name: "بريطانيا", flag: "🇬🇧", minLocal: 10, maxLocal: 10, stripLeadingZero: true, example: "07700900123" },
+    { code: "61", name: "أستراليا", flag: "🇦🇺", minLocal: 9, maxLocal: 9, stripLeadingZero: true, example: "0412345678" },
+    { code: "49", name: "ألمانيا", flag: "🇩🇪", minLocal: 10, maxLocal: 11, stripLeadingZero: true, example: "01512345678" },
+    { code: "33", name: "فرنسا", flag: "🇫🇷", minLocal: 9, maxLocal: 9, stripLeadingZero: true, example: "0612345678" },
+    { code: "39", name: "إيطاليا", flag: "🇮🇹", minLocal: 9, maxLocal: 10, stripLeadingZero: false, example: "3123456789" },
+    { code: "other", name: "دولة أخرى (أدخل الكود)", flag: "🌍", minLocal: 6, maxLocal: 12, stripLeadingZero: true, example: "" }
+  ],
+
+  // تحليل رقم محفوظ سابقاً لاستخراج الدولة والرقم المحلي
+  parseStoredPhone: function(rawPhone, governorate) {
+    var countries = window.APP_UTILS.PHONE_COUNTRIES_LIST || [];
+    var isAbroad = (governorate === "خارج مصر / مقيم بالخارج");
+    var raw = String(rawPhone || "").trim();
+    if (!raw) {
+      return {
+        countryCode: isAbroad ? "" : "20",
+        customCountryCode: "",
+        phoneLocal: ""
+      };
+    }
+
+    var hasIntlPrefix = (raw.indexOf("+") === 0 || raw.indexOf("00") === 0);
+    var digits = raw.replace(/[^0-9]/g, "");
+    if (raw.indexOf("00") === 0) {
+      digits = digits.substring(2);
+    }
+
+    // ترتيب الأكواد من الأطول للأقصر لمنع التداخل
+    var known = countries
+      .filter(function(c) { return c.code && c.code !== "other"; })
+      .slice()
+      .sort(function(a, b) { return b.code.length - a.code.length; });
+
+    if (hasIntlPrefix) {
+      for (var i = 0; i < known.length; i++) {
+        var c = known[i];
+        if (digits.indexOf(c.code) === 0) {
+          var rest = digits.substring(c.code.length);
+          return {
+            countryCode: c.code,
+            customCountryCode: "",
+            phoneLocal: c.code === "20" ? ("0" + rest.replace(/^0+/, "")) : rest
+          };
+        }
+      }
+      // دولة غير موجودة في القائمة السريعة: استخراج أول 1-3 أرقام إذا أمكن
+      if (digits.length >= 10) {
+        return {
+          countryCode: "other",
+          customCountryCode: digits.substring(0, 3),
+          phoneLocal: digits.substring(3)
+        };
+      }
+    }
+
+    // رقم مصري بصيغة محلية 01xxxxxxxxx أو بدون صفر 1xxxxxxxxx أو 201xxxxxxxxx
+    if (/^01[0125]\d{8}$/.test(digits)) {
+      return { countryCode: "20", customCountryCode: "", phoneLocal: digits };
+    }
+    if (/^201[0125]\d{8}$/.test(digits)) {
+      return { countryCode: "20", customCountryCode: "", phoneLocal: "0" + digits.substring(2) };
+    }
+    if (!isAbroad && /^1[0125]\d{8}$/.test(digits)) {
+      return { countryCode: "20", customCountryCode: "", phoneLocal: "0" + digits };
+    }
+
+    // محاولة التعرف على كود دولة دولي مكتوب مباشرة بدون + (مثل 966551234567)
+    if (digits.length >= 10 && digits.indexOf("0") !== 0) {
+      for (var j = 0; j < known.length; j++) {
+        var kc = known[j];
+        if (digits.indexOf(kc.code) === 0) {
+          var kRest = digits.substring(kc.code.length);
+          if (kRest.length >= kc.minLocal && kRest.length <= kc.maxLocal + 1) {
+            return {
+              countryCode: kc.code,
+              customCountryCode: "",
+              phoneLocal: kc.code === "20" ? ("0" + kRest.replace(/^0+/, "")) : kRest
+            };
+          }
+        }
+      }
+    }
+
+    return {
+      countryCode: isAbroad ? "" : "20",
+      customCountryCode: "",
+      phoneLocal: raw
+    };
+  },
+
+  // التحقق الصارم من اكتمال وصحة رقم الهاتف وتوحيده حسب الدولة
+  validateAndNormalizePhone: function(rawPhone, countryCode, customCountryCode, options) {
+    var opts = options || {};
+    var throwOnError = opts.throwOnError !== false;
+    var countries = window.APP_UTILS.PHONE_COUNTRIES_LIST || [];
+
+    var fail = function(msg, extra) {
+      if (throwOnError) throw new Error(msg);
+      return Object.assign({ isValid: false, isComplete: false, error: msg }, extra || {});
+    };
+
+    var rawStr = String(rawPhone || "").trim();
+    var hadIntlPrefix = (rawStr.indexOf("+") === 0 || rawStr.indexOf("00") === 0);
+    var digits = rawStr.replace(/[^0-9]/g, "");
+    if (!digits) {
+      if (opts.allowEmpty) {
+        return { isValid: true, isComplete: false, normalized: "", waDigits: "", internationalDisplay: "", digitsCount: 0 };
+      }
+      return fail("يرجى إدخال رقم الهاتف / الواتساب.");
+    }
+
+    var selCode = String(countryCode || "").trim();
+    if (!selCode) {
+      return fail("يرجى اختيار الدولة وكود الاتصال الدولي أولاً.");
+    }
+
+    var effectiveCode = selCode;
+    var countryObj = null;
+    if (selCode === "other") {
+      effectiveCode = String(customCountryCode || "").replace(/[^0-9]/g, "").replace(/^0+/, "");
+      if (!effectiveCode || effectiveCode.length > 4) {
+        return fail("يرجى إدخال كود الدولة الدولي بشكل صحيح (من رقم إلى 4 أرقام، مثل 966 أو 44).");
+      }
+      countryObj = countries.find(function(c) { return c.code === "other"; });
+    } else {
+      countryObj = countries.find(function(c) { return c.code === selCode; }) || {
+        code: selCode, name: "الدولة المختارة", minLocal: 7, maxLocal: 12, stripLeadingZero: true
+      };
+    }
+
+    // معالجة الرقم لو قام المستخدم بلصقه كاملاً مع + أو 00 وكود الدولة
+    var localPart = digits;
+    if (rawStr.indexOf("00") === 0) {
+      localPart = digits.substring(2);
+    }
+    if ((hadIntlPrefix || (localPart.indexOf(effectiveCode) === 0 && localPart.length > effectiveCode.length + 6)) &&
+        localPart.indexOf(effectiveCode) === 0) {
+      localPart = localPart.substring(effectiveCode.length);
+    }
+
+    if (effectiveCode === "20") {
+      var noZeroEg = localPart.replace(/^0+/, "");
+      var typedLen = localPart.indexOf("0") === 0 ? localPart.length : (noZeroEg.length + 1);
+      if (noZeroEg.length < 10) {
+        return fail(
+          "رقم الهاتف المصري غير مكتمل (أدخلت " + localPart.length + " أرقام، والمطلوب 11 رقماً كاملاً يبدأ بـ 010 أو 011 أو 012 أو 015).",
+          { digitsCount: localPart.length, requiredCount: 11 }
+        );
+      }
+      if (noZeroEg.length > 10) {
+        return fail(
+          "رقم الهاتف المصري أطول من الصيغة الصحيحة (يجب أن يكون 11 رقماً فقط).",
+          { digitsCount: typedLen, requiredCount: 11 }
+        );
+      }
+      if (!/^1[0125]\d{8}$/.test(noZeroEg)) {
+        return fail("رقم المحمول المصري غير صحيح؛ يجب أن يبدأ بـ 010 أو 011 أو 012 أو 015.");
+      }
+      if (/^1[0125](\d)\1{7}$/.test(noZeroEg)) {
+        return fail("يرجى إدخال رقم هاتف حقيقي وصحيح (تجنب الأرقام المكررة).");
+      }
+      return {
+        isValid: true,
+        isComplete: true,
+        countryCode: "20",
+        normalized: "0" + noZeroEg,
+        waDigits: "20" + noZeroEg,
+        internationalDisplay: "+20 " + noZeroEg,
+        digitsCount: 11
+      };
+    }
+
+    // الدول الأخرى خارج مصر
+    var cleanLocal = countryObj && countryObj.stripLeadingZero ? localPart.replace(/^0+/, "") : localPart;
+    var minL = (countryObj && countryObj.minLocal) || 6;
+    var maxL = (countryObj && countryObj.maxLocal) || 12;
+
+    if (cleanLocal.length < minL) {
+      return fail(
+        "رقم الهاتف غير مكتمل بالنسبة لدولة " + ((countryObj && countryObj.name) || "") +
+          " (المطلوب " + (minL === maxL ? (minL + " أرقام") : ("من " + minL + " إلى " + maxL + " رقماً")) + " بعد كود الدولة).",
+        { digitsCount: cleanLocal.length, requiredCount: minL }
+      );
+    }
+    if (cleanLocal.length > maxL) {
+      return fail(
+        "رقم الهاتف أطول من الصيغة الصحيحة لدولة " + ((countryObj && countryObj.name) || "") +
+          " (الحد الأقصى " + maxL + " رقماً بعد كود الدولة).",
+        { digitsCount: cleanLocal.length, requiredCount: maxL }
+      );
+    }
+
+    var totalIntlLen = effectiveCode.length + cleanLocal.length;
+    if (totalIntlLen < 10 || totalIntlLen > 15) {
+      return fail("الطول الإجمالي للرقم الدولي غير مكتمل أو غير صالح (يجب أن يتراوح بين 10 و15 رقماً مع كود الدولة).");
+    }
+
+    if (/^(\d)\1{6,}$/.test(cleanLocal)) {
+      return fail("يرجى إدخال رقم هاتف حقيقي وصحيح.");
+    }
+
+    return {
+      isValid: true,
+      isComplete: true,
+      countryCode: effectiveCode,
+      normalized: "+" + effectiveCode + cleanLocal,
+      waDigits: effectiveCode + cleanLocal,
+      internationalDisplay: "+" + effectiveCode + " " + cleanLocal,
+      digitsCount: cleanLocal.length
+    };
+  },
+
+  // فحص اكتمال رقم الهاتف لأي مستخدم (للتنبيهات في الواجهة ولوحة المشرف)
+  getPhoneCompletenessStatus: function(userOrPhone) {
+    var isObj = (userOrPhone && typeof userOrPhone === "object");
+    var rawPhone = isObj ? (userOrPhone.whatsapp || userOrPhone.phone || "") : String(userOrPhone || "");
+    var gov = isObj ? (userOrPhone.governorate || "") : "";
+    if (!String(rawPhone || "").trim()) {
+      return { isComplete: false, isMissing: true, reason: "لا يوجد رقم هاتف مسجل" };
+    }
+    var parsed = window.APP_UTILS.parseStoredPhone(rawPhone, gov);
+    var res = window.APP_UTILS.validateAndNormalizePhone(
+      parsed.phoneLocal,
+      parsed.countryCode,
+      parsed.customCountryCode,
+      { throwOnError: false }
+    );
+    if (!res.isValid) {
+      return {
+        isComplete: false,
+        isMissing: false,
+        reason: res.error || "الرقم غير مكتمل",
+        rawPhone: rawPhone
+      };
+    }
+    return {
+      isComplete: true,
+      isMissing: false,
+      normalized: res.normalized,
+      waDigits: res.waDigits,
+      internationalDisplay: res.internationalDisplay
+    };
+  },
+
+  // تحويل أي رقم (مصري أو دولي) إلى صيغة واتساب الدولية الصحيحة لروابط wa.me
+  formatWhatsappLinkNumber: function(rawPhone, governorate) {
+    if (!rawPhone) return "";
+    var raw = String(rawPhone).trim();
+    var digits = raw.replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    if (raw.indexOf("+") === 0) {
+      return digits;
+    }
+    if (digits.indexOf("00") === 0) {
+      return digits.substring(2);
+    }
+    if (/^01[0125]\d{8}$/.test(digits)) {
+      return "20" + digits.substring(1);
+    }
+    if (/^1[0125]\d{8}$/.test(digits) && governorate !== "خارج مصر / مقيم بالخارج") {
+      return "20" + digits;
+    }
+    if (digits.indexOf("0") === 0 && governorate !== "خارج مصر / مقيم بالخارج") {
+      return "20" + digits.substring(1);
+    }
+    return digits;
+  },
+
   // التحقق من صحة بيانات الحساب الشخصية قبل الحفظ وتوحيد صيغتها
   validateUserProfileInput: function(input, options) {
     var opts = options || {};
     var cleanFullName = String((input && input.fullName) || "").trim();
-    var cleanWhatsapp = String((input && (input.whatsapp !== undefined ? input.whatsapp : input.phone)) || "").trim();
+    var rawPhoneInput = String((input && (input.whatsapp !== undefined ? input.whatsapp : input.phone)) || "").trim();
     var cleanChurch = String((input && input.church) || "").trim();
     var cleanDiocese = String((input && input.diocese) || "").trim();
     var cleanGov = String((input && input.governorate) || "").trim();
@@ -1375,16 +1656,24 @@ window.APP_UTILS = window.utils = {
       throw new Error("يرجى إدخال الاسم بالكامل.");
     }
 
-    var phoneDigits = cleanWhatsapp.replace(/[^0-9]/g, "");
-    if (opts.requirePhone !== false) {
-      if (!cleanWhatsapp || phoneDigits.length < 8) {
-        throw new Error("يرجى إدخال رقم هاتف / واتساب صحيح لا يقل عن 8 أرقام.");
-      }
-      if (opts.requireWhatsappConfirm && !input.hasWhatsappConfirmed) {
-        throw new Error("يرجى التأشير على مربع التأكيد بأن رقم الهاتف مُفعّل عليه تطبيق واتساب.");
-      }
-    } else if (cleanWhatsapp && phoneDigits.length < 8) {
-      throw new Error("يرجى إدخال رقم هاتف / واتساب صحيح لا يقل عن 8 أرقام.");
+    var countryCode = input && input.phoneCountryCode !== undefined ? input.phoneCountryCode : null;
+    var customCode = input && input.customCountryCode !== undefined ? input.customCountryCode : "";
+    if (countryCode === null) {
+      var parsedPhone = window.APP_UTILS.parseStoredPhone(rawPhoneInput, cleanGov);
+      countryCode = parsedPhone.countryCode;
+      customCode = parsedPhone.customCountryCode;
+      rawPhoneInput = parsedPhone.phoneLocal;
+    }
+
+    var phoneResult = window.APP_UTILS.validateAndNormalizePhone(
+      rawPhoneInput,
+      countryCode,
+      customCode,
+      { allowEmpty: (opts.requirePhone === false), throwOnError: true }
+    );
+
+    if (opts.requirePhone !== false && opts.requireWhatsappConfirm && !input.hasWhatsappConfirmed) {
+      throw new Error("يرجى التأشير على مربع التأكيد بأن رقم الهاتف مُفعّل عليه تطبيق واتساب.");
     }
 
     if (opts.requireChurchAndDiocese !== false) {
@@ -1395,8 +1684,8 @@ window.APP_UTILS = window.utils = {
 
     var result = {
       fullName: cleanFullName,
-      phone: cleanWhatsapp,
-      whatsapp: cleanWhatsapp,
+      phone: phoneResult.normalized || "",
+      whatsapp: phoneResult.normalized || "",
       studyType: cleanStudyType,
       studyYear: cleanStudyYear,
       church: cleanChurch || "غير محدد",

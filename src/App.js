@@ -287,6 +287,8 @@ function App() {
   }, [activeToast]);
 
   var [isAccountModalOpen, setIsAccountModalOpen] = React.useState(false);
+  var [accountModalInitialEdit, setAccountModalInitialEdit] = React.useState(false);
+  var [isPhoneBannerDismissed, setIsPhoneBannerDismissed] = React.useState(false);
   var [isInstallPromptOpen, setIsInstallPromptOpen] = React.useState(false);
   var [deferredPrompt, setDeferredPrompt] = React.useState(null);
   var [isAppInstalled, setIsAppInstalled] = React.useState(function() {
@@ -1147,6 +1149,14 @@ function App() {
     }
   };
 
+  var isIncompletePhone = React.useMemo(function() {
+    if (!currentUser) return false;
+    if (utils && typeof utils.getPhoneCompletenessStatus === "function") {
+      return !utils.getPhoneCompletenessStatus(currentUser).isComplete;
+    }
+    return !(currentUser.whatsapp || currentUser.phone);
+  }, [currentUser]);
+
   var topBarRef = React.useRef(null);
   var [topBarHeight, setTopBarHeight] = React.useState(88);
   React.useEffect(function() {
@@ -1170,7 +1180,8 @@ function App() {
   }, [
     showSplash, currentUser, hasUpdateAvailable, isPreviewMode,
     upcomingZoomInfo, isTopZoomDismissed, lastAudioRecord, isTopResumeDismissed,
-    hasNotificationPermission, isNotifBannerDismissed, isAppInstalled, isInstallBannerDismissed
+    hasNotificationPermission, isNotifBannerDismissed, isAppInstalled, isInstallBannerDismissed,
+    isIncompletePhone, isPhoneBannerDismissed
   ]);
 
   // مكون مراقبة وفحص التحديثات التلقائية يعمل دائماً في الخلفية
@@ -1310,7 +1321,7 @@ function App() {
             isPreviewMode: isPreviewMode,
             onTogglePreviewMode: handleTogglePreviewMode,
             onOpenAuth: function() { setIsAuthOpen(true); },
-            onOpenAccount: function() { setIsAccountModalOpen(true); },
+            onOpenAccount: function() { setAccountModalInitialEdit(false); setIsAccountModalOpen(true); },
             onLogout: handleLogout,
             onOpenErrorReport: function() { setIsErrorReportOpen(true); },
             hasNotificationPermission: hasNotificationPermission,
@@ -1361,6 +1372,51 @@ function App() {
               className: "bg-slate-950 hover:bg-slate-900 text-amber-300 px-3 py-1 rounded-xl text-xs font-black shadow-md transition-all active:scale-95 shrink-0 flex items-center gap-1 mr-2"
             },
             "🔙 إنهاء المعاينة والعودة للمشرف"
+          )
+        ),
+
+        // شريط تنبيه لطيف عند وجود رقم هاتف غير مكتمل أو مفقود
+        (currentUser && isIncompletePhone && !isPhoneBannerDismissed) && React.createElement(
+          "div",
+          {
+            className: "bg-gradient-to-r from-amber-50 via-amber-100/90 to-orange-50 dark:from-amber-950/90 dark:via-slate-900 dark:to-amber-950/90 text-amber-950 dark:text-amber-100 px-3 sm:px-6 py-2 text-xs font-bold flex items-center justify-between shadow-sm border-b border-amber-300/80 dark:border-amber-800/70 animate-in fade-in"
+          },
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-2 min-w-0 flex-1" },
+            React.createElement("span", { className: "text-base shrink-0" }, "📱"),
+            React.createElement(
+              "div",
+              { className: "truncate" },
+              React.createElement("span", { className: "font-black text-amber-800 dark:text-amber-300" }, "استكمال رقم الواتساب: "),
+              React.createElement("span", { className: "hidden sm:inline" }, "رقم هاتفك المسجل حالياً غير مكتمل أو مفقود — يرجى استكماله لضمان تواصل الإدارة معك.")
+            )
+          ),
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-1.5 shrink-0 mr-2" },
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() {
+                  setAccountModalInitialEdit(true);
+                  setIsAccountModalOpen(true);
+                },
+                className: "bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-xl text-[11px] font-black shadow-xs transition-all active:scale-95 cursor-pointer"
+              },
+              "استكمال الرقم ✏️"
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setIsPhoneBannerDismissed(true); },
+                className: "text-amber-800/70 dark:text-amber-300/70 hover:text-amber-950 dark:hover:text-white px-1.5 py-1 text-xs cursor-pointer",
+                title: "إخفاء مؤقت"
+              },
+              "✕"
+            )
           )
         ),
 
@@ -1706,7 +1762,11 @@ function App() {
 
     React.createElement(window.AccountProfileModal, {
       isOpen: isAccountModalOpen,
-      onClose: function() { setIsAccountModalOpen(false); },
+      initialEditMode: accountModalInitialEdit,
+      onClose: function() {
+        setIsAccountModalOpen(false);
+        setAccountModalInitialEdit(false);
+      },
       currentUser: effectiveUser,
       isRealAdmin: isRealAdmin,
       isPreviewMode: isPreviewMode,

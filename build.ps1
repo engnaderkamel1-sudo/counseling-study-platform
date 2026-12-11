@@ -36,6 +36,7 @@ function Build-App {
         "components/Sidebar.js",
         "components/Header.js",
         "components/BottomNav.js",
+        "components/PhoneWhatsappInput.js",
         "components/AuthModal.js",
         "components/AccountProfileModal.js",
         "components/ErrorBoundary.js",

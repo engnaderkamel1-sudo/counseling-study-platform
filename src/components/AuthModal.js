@@ -52,6 +52,8 @@ window.AuthModal = function(props) {
   var [church, setChurch] = React.useState("");
   var [diocese, setDiocese] = React.useState("");
   var [governorate, setGovernorate] = React.useState("القاهرة");
+  var [phoneCountryCode, setPhoneCountryCode] = React.useState("20");
+  var [customCountryCode, setCustomCountryCode] = React.useState("");
   var [whatsapp, setWhatsapp] = React.useState("");
   var [hasWhatsappConfirmed, setHasWhatsappConfirmed] = React.useState(false);
 
@@ -62,7 +64,8 @@ window.AuthModal = function(props) {
   var [resetSentNotice, setResetSentNotice] = React.useState(false);
   var [errorMsg, setErrorMsg] = React.useState("");
 
-  var governoratesList = [
+  var utils = window.APP_UTILS || {};
+  var governoratesList = utils.GOVERNORATES_LIST || [
     "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية",
     "الشرقية", "المنوفية", "الغربية", "كفر الشيخ", "دمياط",
     "بورسعيد", "الإسماعيلية", "السويس", "البحيرة", "بني سويف",
@@ -91,9 +94,14 @@ window.AuthModal = function(props) {
         throw new Error("يرجى ملء جميع الحقول الإلزامية المطلوبة (بما في ذلك رقم الواتساب).");
       }
 
-      var whatsappDigits = cleanWhatsapp.replace(/[^0-9]/g, "");
-      if (whatsappDigits.length < 8) {
-        throw new Error("يرجى إدخال رقم واتساب صحيح لا يقل عن 8 أرقام.");
+      if (typeof utils.validateAndNormalizePhone === "function") {
+        var phoneCheck = utils.validateAndNormalizePhone(cleanWhatsapp, phoneCountryCode, customCountryCode, { throwOnError: true });
+        cleanWhatsapp = phoneCheck.normalized;
+      } else {
+        var whatsappDigits = cleanWhatsapp.replace(/[^0-9]/g, "");
+        if (whatsappDigits.length < 10) {
+          throw new Error("يرجى إدخال رقم واتساب صحيح ومكتمل.");
+        }
       }
 
       if (!hasWhatsappConfirmed) {
@@ -611,40 +619,49 @@ window.AuthModal = function(props) {
         "form",
         { onSubmit: handleRegisterRequest, className: "space-y-3" },
 
-        // الاسم ورقم الواتساب للتواصل
+        // الاسم
         React.createElement(
           "div",
-          { className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5" },
-          React.createElement(
-            "div",
-            null,
-            React.createElement("label", { className: "block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" }, "الاسم *"),
-            React.createElement("input", {
-              type: "text",
-              required: true,
-              value: fullName,
-              onChange: function(e) { setFullName(e.target.value); },
-              placeholder: "اسمك...",
-              className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
-            })
+          null,
+          React.createElement("label", { className: "block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" }, "الاسم *"),
+          React.createElement("input", {
+            type: "text",
+            required: true,
+            value: fullName,
+            onChange: function(e) { setFullName(e.target.value); },
+            placeholder: "اسمك بالكامل...",
+            className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+          })
+        ),
+
+        // الدولة ورقم الواتساب للتواصل
+        window.PhoneWhatsappInput ? React.createElement(window.PhoneWhatsappInput, {
+          label: "الدولة ورقم الواتساب",
+          required: true,
+          countryCode: phoneCountryCode,
+          customCountryCode: customCountryCode,
+          phoneLocal: whatsapp,
+          onChange: function(next) {
+            setPhoneCountryCode(next.countryCode);
+            setCustomCountryCode(next.customCountryCode);
+            setWhatsapp(next.phoneLocal);
+          }
+        }) : React.createElement(
+          "div",
+          null,
+          React.createElement("label", { className: "block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1" },
+            React.createElement("span", { className: "text-emerald-600 dark:text-emerald-400 font-bold" }, "💬"),
+            React.createElement("span", null, "رقم الواتساب *")
           ),
-          React.createElement(
-            "div",
-            null,
-            React.createElement("label", { className: "block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1" },
-              React.createElement("span", { className: "text-emerald-600 dark:text-emerald-400 font-bold" }, "💬"),
-              React.createElement("span", null, "رقم الواتساب *")
-            ),
-            React.createElement("input", {
-              type: "tel",
-              required: true,
-              value: whatsapp,
-              onChange: function(e) { setWhatsapp(e.target.value); },
-              placeholder: "01xxxxxxxxx (رقم عليه واتساب)",
-              dir: "ltr",
-              className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white text-right"
-            })
-          )
+          React.createElement("input", {
+            type: "tel",
+            required: true,
+            value: whatsapp,
+            onChange: function(e) { setWhatsapp(e.target.value); },
+            placeholder: "01xxxxxxxxx (رقم عليه واتساب)",
+            dir: "ltr",
+            className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white text-right"
+          })
         ),
 
         // تنبيه ومربع تأكيد إلزامي أن الرقم عليه واتساب
@@ -784,7 +801,15 @@ window.AuthModal = function(props) {
               "select",
               {
                 value: governorate,
-                onChange: function(e) { setGovernorate(e.target.value); },
+                onChange: function(e) {
+                  var nextGov = e.target.value;
+                  setGovernorate(nextGov);
+                  if (nextGov === "خارج مصر / مقيم بالخارج" && phoneCountryCode === "20" && !whatsapp.trim()) {
+                    setPhoneCountryCode("");
+                  } else if (nextGov !== "خارج مصر / مقيم بالخارج" && !phoneCountryCode) {
+                    setPhoneCountryCode("20");
+                  }
+                },
                 className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
               },
               governoratesList.map(function(gov) {

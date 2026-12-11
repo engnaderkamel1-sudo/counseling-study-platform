@@ -40,6 +40,8 @@ window.UsersManagementPage = function(props) {
   var [manualChurch, setManualChurch] = React.useState("");
   var [manualDiocese, setManualDiocese] = React.useState("");
   var [manualGov, setManualGov] = React.useState("القاهرة");
+  var [manualPhoneCountryCode, setManualPhoneCountryCode] = React.useState("20");
+  var [manualCustomCountryCode, setManualCustomCountryCode] = React.useState("");
   var [manualWhatsapp, setManualWhatsapp] = React.useState("");
   var [isSavingManual, setIsSavingManual] = React.useState(false);
 
@@ -56,6 +58,8 @@ window.UsersManagementPage = function(props) {
   // نافذة تعديل بيانات الدارس بواسطة المشرف
   var [editModalUser, setEditModalUser] = React.useState(null);
   var [editFullName, setEditFullName] = React.useState("");
+  var [editPhoneCountryCode, setEditPhoneCountryCode] = React.useState("20");
+  var [editCustomCountryCode, setEditCustomCountryCode] = React.useState("");
   var [editWhatsapp, setEditWhatsapp] = React.useState("");
   var [editStudyType, setEditStudyType] = React.useState("أكاديمي");
   var [editStudyYear, setEditStudyYear] = React.useState("السنة الأولى");
@@ -81,9 +85,15 @@ window.UsersManagementPage = function(props) {
 
   var handleOpenEditModal = function(u) {
     if (!u) return;
+    var rawPhone = u.whatsapp || u.phone || "";
+    var parsedPhone = (typeof utils.parseStoredPhone === "function")
+      ? utils.parseStoredPhone(rawPhone, u.governorate)
+      : { countryCode: "20", customCountryCode: "", phoneLocal: rawPhone };
     setEditModalUser(u);
     setEditFullName(u.fullName || "");
-    setEditWhatsapp(u.whatsapp || u.phone || "");
+    setEditPhoneCountryCode(parsedPhone.countryCode !== undefined ? parsedPhone.countryCode : "20");
+    setEditCustomCountryCode(parsedPhone.customCountryCode || "");
+    setEditWhatsapp(parsedPhone.phoneLocal || "");
     setEditStudyType(u.studyType || "أكاديمي");
     setEditStudyYear(u.studyYear || "السنة الأولى");
     setEditChurch((u.church && u.church !== "غير محدد") ? u.church : "");
@@ -105,6 +115,8 @@ window.UsersManagementPage = function(props) {
         validated = utils.validateUserProfileInput({
           fullName: editFullName,
           whatsapp: editWhatsapp,
+          phoneCountryCode: editPhoneCountryCode,
+          customCountryCode: editCustomCountryCode,
           studyType: editStudyType,
           studyYear: editStudyYear,
           church: editChurch,
@@ -371,7 +383,10 @@ window.UsersManagementPage = function(props) {
     }
   }, [mainTab]);
 
-  var formatWhatsappNumber = function(rawPhone) {
+  var formatWhatsappNumber = function(rawPhone, governorate) {
+    if (typeof utils.formatWhatsappLinkNumber === "function") {
+      return utils.formatWhatsappLinkNumber(rawPhone, governorate);
+    }
     if (!rawPhone) return "";
     var digits = String(rawPhone).trim().replace(/[^0-9]/g, "");
     if (!digits) return "";
@@ -385,7 +400,7 @@ window.UsersManagementPage = function(props) {
 
   var buildApprovalWhatsappData = function(user) {
     if (!user) return null;
-    var phone = formatWhatsappNumber(user.whatsapp || user.phone);
+    var phone = formatWhatsappNumber(user.whatsapp || user.phone, user.governorate);
     var appUrl = window.location.origin + window.location.pathname;
     var pwdText = user.password ? user.password : "التي قمت بإنشائها أثناء التسجيل";
     var msg =
@@ -598,6 +613,14 @@ window.UsersManagementPage = function(props) {
     try {
       var cleanEmail = manualEmail.trim().toLowerCase();
       var cleanDocId = "user_" + cleanEmail.replace(/[^a-zA-Z0-9]/g, "_");
+      var normalizedManualPhone = manualWhatsapp.trim();
+      if (normalizedManualPhone && typeof utils.validateAndNormalizePhone === "function") {
+        var manualPhoneRes = utils.validateAndNormalizePhone(normalizedManualPhone, manualPhoneCountryCode, manualCustomCountryCode, {
+          allowEmpty: true,
+          throwOnError: true
+        });
+        normalizedManualPhone = manualPhoneRes.normalized;
+      }
 
       var nowIso = new Date().toISOString();
       var newUserData = {
@@ -605,8 +628,8 @@ window.UsersManagementPage = function(props) {
         fullName: manualFullName.trim(),
         email: cleanEmail,
         password: manualPassword.trim() || "123456",
-        phone: manualWhatsapp.trim(),
-        whatsapp: manualWhatsapp.trim(),
+        phone: normalizedManualPhone,
+        whatsapp: normalizedManualPhone,
         studyType: manualStudyType,
         studyYear: manualStudyYear,
         church: manualChurch.trim() || "غير محدد",
@@ -633,6 +656,8 @@ window.UsersManagementPage = function(props) {
       setManualFullName("");
       setManualEmail("");
       setManualPassword("");
+      setManualPhoneCountryCode("20");
+      setManualCustomCountryCode("");
       setManualWhatsapp("");
       setManualChurch("");
       setManualDiocese("");
@@ -667,8 +692,14 @@ window.UsersManagementPage = function(props) {
   };
   var usersWithPush = approvedUsers.filter(isPushEnabled);
   var usersWithoutPush = approvedUsers.filter(function(u) { return !isPushEnabled(u); });
+  var incompletePhoneUsers = users.filter(function(u) {
+    return u.role !== "admin" && typeof utils.getPhoneCompletenessStatus === "function" && !utils.getPhoneCompletenessStatus(u).isComplete;
+  });
 
   var filteredUsers = users.filter(function(u) {
+    if (activeFilter === "incomplete_phone") {
+      return u.role !== "admin" && typeof utils.getPhoneCompletenessStatus === "function" && !utils.getPhoneCompletenessStatus(u).isComplete;
+    }
     if (activeFilter === "notifications_on" && (u.status !== "approved" || u.role === "admin" || !isPushEnabled(u))) return false;
     if (activeFilter === "notifications_off" && (u.status !== "approved" || u.role === "admin" || isPushEnabled(u))) return false;
     if (activeFilter === "online") {
@@ -968,6 +999,18 @@ window.UsersManagementPage = function(props) {
                 (approvalSortBy === "oldest" ? "bg-indigo-600 text-white shadow-2xs" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200")
             },
             "📅 الأقدم التحاقاً"
+          ),
+          incompletePhoneUsers.length > 0 && React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setActiveFilter(activeFilter === "incomplete_phone" ? "all" : "incomplete_phone"); },
+              className: "px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all " +
+                (activeFilter === "incomplete_phone"
+                  ? "bg-amber-600 text-white shadow-2xs ring-2 ring-amber-400/40"
+                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100")
+            },
+            "⚠️ أرقام ناقصة (" + incompletePhoneUsers.length + ")"
           )
         )
       ),
@@ -1045,23 +1088,41 @@ window.UsersManagementPage = function(props) {
                     " • محافظة: " + (u.governorate || "—") +
                     " • البريد: " + (u.email || "—")
                   ),
-                  (u.whatsapp || u.phone) && React.createElement(
-                    "div",
-                    { className: "flex items-center gap-2 pt-0.5" },
-                    React.createElement(
-                      "a",
-                      {
-                        href: "https://wa.me/" + String(u.whatsapp || u.phone).replace(/[^0-9]/g, "").replace(/^0/, "20"),
-                        target: "_blank",
-                        rel: "noopener noreferrer",
-                        title: "فتح محادثة واتساب مباشرة مع الدارس",
-                        className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-emerald-300 dark:border-emerald-800/60 transition-all shadow-2xs hover:scale-105 active:scale-95"
-                      },
-                      React.createElement("span", null, "💬"),
-                      React.createElement("span", null, "مراسلة واتساب:"),
-                      React.createElement("span", { dir: "ltr", className: "underline font-mono" }, u.whatsapp || u.phone)
-                    )
-                  )
+                  (function() {
+                    var rawUPhone = u.whatsapp || u.phone || "";
+                    var waDigits = formatWhatsappNumber(rawUPhone, u.governorate);
+                    var phoneStatus = (typeof utils.getPhoneCompletenessStatus === "function")
+                      ? utils.getPhoneCompletenessStatus(u)
+                      : { isComplete: Boolean(rawUPhone) };
+                    return React.createElement(
+                      "div",
+                      { className: "flex items-center gap-2 flex-wrap pt-0.5" },
+                      rawUPhone && waDigits && React.createElement(
+                        "a",
+                        {
+                          href: "https://wa.me/" + waDigits,
+                          target: "_blank",
+                          rel: "noopener noreferrer",
+                          title: "فتح محادثة واتساب مباشرة مع الدارس",
+                          className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-emerald-300 dark:border-emerald-800/60 transition-all shadow-2xs hover:scale-105 active:scale-95"
+                        },
+                        React.createElement("span", null, "💬"),
+                        React.createElement("span", null, "مراسلة واتساب:"),
+                        React.createElement("span", { dir: "ltr", className: "underline font-mono" }, rawUPhone)
+                      ),
+                      !phoneStatus.isComplete && React.createElement(
+                        "button",
+                        {
+                          type: "button",
+                          onClick: function() { handleOpenEditModal(u); },
+                          title: phoneStatus.reason || "الرقم غير مكتمل",
+                          className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-bold text-[11px] transition-colors cursor-pointer"
+                        },
+                        React.createElement("span", null, "⚠️"),
+                        React.createElement("span", null, phoneStatus.isMissing ? "بدون رقم — إضافة" : "رقم ناقص — استكمال ✏️")
+                      )
+                    );
+                  })()
                 )
               ),
 
@@ -1602,7 +1663,7 @@ window.UsersManagementPage = function(props) {
                   (u.whatsapp || u.phone) && React.createElement(
                     "a",
                     {
-                      href: "https://wa.me/" + String(u.whatsapp || u.phone).replace(/[^0-9]/g, "").replace(/^0/, "20") + "?text=" + encodeURIComponent("سلام ونعمة يا د/ " + (u.fullName || "") + "، حابين نشجعك في دراسة المشورة ونتطمن على خطواتك في المنهج."),
+                      href: "https://wa.me/" + formatWhatsappNumber(u.whatsapp || u.phone, u.governorate) + "?text=" + encodeURIComponent("سلام ونعمة يا د/ " + (u.fullName || "") + "، حابين نشجعك في دراسة المشورة ونتطمن على خطواتك في المنهج."),
                       target: "_blank",
                       rel: "noopener noreferrer",
                       title: "إرسال رسالة تشجيع ومتابعة على الواتساب",
@@ -1999,32 +2060,38 @@ window.UsersManagementPage = function(props) {
         React.createElement(
           "form",
           { onSubmit: handleSaveEditUser, className: "space-y-3" },
-          React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5" },
-            React.createElement("div", null,
-              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "الاسم بالكامل *"),
-              React.createElement("input", {
-                type: "text",
-                required: true,
-                value: editFullName,
-                onChange: function(e) { setEditFullName(e.target.value); },
-                placeholder: "اسم الدارس...",
-                className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
-              })
-            ),
-            React.createElement("div", null,
-              React.createElement("label", { className: "block text-xs font-bold mb-1 flex items-center gap-1" },
-                React.createElement("span", null, "💬"),
-                React.createElement("span", null, "رقم الهاتف / الواتساب")
-              ),
-              React.createElement("input", {
-                type: "tel",
-                value: editWhatsapp,
-                onChange: function(e) { setEditWhatsapp(e.target.value); },
-                placeholder: "01xxxxxxxxx",
-                dir: "ltr",
-                className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-right"
-              })
-            )
+          React.createElement("div", null,
+            React.createElement("label", { className: "block text-xs font-bold mb-1" }, "الاسم بالكامل *"),
+            React.createElement("input", {
+              type: "text",
+              required: true,
+              value: editFullName,
+              onChange: function(e) { setEditFullName(e.target.value); },
+              placeholder: "اسم الدارس...",
+              className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+            })
+          ),
+          window.PhoneWhatsappInput ? React.createElement(window.PhoneWhatsappInput, {
+            label: "الدولة ورقم الهاتف / الواتساب",
+            required: false,
+            countryCode: editPhoneCountryCode,
+            customCountryCode: editCustomCountryCode,
+            phoneLocal: editWhatsapp,
+            onChange: function(next) {
+              setEditPhoneCountryCode(next.countryCode);
+              setEditCustomCountryCode(next.customCountryCode);
+              setEditWhatsapp(next.phoneLocal);
+            }
+          }) : React.createElement("div", null,
+            React.createElement("label", { className: "block text-xs font-bold mb-1" }, "رقم الهاتف / الواتساب"),
+            React.createElement("input", {
+              type: "tel",
+              value: editWhatsapp,
+              onChange: function(e) { setEditWhatsapp(e.target.value); },
+              placeholder: "01xxxxxxxxx",
+              dir: "ltr",
+              className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-right"
+            })
           ),
           React.createElement("div", { className: "grid grid-cols-2 gap-2.5" },
             React.createElement("div", null,
@@ -2076,7 +2143,15 @@ window.UsersManagementPage = function(props) {
               React.createElement("label", { className: "block text-xs font-bold mb-1" }, "المحافظة"),
               React.createElement("select", {
                 value: editGov,
-                onChange: function(e) { setEditGov(e.target.value); },
+                onChange: function(e) {
+                  var nextGov = e.target.value;
+                  setEditGov(nextGov);
+                  if (nextGov === "خارج مصر / مقيم بالخارج" && editPhoneCountryCode === "20" && !editWhatsapp.trim()) {
+                    setEditPhoneCountryCode("");
+                  } else if (nextGov !== "خارج مصر / مقيم بالخارج" && !editPhoneCountryCode) {
+                    setEditPhoneCountryCode("20");
+                  }
+                },
                 className: "w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
               }, governoratesList.map(function(g) { return React.createElement("option", { key: g, value: g }, g); }))
             )
@@ -2127,32 +2202,41 @@ window.UsersManagementPage = function(props) {
         React.createElement(
           "form",
           { onSubmit: handleCreateManualUser, className: "space-y-3" },
-          React.createElement("div", { className: "grid grid-cols-2 gap-2" },
-            React.createElement("div", null,
-              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "الاسم بالكامل *"),
-              React.createElement("input", {
-                type: "text",
-                required: true,
-                value: manualFullName,
-                onChange: function(e) { setManualFullName(e.target.value); },
-                placeholder: "اسم الدارس...",
-                className: "w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs"
-              })
+          React.createElement("div", null,
+            React.createElement("label", { className: "block text-xs font-bold mb-1" }, "الاسم بالكامل *"),
+            React.createElement("input", {
+              type: "text",
+              required: true,
+              value: manualFullName,
+              onChange: function(e) { setManualFullName(e.target.value); },
+              placeholder: "اسم الدارس...",
+              className: "w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs"
+            })
+          ),
+          window.PhoneWhatsappInput ? React.createElement(window.PhoneWhatsappInput, {
+            label: "الدولة ورقم الواتساب",
+            required: false,
+            countryCode: manualPhoneCountryCode,
+            customCountryCode: manualCustomCountryCode,
+            phoneLocal: manualWhatsapp,
+            onChange: function(next) {
+              setManualPhoneCountryCode(next.countryCode);
+              setManualCustomCountryCode(next.customCountryCode);
+              setManualWhatsapp(next.phoneLocal);
+            }
+          }) : React.createElement("div", null,
+            React.createElement("label", { className: "block text-xs font-bold mb-1 flex items-center gap-1" },
+              React.createElement("span", null, "💬"),
+              React.createElement("span", null, "رقم الواتساب")
             ),
-            React.createElement("div", null,
-              React.createElement("label", { className: "block text-xs font-bold mb-1 flex items-center gap-1" },
-                React.createElement("span", null, "💬"),
-                React.createElement("span", null, "رقم الواتساب")
-              ),
-              React.createElement("input", {
-                type: "tel",
-                value: manualWhatsapp,
-                onChange: function(e) { setManualWhatsapp(e.target.value); },
-                placeholder: "01xxxxxxxxx",
-                dir: "ltr",
-                className: "w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs text-right"
-              })
-            )
+            React.createElement("input", {
+              type: "tel",
+              value: manualWhatsapp,
+              onChange: function(e) { setManualWhatsapp(e.target.value); },
+              placeholder: "01xxxxxxxxx",
+              dir: "ltr",
+              className: "w-full px-3 py-2 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs text-right"
+            })
           ),
           React.createElement("div", { className: "grid grid-cols-2 gap-2" },
             React.createElement("div", null,
@@ -2230,7 +2314,15 @@ window.UsersManagementPage = function(props) {
               React.createElement("label", { className: "block text-xs font-bold mb-1" }, "المحافظة"),
               React.createElement("select", {
                 value: manualGov,
-                onChange: function(e) { setManualGov(e.target.value); },
+                onChange: function(e) {
+                  var nextGov = e.target.value;
+                  setManualGov(nextGov);
+                  if (nextGov === "خارج مصر / مقيم بالخارج" && manualPhoneCountryCode === "20" && !manualWhatsapp.trim()) {
+                    setManualPhoneCountryCode("");
+                  } else if (nextGov !== "خارج مصر / مقيم بالخارج" && !manualPhoneCountryCode) {
+                    setManualPhoneCountryCode("20");
+                  }
+                },
                 className: "w-full px-2 py-1.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs"
               }, governoratesList.map(function(g) { return React.createElement("option", { key: g, value: g }, g); }))
             )
@@ -2306,7 +2398,7 @@ window.UsersManagementPage = function(props) {
             (resetModalUser.whatsapp || resetModalUser.phone) && React.createElement(
               "a",
               {
-                href: "https://wa.me/" + String(resetModalUser.whatsapp || resetModalUser.phone).replace(/[^0-9]/g, "").replace(/^0/, "20") + "?text=" + encodeURIComponent("سلام ومحبة يا أ/ " + resetModalUser.fullName + "،\n\nتم تعيين كلمة مرور جديدة لحسابك في منصة معهد المشورة:\n📧 البريد: " + resetModalUser.email + "\n🔑 كلمة المرور الجديدة: " + resetSuccessData.newPass + "\n\nرابط تسجيل الدخول:\n" + window.location.origin + window.location.pathname),
+                href: "https://wa.me/" + formatWhatsappNumber(resetModalUser.whatsapp || resetModalUser.phone, resetModalUser.governorate) + "?text=" + encodeURIComponent("سلام ومحبة يا أ/ " + resetModalUser.fullName + "،\n\nتم تعيين كلمة مرور جديدة لحسابك في منصة معهد المشورة:\n📧 البريد: " + resetModalUser.email + "\n🔑 كلمة المرور الجديدة: " + resetSuccessData.newPass + "\n\nرابط تسجيل الدخول:\n" + window.location.origin + window.location.pathname),
                 target: "_blank",
                 rel: "noopener noreferrer",
                 className: "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95"
