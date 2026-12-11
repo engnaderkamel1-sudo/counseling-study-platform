@@ -1633,6 +1633,108 @@ window.CloudSyncService = {
     } catch(err) {
       // تجاهل هادئ لأخطاء الشبكة أثناء النبض
     }
+  },
+
+  // تحديث جزئي آمن لبيانات المستخدم عبر REST API (مع updateMask لمنع مسح بقية الحقول) واحتياط SDK
+  updateUserProfile: async function(userId, updates) {
+    var targetId = userId;
+    if (!targetId && updates && updates.email) {
+      targetId = "user_" + String(updates.email).trim().toLowerCase().replace(/[^a-zA-Z0-9]/g, "_");
+    }
+    if (!targetId) {
+      throw new Error("تعذر تحديد معرف الحساب المطلوب تحديثه.");
+    }
+
+    var nowIso = new Date().toISOString();
+    var allowedKeys = [
+      "id", "email", "fullName", "phone", "whatsapp",
+      "studyType", "studyYear", "church", "diocese", "governorate",
+      "password", "status", "role"
+    ];
+
+    var cleanPatch = {};
+    var restFields = {};
+    var fieldPaths = [];
+
+    allowedKeys.forEach(function(key) {
+      if (updates && updates[key] !== undefined && updates[key] !== null) {
+        var strVal = String(updates[key]);
+        cleanPatch[key] = strVal;
+        restFields[key] = { stringValue: strVal };
+        fieldPaths.push(key);
+      }
+    });
+
+    restFields.updatedAt = { timestampValue: nowIso };
+    fieldPaths.push("updatedAt");
+    cleanPatch.updatedAt = nowIso;
+
+    if (updates && updates.reviewedAt) {
+      restFields.reviewedAt = { timestampValue: nowIso };
+      fieldPaths.push("reviewedAt");
+      cleanPatch.reviewedAt = nowIso;
+    }
+    if (updates && updates.approvedAt) {
+      restFields.approvedAt = { timestampValue: nowIso };
+      fieldPaths.push("approvedAt");
+      cleanPatch.approvedAt = nowIso;
+    }
+
+    var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "AIzaSyBgodgcRNLnPJrZMqJ_d2pdnyTvESDVeT8";
+    var maskParams = fieldPaths.map(function(fp) {
+      return "updateMask.fieldPaths=" + encodeURIComponent(fp);
+    }).join("&");
+    var patchUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users/" +
+      encodeURIComponent(targetId) + "?" + maskParams + "&key=" + apiKey;
+
+    var restSucceeded = false;
+    try {
+      var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timeoutId = controller ? setTimeout(function() { controller.abort(); }, 10000) : null;
+      var fetchOpts = {
+        method: "PATCH",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-cache" },
+        body: JSON.stringify({ fields: restFields })
+      };
+      if (controller) fetchOpts.signal = controller.signal;
+
+      var res = await fetch(patchUrl, fetchOpts);
+      if (timeoutId) clearTimeout(timeoutId);
+      if (res.ok) {
+        restSucceeded = true;
+      } else {
+        var errJson = await res.json().catch(function() { return {}; });
+        console.warn("REST updateUserProfile non-ok:", res.status, errJson);
+      }
+    } catch (restErr) {
+      console.warn("REST updateUserProfile fallback to SDK:", restErr && restErr.message);
+    }
+
+    if (!restSucceeded) {
+      if (!window.db) {
+        throw new Error("تعذر الاتصال بالسحابة لحفظ التعديلات. يرجى التحقق من الإنترنت والمحاولة مرة أخرى.");
+      }
+      var sdkPayload = Object.assign({}, cleanPatch, {
+        updatedAt: (window.firebase && firebase.firestore && firebase.firestore.FieldValue)
+          ? firebase.firestore.FieldValue.serverTimestamp()
+          : nowIso
+      });
+      if (updates && updates.reviewedAt && window.firebase && firebase.firestore && firebase.firestore.FieldValue) {
+        sdkPayload.reviewedAt = firebase.firestore.FieldValue.serverTimestamp();
+      }
+      if (updates && updates.approvedAt && window.firebase && firebase.firestore && firebase.firestore.FieldValue) {
+        sdkPayload.approvedAt = firebase.firestore.FieldValue.serverTimestamp();
+      }
+      await Promise.race([
+        window.db.collection("users").doc(targetId).set(sdkPayload, { merge: true }),
+        new Promise(function(_, reject) {
+          setTimeout(function() { reject(new Error("انتهت مهلة الاتصال بالسحابة. يرجى المحاولة مرة أخرى.")); }, 10000);
+        })
+      ]);
+    }
+
+    return Object.assign({ id: targetId }, cleanPatch);
   }
 };
 

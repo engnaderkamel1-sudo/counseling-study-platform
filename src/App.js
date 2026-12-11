@@ -833,26 +833,44 @@ function App() {
     } catch (e) {}
   }, [currentUser]);
 
-  // مراقبة حية لحالة الحساب للدارس (في حال تعليقه أو حذفه من قِبل المشرف)
+  // مراقبة حية لحالة الحساب وبياناته الشخصية (في حال تعديل البيانات أو تعليق الحساب من قِبل المشرف)
   React.useEffect(function() {
-    if (!currentUser || currentUser.role === "admin" || !currentUser.id || !window.db) return;
+    if (!currentUser || !currentUser.id || !window.db) return;
+    var isAdminAccount = (currentUser.role === "admin");
     try {
       var unsubscribeUser = window.db.collection("users").doc(currentUser.id).onSnapshot({ includeMetadataChanges: true }, function(doc) {
         if (doc.exists) {
           var uData = doc.data();
-          if (doc.metadata && doc.metadata.fromCache && uData.status !== "approved") {
+          if (doc.metadata && doc.metadata.fromCache && !isAdminAccount && uData.status !== "approved") {
             return;
           }
 
-          if (uData.status === "approved") {
-            var needsDatesSync = (!currentUser.approvedAt && uData.approvedAt) ||
-              (!currentUser.reviewedAt && uData.reviewedAt) ||
-              (!currentUser.createdAt && uData.createdAt);
-            if (currentUser.status !== "approved" || currentUser.password !== uData.password || needsDatesSync) {
-              var merged = Object.assign({}, currentUser, uData);
+          if (isAdminAccount || uData.status === "approved") {
+            setCurrentUser(function(prev) {
+              if (!prev) return prev;
+              var syncFields = [
+                "fullName", "phone", "whatsapp", "church", "diocese",
+                "governorate", "studyType", "studyYear", "password",
+                "status", "approvedAt", "reviewedAt", "createdAt", "updatedAt"
+              ];
+              var hasChanges = syncFields.some(function(k) {
+                var newVal = uData[k];
+                if (newVal === undefined) return false;
+                var curVal = prev[k];
+                if (newVal && typeof newVal === "object" && curVal && typeof curVal === "object") {
+                  return JSON.stringify(newVal) !== JSON.stringify(curVal);
+                }
+                return curVal !== newVal;
+              });
+              if (!hasChanges) return prev;
+              var merged = Object.assign({}, prev, uData);
+              if (isAdminAccount) {
+                merged.role = "admin";
+                merged.status = "approved";
+              }
               utils.setLocal("counsel_current_user", merged);
-              setCurrentUser(merged);
-            }
+              return merged;
+            });
           } else if (uData.status === "rejected" || uData.status === "pending") {
             alert("تنبيه: تم تعليق حسابك أو تعديل حالته من قِبل مشرف المنصة.");
             utils.removeLocal("counsel_current_user");
@@ -860,7 +878,7 @@ function App() {
       setPreviewAsStudent(false);
             setCurrentUser(null);
           }
-        } else if (!doc.metadata || !doc.metadata.fromCache) {
+        } else if (!isAdminAccount && (!doc.metadata || !doc.metadata.fromCache)) {
           // المستخدم اتحذف من Firestore — تسجيل خروج فوري
           alert("تنبيه: تم حذف حسابك من المنصة من قِبل المشرف.");
           utils.removeLocal("counsel_current_user");
@@ -905,6 +923,20 @@ function App() {
     setCurrentUser(userData);
     utils.setLocal("counsel_current_user", userData);
     setIsAuthOpen(false);
+  };
+
+  var handleUpdateCurrentUser = function(updatedFields) {
+    if (!updatedFields || typeof updatedFields !== "object") return;
+    setCurrentUser(function(prev) {
+      if (!prev) return prev;
+      var nextUser = Object.assign({}, prev, updatedFields);
+      if (prev.role === "admin") {
+        nextUser.role = "admin";
+        nextUser.status = "approved";
+      }
+      utils.setLocal("counsel_current_user", nextUser);
+      return nextUser;
+    });
   };
 
   // تسجيل جلسة الدخول ونبض التواجد الحي (Heartbeat) للدارس النشط
@@ -1197,6 +1229,7 @@ function App() {
       onTabChange: setActiveTab,
       currentUser: effectiveUser,
       onOpenAuth: function() { setIsAuthOpen(true); },
+      onOpenAccount: function() { setIsAccountModalOpen(true); },
       onLogout: handleLogout,
       isRealAdmin: isRealAdmin,
       isPreviewMode: isPreviewMode,
@@ -1566,7 +1599,10 @@ function App() {
           loginCount: ratingLoginCount,
           onSubmitted: handleAppRatingSubmitted
         }),
-        activeTab === "users" && React.createElement(window.UsersManagementPage, { currentUser: effectiveUser }),
+        activeTab === "users" && React.createElement(window.UsersManagementPage, {
+          currentUser: effectiveUser,
+          onCurrentUserUpdated: handleUpdateCurrentUser
+        }),
         activeTab === "errors" && React.createElement(window.ErrorReportsAdminPage, { currentUser: effectiveUser }),
         activeTab === "settings" && React.createElement(window.SettingsPage, { currentUser: effectiveUser }),
         activeTab === "updates" && React.createElement(window.UpdatesPage, { currentUser: effectiveUser })
@@ -1678,7 +1714,8 @@ function App() {
       onOpenAuth: function() { setIsAuthOpen(true); },
       onLogout: handleLogout,
       onToggleNotification: handleToggleNotification,
-      onOpenAppRating: handleOpenManualAppRating
+      onOpenAppRating: handleOpenManualAppRating,
+      onUpdateProfile: handleUpdateCurrentUser
     }),
 
     React.createElement(window.ErrorReporterModal, {

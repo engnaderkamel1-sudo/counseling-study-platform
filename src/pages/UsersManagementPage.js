@@ -53,7 +53,21 @@ window.UsersManagementPage = function(props) {
   var [approvalSuccessData, setApprovalSuccessData] = React.useState(null);
   var [approvingUserId, setApprovingUserId] = React.useState(null);
 
-  var governoratesList = [
+  // نافذة تعديل بيانات الدارس بواسطة المشرف
+  var [editModalUser, setEditModalUser] = React.useState(null);
+  var [editFullName, setEditFullName] = React.useState("");
+  var [editWhatsapp, setEditWhatsapp] = React.useState("");
+  var [editStudyType, setEditStudyType] = React.useState("أكاديمي");
+  var [editStudyYear, setEditStudyYear] = React.useState("السنة الأولى");
+  var [editChurch, setEditChurch] = React.useState("");
+  var [editDiocese, setEditDiocese] = React.useState("");
+  var [editGov, setEditGov] = React.useState("القاهرة");
+  var [editStatus, setEditStatus] = React.useState("approved");
+  var [isSavingEdit, setIsSavingEdit] = React.useState(false);
+  var [editErrorMsg, setEditErrorMsg] = React.useState("");
+
+  var utils = window.APP_UTILS || {};
+  var governoratesList = utils.GOVERNORATES_LIST || [
     "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية",
     "الشرقية", "المنوفية", "الغربية", "كفر الشيخ", "دمياط",
     "بورسعيد", "الإسماعيلية", "السويس", "البحيرة", "بني سويف",
@@ -61,6 +75,92 @@ window.UsersManagementPage = function(props) {
     "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح",
     "شمال سيناء", "جنوب سيناء", "خارج مصر / مقيم بالخارج"
   ];
+  var studyYearsList = utils.STUDY_YEARS_LIST || [
+    "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "خريج / متابع عام"
+  ];
+
+  var handleOpenEditModal = function(u) {
+    if (!u) return;
+    setEditModalUser(u);
+    setEditFullName(u.fullName || "");
+    setEditWhatsapp(u.whatsapp || u.phone || "");
+    setEditStudyType(u.studyType || "أكاديمي");
+    setEditStudyYear(u.studyYear || "السنة الأولى");
+    setEditChurch((u.church && u.church !== "غير محدد") ? u.church : "");
+    setEditDiocese((u.diocese && u.diocese !== "غير محدد") ? u.diocese : "");
+    setEditGov(u.governorate || "القاهرة");
+    setEditStatus(u.status || "approved");
+    setEditErrorMsg("");
+  };
+
+  var handleSaveEditUser = async function(e) {
+    e.preventDefault();
+    if (!editModalUser) return;
+    setEditErrorMsg("");
+    setIsSavingEdit(true);
+
+    try {
+      var validated;
+      if (typeof utils.validateUserProfileInput === "function") {
+        validated = utils.validateUserProfileInput({
+          fullName: editFullName,
+          whatsapp: editWhatsapp,
+          studyType: editStudyType,
+          studyYear: editStudyYear,
+          church: editChurch,
+          diocese: editDiocese,
+          governorate: editGov,
+          status: editModalUser.role === "admin" ? "approved" : editStatus
+        }, {
+          requirePhone: false,
+          requireWhatsappConfirm: false,
+          requireChurchAndDiocese: false
+        });
+      } else {
+        if (!editFullName.trim()) throw new Error("يرجى إدخال اسم الدارس.");
+        validated = {
+          fullName: editFullName.trim(),
+          phone: editWhatsapp.trim(),
+          whatsapp: editWhatsapp.trim(),
+          studyType: editStudyType,
+          studyYear: editStudyYear,
+          church: editChurch.trim() || "غير محدد",
+          diocese: editDiocese.trim() || "غير محدد",
+          governorate: editGov,
+          status: editModalUser.role === "admin" ? "approved" : editStatus
+        };
+      }
+
+      if (editModalUser.role !== "admin" && editStatus === "approved" && !editModalUser.approvedAt) {
+        validated.approvedAt = new Date().toISOString();
+        validated.reviewedAt = new Date().toISOString();
+      } else if (editModalUser.role !== "admin" && editStatus !== editModalUser.status) {
+        validated.reviewedAt = new Date().toISOString();
+      }
+
+      if (!window.CloudSyncService || typeof window.CloudSyncService.updateUserProfile !== "function") {
+        throw new Error("خدمة المزامنة السحابية غير متاحة حالياً.");
+      }
+
+      var savedPatch = await window.CloudSyncService.updateUserProfile(editModalUser.id, validated);
+      var updatedList = users.map(function(u) {
+        return u.id === editModalUser.id ? Object.assign({}, u, savedPatch) : u;
+      });
+      setUsers(updatedList);
+      saveCachedUsers(updatedList);
+
+      if (typeof props.onCurrentUserUpdated === "function" && currentUser && editModalUser.id === currentUser.id) {
+        props.onCurrentUserUpdated(savedPatch);
+      }
+
+      setEditModalUser(null);
+      alert("✅ تم حفظ تعديلات بيانات الحساب بنجاح!");
+    } catch (err) {
+      setEditErrorMsg((err && err.message) || "حدث خطأ أثناء حفظ التعديلات.");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
 
   // دالة مساعدة لتحليل قيمة Firestore REST API
   var parseFirestoreValue = function(val) {
@@ -1020,6 +1120,16 @@ window.UsersManagementPage = function(props) {
                 React.createElement(
                   "button",
                   {
+                    onClick: function() { handleOpenEditModal(u); },
+                    title: "تعديل بيانات الدارس الشخصية ورقم هاتفه",
+                    className: "text-xs text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-indigo-950/40 px-2.5 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 shadow-2xs border border-indigo-200/60 dark:border-indigo-900/40"
+                  },
+                  React.createElement("span", null, "✏️"),
+                  React.createElement("span", null, "تعديل البيانات")
+                ),
+                React.createElement(
+                  "button",
+                  {
                     onClick: function() { handleOpenResetModal(u); },
                     title: "إعادة تعيين كلمة المرور لمساعدة الدارس",
                     className: "text-xs text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/40 px-2.5 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 shadow-2xs border border-amber-200/60 dark:border-amber-900/40"
@@ -1847,6 +1957,157 @@ window.UsersManagementPage = function(props) {
           })
         );
       })()
+    ),
+
+    // نافذة منبثقة لتعديل بيانات المستخدم بواسطة المشرف
+    editModalUser && React.createElement(
+      "div",
+      {
+        className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto",
+        onClick: function(e) { if (e.target === e.currentTarget && !isSavingEdit) setEditModalUser(null); }
+      },
+      React.createElement(
+        "div",
+        { className: "bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 my-auto animate-in fade-in zoom-in-95" },
+        React.createElement(
+          "div",
+          { className: "flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3" },
+          React.createElement(
+            "div",
+            null,
+            React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white flex items-center gap-2" },
+              React.createElement("span", null, "✏️"),
+              React.createElement("span", null, "تعديل بيانات الحساب")
+            ),
+            React.createElement("p", { dir: "ltr", className: "text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 text-right" },
+              "🔒 " + (editModalUser.email || "")
+            )
+          ),
+          React.createElement("button", {
+            type: "button",
+            onClick: function() { if (!isSavingEdit) setEditModalUser(null); },
+            className: "text-slate-400 hover:text-slate-600 text-sm p-1"
+          }, "✕")
+        ),
+
+        editErrorMsg && React.createElement(
+          "div",
+          { className: "p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-xs font-semibold border border-rose-200 dark:border-rose-900/50" },
+          "⚠️ " + editErrorMsg
+        ),
+
+        React.createElement(
+          "form",
+          { onSubmit: handleSaveEditUser, className: "space-y-3" },
+          React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5" },
+            React.createElement("div", null,
+              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "الاسم بالكامل *"),
+              React.createElement("input", {
+                type: "text",
+                required: true,
+                value: editFullName,
+                onChange: function(e) { setEditFullName(e.target.value); },
+                placeholder: "اسم الدارس...",
+                className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              })
+            ),
+            React.createElement("div", null,
+              React.createElement("label", { className: "block text-xs font-bold mb-1 flex items-center gap-1" },
+                React.createElement("span", null, "💬"),
+                React.createElement("span", null, "رقم الهاتف / الواتساب")
+              ),
+              React.createElement("input", {
+                type: "tel",
+                value: editWhatsapp,
+                onChange: function(e) { setEditWhatsapp(e.target.value); },
+                placeholder: "01xxxxxxxxx",
+                dir: "ltr",
+                className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-right"
+              })
+            )
+          ),
+          React.createElement("div", { className: "grid grid-cols-2 gap-2.5" },
+            React.createElement("div", null,
+              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "نوع الدراسة"),
+              React.createElement("select", {
+                value: editStudyType,
+                onChange: function(e) { setEditStudyType(e.target.value); },
+                className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              },
+                React.createElement("option", { value: "أكاديمي" }, "أكاديمي"),
+                React.createElement("option", { value: "ثقافي" }, "ثقافي")
+              )
+            ),
+            React.createElement("div", null,
+              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "السنة الدراسية"),
+              React.createElement("select", {
+                value: editStudyYear,
+                onChange: function(e) { setEditStudyYear(e.target.value); },
+                className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              },
+                studyYearsList.map(function(yr) {
+                  return React.createElement("option", { key: yr, value: yr }, yr);
+                })
+              )
+            )
+          ),
+          React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" },
+            React.createElement("div", null,
+              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "الكنيسة"),
+              React.createElement("input", {
+                type: "text",
+                value: editChurch,
+                onChange: function(e) { setEditChurch(e.target.value); },
+                placeholder: "الكنيسة...",
+                className: "w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              })
+            ),
+            React.createElement("div", null,
+              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "الإيبارشية"),
+              React.createElement("input", {
+                type: "text",
+                value: editDiocese,
+                onChange: function(e) { setEditDiocese(e.target.value); },
+                placeholder: "الإيبارشية...",
+                className: "w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              })
+            ),
+            React.createElement("div", null,
+              React.createElement("label", { className: "block text-xs font-bold mb-1" }, "المحافظة"),
+              React.createElement("select", {
+                value: editGov,
+                onChange: function(e) { setEditGov(e.target.value); },
+                className: "w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              }, governoratesList.map(function(g) { return React.createElement("option", { key: g, value: g }, g); }))
+            )
+          ),
+          editModalUser.role !== "admin" && React.createElement("div", null,
+            React.createElement("label", { className: "block text-xs font-bold mb-1" }, "حالة الحساب"),
+            React.createElement("select", {
+              value: editStatus,
+              onChange: function(e) { setEditStatus(e.target.value); },
+              className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+            },
+              React.createElement("option", { value: "approved" }, "✓ معتمد ونشط"),
+              React.createElement("option", { value: "pending" }, "⏳ بانتظار الاعتماد"),
+              React.createElement("option", { value: "rejected" }, "✕ معلق / مرفوض")
+            )
+          ),
+          React.createElement("div", { className: "grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800" },
+            React.createElement("button", {
+              type: "submit",
+              disabled: isSavingEdit,
+              className: "py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md disabled:opacity-50"
+            }, isSavingEdit ? "جاري الحفظ..." : "حفظ التعديلات ✓"),
+            React.createElement("button", {
+              type: "button",
+              disabled: isSavingEdit,
+              onClick: function() { setEditModalUser(null); },
+              className: "py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs"
+            }, "إلغاء")
+          )
+        )
+      )
     ),
 
     // نافذة منبثقة لإضافة وتفعيل دارس يدوياً

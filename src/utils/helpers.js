@@ -1339,6 +1339,87 @@ window.APP_UTILS = window.utils = {
       registeredTimestampMs: registeredDate ? registeredDate.getTime() : 0,
       approvedTimestampMs: approvedDate ? approvedDate.getTime() : 0
     };
+  },
+
+  GOVERNORATES_LIST: [
+    "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية",
+    "الشرقية", "المنوفية", "الغربية", "كفر الشيخ", "دمياط",
+    "بورسعيد", "الإسماعيلية", "السويس", "البحيرة", "بني سويف",
+    "الفيوم", "المنيا", "أسيوط", "سوهاج", "قنا",
+    "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح",
+    "شمال سيناء", "جنوب سيناء", "خارج مصر / مقيم بالخارج"
+  ],
+
+  STUDY_TYPES_LIST: ["أكاديمي", "ثقافي"],
+
+  STUDY_YEARS_LIST: [
+    "السنة الأولى",
+    "السنة الثانية",
+    "السنة الثالثة",
+    "السنة الرابعة",
+    "خريج / متابع عام"
+  ],
+
+  // التحقق من صحة بيانات الحساب الشخصية قبل الحفظ وتوحيد صيغتها
+  validateUserProfileInput: function(input, options) {
+    var opts = options || {};
+    var cleanFullName = String((input && input.fullName) || "").trim();
+    var cleanWhatsapp = String((input && (input.whatsapp !== undefined ? input.whatsapp : input.phone)) || "").trim();
+    var cleanChurch = String((input && input.church) || "").trim();
+    var cleanDiocese = String((input && input.diocese) || "").trim();
+    var cleanGov = String((input && input.governorate) || "").trim();
+    var cleanStudyType = String((input && input.studyType) || "").trim() || "أكاديمي";
+    var cleanStudyYear = String((input && input.studyYear) || "").trim() || "السنة الأولى";
+
+    if (!cleanFullName) {
+      throw new Error("يرجى إدخال الاسم بالكامل.");
+    }
+
+    var phoneDigits = cleanWhatsapp.replace(/[^0-9]/g, "");
+    if (opts.requirePhone !== false) {
+      if (!cleanWhatsapp || phoneDigits.length < 8) {
+        throw new Error("يرجى إدخال رقم هاتف / واتساب صحيح لا يقل عن 8 أرقام.");
+      }
+      if (opts.requireWhatsappConfirm && !input.hasWhatsappConfirmed) {
+        throw new Error("يرجى التأشير على مربع التأكيد بأن رقم الهاتف مُفعّل عليه تطبيق واتساب.");
+      }
+    } else if (cleanWhatsapp && phoneDigits.length < 8) {
+      throw new Error("يرجى إدخال رقم هاتف / واتساب صحيح لا يقل عن 8 أرقام.");
+    }
+
+    if (opts.requireChurchAndDiocese !== false) {
+      if (!cleanChurch) throw new Error("يرجى إدخال اسم الكنيسة.");
+      if (!cleanDiocese) throw new Error("يرجى إدخال اسم الإيبارشية.");
+      if (!cleanGov) throw new Error("يرجى اختيار المحافظة.");
+    }
+
+    var result = {
+      fullName: cleanFullName,
+      phone: cleanWhatsapp,
+      whatsapp: cleanWhatsapp,
+      studyType: cleanStudyType,
+      studyYear: cleanStudyYear,
+      church: cleanChurch || "غير محدد",
+      diocese: cleanDiocese || "غير محدد",
+      governorate: cleanGov || "القاهرة"
+    };
+
+    if (input && input.newPassword && String(input.newPassword).trim()) {
+      var cleanPass = String(input.newPassword).trim();
+      if (cleanPass.length < 4) {
+        throw new Error("كلمة المرور الجديدة يجب ألا تقل عن 4 خانات.");
+      }
+      if (input.confirmPassword !== undefined && cleanPass !== String(input.confirmPassword).trim()) {
+        throw new Error("كلمتا المرور غير متطابقتين. يرجى التأكد والمحاولة مرة أخرى.");
+      }
+      result.password = cleanPass;
+    }
+
+    if (input && input.status) {
+      result.status = String(input.status).trim();
+    }
+
+    return result;
   }
 };
 
