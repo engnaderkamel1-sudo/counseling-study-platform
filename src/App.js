@@ -239,7 +239,7 @@ function App() {
   // حساب المحاضرة القادمة أو الجارية عبر زوم (اليوم أو غداً) لعرض شريط التنبيه العاجل
   var upcomingZoomInfo = React.useMemo(function() {
     if (!Array.isArray(appLectures) || appLectures.length === 0) return null;
-    var now = new Date();
+    var now = (utils && utils.getCairoNowDate) ? utils.getCairoNowDate() : new Date();
     var candidates = [];
     appLectures.forEach(function(lec) {
       if (!lec || !lec.zoomUrl || !lec.date) return;
@@ -572,8 +572,11 @@ function App() {
           } catch (swMsgErr) {}
         }
 
-        var now = new Date();
+        var now = (utils && utils.getCairoNowDate) ? utils.getCairoNowDate() : new Date();
+        var realNowMs = Date.now();
         var sentReminders = utils.getLocal("counsel_sent_zoom_reminders", {});
+        var activeUser = utils.getLocal("counsel_current_user", null);
+        var isAdminUser = !!(activeUser && activeUser.role === "admin");
 
         lectures.forEach(function(lec) {
           if (!lec || !lec.zoomUrl || !lec.date) return;
@@ -581,12 +584,11 @@ function App() {
           if (lec.updatedAt) {
             try {
               var uTime = lec.updatedAt.toDate ? lec.updatedAt.toDate().getTime() : new Date(lec.updatedAt).getTime();
-              if (now.getTime() - uTime < 12 * 3600 * 1000) isRecentlyUpdated = true;
+              if (realNowMs - uTime < 12 * 3600 * 1000) isRecentlyUpdated = true;
             } catch(eUp) {}
           }
           if (!isRecentlyUpdated && utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)) {
-            var activeUser = utils.getLocal("counsel_current_user", null);
-            if (activeUser && activeUser.role === "admin" && window.db && lec.id) {
+            if (isAdminUser && window.db && lec.id) {
               window.db.collection("lectures").doc(lec.id).update({
                 zoomUrl: "",
                 meetingId: "",
@@ -601,7 +603,7 @@ function App() {
             return;
           }
 
-          // استخراج وتحديد التوقيت الدقيق للمحاضرة عبر المحلل الذكي الشامل
+          // استخراج وتحديد التوقيت الدقيق للمحاضرة عبر المحلل الذكي الشامل (بتوقيت القاهرة)
           var parsed = (utils && utils.parseLectureDateTime)
             ? utils.parseLectureDateTime(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)
             : null;
@@ -614,9 +616,10 @@ function App() {
 
           var reminder1DayKey = lec.id + "_1day";
           var reminder1HourKey = lec.id + "_1h";
+          var reminderSoonKey = lec.id + "_soon";
           var reminderOpenKey = lec.id + "_opening";
 
-          // 1. تذكير قبل المحاضرة بيوم كامل (بين 22 و 26 ساعة قبل الموعد حصراً)
+          // 1. تذكير قبل المحاضرة بيوم كامل (بين 22 و 26 ساعة قبل الموعد)
           if (diffMinutes >= (22 * 60) && diffMinutes <= (26 * 60) && !sentReminders[reminder1DayKey]) {
             sentReminders[reminder1DayKey] = Date.now();
             utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
@@ -627,7 +630,7 @@ function App() {
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
-            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
               window.NotificationService.broadcastZoomReminder(lec, "1day", formattedTime);
             }
             setActiveToast({
@@ -639,31 +642,54 @@ function App() {
             });
           }
 
-          // 2. تذكير قبل المحاضرة بساعة (بين 45 إلى 75 دقيقة قبل الموعد بدقة)
-          if (diffMinutes >= 45 && diffMinutes <= 75 && !sentReminders[reminder1HourKey]) {
+          // 2. تذكير قبل المحاضرة بساعة (بين 40 إلى 85 دقيقة قبل الموعد)
+          if (diffMinutes >= 40 && diffMinutes <= 85 && !sentReminders[reminder1HourKey]) {
             sentReminders[reminder1HourKey] = Date.now();
             utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
             if (window.NotificationService && typeof window.NotificationService.showSystemNotification === "function") {
-              window.NotificationService.showSystemNotification("⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ بعد قليل", {
-                body: "الموعد: " + (formattedTime || "") + " عبر زووم • القاعة جاهزة، اضغط هنا للدخول المباشر!",
+              window.NotificationService.showSystemNotification("⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ خلال ساعة", {
+                body: "الموعد: " + (formattedTime || "") + " عبر زووم • جهّز نفسك، القاعة تفتح قريباً!",
                 tag: reminder1HourKey,
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
-            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
               window.NotificationService.broadcastZoomReminder(lec, "1hour", formattedTime);
             }
             setActiveToast({
               id: "toast_" + reminder1HourKey,
-              title: "⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ بعد قليل",
+              title: "⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ خلال ساعة",
               body: "الموعد: " + (formattedTime || "") + " عبر زووم • جهّز مكان هادئ واستعد للدخول!",
               linkTab: "lectures",
               zoomUrl: lec.zoomUrl
             });
           }
 
-          // 3. تذكير موعد بدء المحاضرة الفعلي (من قبل الموعد بـ 10 دقائق وحتى 15 دقيقة بعد البدء كحد أقصى لمنع التنبيه المتأخر)
-          if (diffMinutes >= -15 && diffMinutes <= 10 && !sentReminders[reminderOpenKey]) {
+          // 3. تذكير قبل المحاضرة على طول (بين 5 إلى 35 دقيقة قبل الموعد)
+          if (diffMinutes >= 5 && diffMinutes <= 35 && !sentReminders[reminderSoonKey]) {
+            sentReminders[reminderSoonKey] = Date.now();
+            utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
+            if (window.NotificationService && typeof window.NotificationService.showSystemNotification === "function") {
+              window.NotificationService.showSystemNotification("🔔 اقترب الموعد: محاضرة " + (lec.title || "") + " تبدأ بعد قليل", {
+                body: "الموعد: " + (formattedTime || "") + " عبر زووم • استعد الآن واضغط للدخول المباشر!",
+                tag: reminderSoonKey,
+                data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
+              });
+            }
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+              window.NotificationService.broadcastZoomReminder(lec, "soon", formattedTime);
+            }
+            setActiveToast({
+              id: "toast_" + reminderSoonKey,
+              title: "🔔 اقترب الموعد: محاضرة " + (lec.title || "") + " تبدأ بعد قليل",
+              body: "الموعد: " + (formattedTime || "") + " عبر زووم • اضغط هنا للدخول المباشر قبل البدء!",
+              linkTab: "lectures",
+              zoomUrl: lec.zoomUrl
+            });
+          }
+
+          // 4. تذكير موعد بدء المحاضرة الفعلي (من قبل الموعد بـ 4 دقائق وحتى 15 دقيقة بعد البدء)
+          if (diffMinutes >= -15 && diffMinutes <= 4 && !sentReminders[reminderOpenKey]) {
             sentReminders[reminderOpenKey] = Date.now();
             utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
             if (window.NotificationService && typeof window.NotificationService.showSystemNotification === "function") {
@@ -673,7 +699,7 @@ function App() {
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
-            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
               window.NotificationService.broadcastZoomReminder(lec, "opening", formattedTime);
             }
             setActiveToast({

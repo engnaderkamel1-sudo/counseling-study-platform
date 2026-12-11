@@ -8,26 +8,52 @@
     }
   },
   "crons": [
-    {
-      "path": "/api/check-zoom?slot=1h",
-      "schedule": "45 14 * * 5,6"
-    },
-    {
-      "path": "/api/check-zoom?slot=open",
-      "schedule": "45 15 * * 5,6"
-    },
-    {
-      "path": "/api/check-zoom?slot=late",
-      "schedule": "30 16 * * 5,6"
-    },
-    {
-      "path": "/api/check-zoom?slot=expire",
-      "schedule": "0 19 * * *"
-    },
-    {
-      "path": "/api/check-zoom?slot=morning",
-      "schedule": "0 8 * * *"
-    }
+    { "path": "/api/check-zoom?slot=0400", "schedule": "0 4 * * *" },
+    { "path": "/api/check-zoom?slot=0500", "schedule": "0 5 * * *" },
+    { "path": "/api/check-zoom?slot=0520", "schedule": "20 5 * * *" },
+    { "path": "/api/check-zoom?slot=0540", "schedule": "40 5 * * *" },
+    { "path": "/api/check-zoom?slot=0600", "schedule": "0 6 * * *" },
+    { "path": "/api/check-zoom?slot=0620", "schedule": "20 6 * * *" },
+    { "path": "/api/check-zoom?slot=0640", "schedule": "40 6 * * *" },
+    { "path": "/api/check-zoom?slot=0700", "schedule": "0 7 * * *" },
+    { "path": "/api/check-zoom?slot=0720", "schedule": "20 7 * * *" },
+    { "path": "/api/check-zoom?slot=0740", "schedule": "40 7 * * *" },
+    { "path": "/api/check-zoom?slot=0800", "schedule": "0 8 * * *" },
+    { "path": "/api/check-zoom?slot=0820", "schedule": "20 8 * * *" },
+    { "path": "/api/check-zoom?slot=0840", "schedule": "40 8 * * *" },
+    { "path": "/api/check-zoom?slot=0900", "schedule": "0 9 * * *" },
+    { "path": "/api/check-zoom?slot=0920", "schedule": "20 9 * * *" },
+    { "path": "/api/check-zoom?slot=0940", "schedule": "40 9 * * *" },
+    { "path": "/api/check-zoom?slot=1000", "schedule": "0 10 * * *" },
+    { "path": "/api/check-zoom?slot=1020", "schedule": "20 10 * * *" },
+    { "path": "/api/check-zoom?slot=1040", "schedule": "40 10 * * *" },
+    { "path": "/api/check-zoom?slot=1100", "schedule": "0 11 * * *" },
+    { "path": "/api/check-zoom?slot=1120", "schedule": "20 11 * * *" },
+    { "path": "/api/check-zoom?slot=1140", "schedule": "40 11 * * *" },
+    { "path": "/api/check-zoom?slot=1200", "schedule": "0 12 * * *" },
+    { "path": "/api/check-zoom?slot=1220", "schedule": "20 12 * * *" },
+    { "path": "/api/check-zoom?slot=1240", "schedule": "40 12 * * *" },
+    { "path": "/api/check-zoom?slot=1300", "schedule": "0 13 * * *" },
+    { "path": "/api/check-zoom?slot=1320", "schedule": "20 13 * * *" },
+    { "path": "/api/check-zoom?slot=1340", "schedule": "40 13 * * *" },
+    { "path": "/api/check-zoom?slot=1400", "schedule": "0 14 * * *" },
+    { "path": "/api/check-zoom?slot=1420", "schedule": "20 14 * * *" },
+    { "path": "/api/check-zoom?slot=1440", "schedule": "40 14 * * *" },
+    { "path": "/api/check-zoom?slot=1500", "schedule": "0 15 * * *" },
+    { "path": "/api/check-zoom?slot=1520", "schedule": "20 15 * * *" },
+    { "path": "/api/check-zoom?slot=1540", "schedule": "40 15 * * *" },
+    { "path": "/api/check-zoom?slot=1600", "schedule": "0 16 * * *" },
+    { "path": "/api/check-zoom?slot=1620", "schedule": "20 16 * * *" },
+    { "path": "/api/check-zoom?slot=1640", "schedule": "40 16 * * *" },
+    { "path": "/api/check-zoom?slot=1700", "schedule": "0 17 * * *" },
+    { "path": "/api/check-zoom?slot=1720", "schedule": "20 17 * * *" },
+    { "path": "/api/check-zoom?slot=1740", "schedule": "40 17 * * *" },
+    { "path": "/api/check-zoom?slot=1800", "schedule": "0 18 * * *" },
+    { "path": "/api/check-zoom?slot=1820", "schedule": "20 18 * * *" },
+    { "path": "/api/check-zoom?slot=1840", "schedule": "40 18 * * *" },
+    { "path": "/api/check-zoom?slot=1900", "schedule": "0 19 * * *" },
+    { "path": "/api/check-zoom?slot=1930", "schedule": "30 19 * * *" },
+    { "path": "/api/check-zoom?slot=2000", "schedule": "0 20 * * *" }
   ],
   "headers": [
     {

@@ -736,6 +736,10 @@ window.LecturesPage = function(props) {
     var shouldBroadcastZoom = !!(editingLecture.zoomUrl && editingLecture.zoomUrl.trim() && (editingLecture.broadcastZoomImmediately !== false));
 
     var trimmedMediaUrl = (editingLecture.mediaUrl || "").trim();
+    var newZoomTrimmed = (editingLecture.zoomUrl || "").trim();
+    var newZoomTimeTrimmed = (editingLecture.zoomTimeStr || "").trim();
+    var origLec = lectures.find(function(l) { return l.id === editingLecture.id; });
+    var zoomChanged = !!(newZoomTrimmed && (!origLec || (origLec.zoomUrl || "").trim() !== newZoomTrimmed || (origLec.zoomTimeStr || "").trim() !== newZoomTimeTrimmed));
 
     var updated = Object.assign({}, editingLecture, {
       title: editingLecture.title.trim(),
@@ -748,10 +752,10 @@ window.LecturesPage = function(props) {
       notes: (editingLecture.notes || "").trim(),
       mediaUrl: trimmedMediaUrl,
       mediaUrlCleared: !trimmedMediaUrl,
-      zoomUrl: (editingLecture.zoomUrl || "").trim(),
+      zoomUrl: newZoomTrimmed,
       meetingId: (editingLecture.meetingId || "").trim(),
       passcode: (editingLecture.passcode || "").trim(),
-      zoomTimeStr: (editingLecture.zoomTimeStr || "").trim(),
+      zoomTimeStr: newZoomTimeTrimmed,
       handouts: currentHandouts,
       handoutUrl: currentHandouts[0] ? currentHandouts[0].url : (editingHandoutUrl || "").trim(),
       handoutName: currentHandouts[0] ? currentHandouts[0].name : (editingHandoutName || "").trim(),
@@ -763,6 +767,13 @@ window.LecturesPage = function(props) {
       visualsDataJson: editingLecture.visualsDataJson || "",
       quizQuestions: (Array.isArray(parsedQuiz) && parsedQuiz.length > 0) ? parsedQuiz : (editingLecture.quizQuestions || [])
     });
+    if (zoomChanged) {
+      updated.zoomReminder1dSent = false;
+      updated.zoomReminder1hSent = false;
+      updated.zoomReminderSoonSent = false;
+      updated.zoomReminderOpenSent = false;
+      updated.zoomExpiredAt = "";
+    }
     cloud.saveLecture(updated, {
       allowEmptyMedia: true
     }).then(function(syncedLec) {

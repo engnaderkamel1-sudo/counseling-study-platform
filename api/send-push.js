@@ -155,10 +155,7 @@ module.exports = async function handler(req, res) {
         Buffer.from(payload, 'utf8'),
         {
           TTL: pushTTL,
-          urgency: 'high',
-          headers: {
-            'Urgency': 'high'
-          }
+          urgency: 'high'
         }
       )
     )

@@ -485,35 +485,60 @@ window.NotificationService = {
     }
   },
 
-  // إرسال تذكير زوم مخصص (تذكير قبلها بيوم، تذكير قبلها بوقت قليل، أو تذكير بدء المحاضرة والدخول)
+  // إرسال تذكير زوم مخصص (تذكير قبلها بيوم، تذكير قبلها بساعة، تذكير قبل البدء مباشرة، أو تذكير فتح القاعة)
   broadcastZoomReminder: async function(lecture, reminderType, customTimeStr) {
     if (!window.db || !lecture) return;
     try {
       var timeLabel = customTimeStr || lecture.zoomTimeStr || (lecture.date + (lecture.startTime ? " - " + lecture.startTime : ""));
       var title = "";
       var body = "";
+      var lecFlagField = "";
+      var shortCode = reminderType;
 
       if (reminderType === "1day") {
         title = "📅 تذكير: غداً موعد محاضرة " + (lecture.title || "المشورة");
         body = "غداً بإذن ربنا موعدنا مع محاضرة «" + (lecture.title || "") + "»" + (timeLabel ? " الساعة " + timeLabel : "") + " عبر زووم • جهّز نفسك واستعد!";
+        lecFlagField = "zoomReminder1dSent";
+        shortCode = "1d";
       } else if (reminderType === "1hour") {
-        title = "⏰ تذكير: محاضرة " + (lecture.title || "") + " تبدأ بعد قليل";
-        body = "الموعد: " + (timeLabel || "") + " عبر زووم • القاعة جاهزة، اضغط هنا للدخول المباشر!";
+        title = "⏰ تذكير: محاضرة " + (lecture.title || "") + " تبدأ خلال ساعة";
+        body = "الموعد: " + (timeLabel || "") + " عبر زووم • جهّز نفسك، القاعة تفتح قريباً!";
+        lecFlagField = "zoomReminder1hSent";
+        shortCode = "1h";
+      } else if (reminderType === "soon") {
+        title = "🔔 اقترب الموعد: محاضرة " + (lecture.title || "") + " تبدأ بعد قليل";
+        body = "الموعد: " + (timeLabel || "") + " عبر زووم • استعد الآن واضغط للدخول المباشر قبل البدء!";
+        lecFlagField = "zoomReminderSoonSent";
+        shortCode = "soon";
       } else if (reminderType === "opening") {
         title = "🚀 قاعة زووم مفتوحة الآن: " + (lecture.title || "");
         body = "بدأت المحاضرة الآن! اضغط للدخول المباشر فوراً عبر زووم.";
+        lecFlagField = "zoomReminderOpenSent";
+        shortCode = "opening";
       } else {
         title = "🔔 تذكير بمحاضرة: " + (lecture.title || "");
         body = "المحاضرة ستبدأ قريباً عبر تطبيق زوم.";
       }
 
-      var tagKey = "zoom_rem_" + lecture.id + "_" + reminderType;
+      if (lecFlagField && lecture[lecFlagField]) {
+        return;
+      }
+
+      var tagKey = "zoom_rem_" + lecture.id + "_" + shortCode;
       try {
         var existingSnap = await window.db.collection("notifications").where("tag", "==", tagKey).limit(1).get();
         if (existingSnap && !existingSnap.empty) {
           return;
         }
       } catch (eCheck) {}
+
+      if (lecFlagField && lecture.id) {
+        try {
+          var flagPatch = {};
+          flagPatch[lecFlagField] = true;
+          await window.db.collection("lectures").doc(lecture.id).set(flagPatch, { merge: true });
+        } catch (eFlag) {}
+      }
 
       var notifData = {
         title: title,
@@ -538,7 +563,7 @@ window.NotificationService = {
           zoomUrl: lecture.zoomUrl || "",
           target: "all",
           tag: tagKey,
-          ttl: 86400
+          ttl: 7200
         }).catch(function() {});
       }
     } catch (e) {

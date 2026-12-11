@@ -898,7 +898,40 @@ window.APP_UTILS = window.utils = {
     });
   },
 
-  // استخراج وتحديد التوقيت الدقيق للمحاضرة وتاريخها بدقة تدعم العربية والتوقيت المسائي
+  // الحصول على التوقيت الحالي في مصر (توقيت القاهرة الدقيق بصرف النظر عن توقيت جهاز المستخدم)
+  getCairoNowDate: function() {
+    var now = new Date();
+    try {
+      var fmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      });
+      var parts = fmt.formatToParts(now);
+      var m = {};
+      for (var i = 0; i < parts.length; i++) {
+        m[parts[i].type] = parts[i].value;
+      }
+      var y = parseInt(m.year, 10);
+      var mo = parseInt(m.month, 10) - 1;
+      var d = parseInt(m.day, 10);
+      var h = parseInt(m.hour, 10);
+      if (h === 24) h = 0;
+      var mi = parseInt(m.minute, 10);
+      var s = parseInt(m.second, 10);
+      if (!isNaN(y) && !isNaN(mo) && !isNaN(d) && !isNaN(h)) {
+        return new Date(y, mo, d, h, mi, s);
+      }
+    } catch (eTz) {}
+    return now;
+  },
+
+  // استخراج وتحديد التوقيت الدقيق للمحاضرة وتاريخها بدقة تدعم العربية والتوقيت الصباحي والمسائي
   parseLectureDateTime: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return null;
     var normDate = window.APP_UTILS.normalizeArabicDigits(String(dateStr).trim());
@@ -916,65 +949,79 @@ window.APP_UTILS = window.utils = {
       }
     }
 
-    // فحص ذكي: إذا كان نص موعد زوم يحتوي على تاريخ محدد صريح (مثل Nov 28, 2026 أو 2026-11-28) يتم اعتماده كتاريخ رئيسي للقاء
-    var rawText = (String(timeStr || "") + " " + String(notesStr || "")).toLowerCase();
+    // فحص ذكي: الأولوية لتاريخ نص موعد زووم الصريح، ثم الملاحظات
     var engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-    var mDate1 = rawText.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
-    if (mDate1 && mDate1[1] && mDate1[2] && mDate1[3]) {
-      month = engMonths[mDate1[1].slice(0, 3)];
-      day = parseInt(mDate1[2], 10);
-      year = parseInt(mDate1[3], 10);
-    } else {
-      var mDate2 = rawText.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-      if (mDate2 && mDate2[1] && mDate2[2] && mDate2[3]) {
-        year = parseInt(mDate2[1], 10);
-        month = parseInt(mDate2[2], 10) - 1;
-        day = parseInt(mDate2[3], 10);
+    var extractExplicitDate = function(txt) {
+      var s = String(txt || "").toLowerCase();
+      var m1 = s.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
+      if (m1 && m1[1] && m1[2] && m1[3]) {
+        return { year: parseInt(m1[3], 10), month: engMonths[m1[1].slice(0, 3)], day: parseInt(m1[2], 10) };
       }
+      var m2 = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (m2 && m2[1] && m2[2] && m2[3]) {
+        return { year: parseInt(m2[1], 10), month: parseInt(m2[2], 10) - 1, day: parseInt(m2[3], 10) };
+      }
+      return null;
+    };
+    var explicitDate = extractExplicitDate(timeStr) || extractExplicitDate(notesStr);
+    if (explicitDate) {
+      year = explicitDate.year;
+      month = explicitDate.month;
+      day = explicitDate.day;
     }
     if (!year || isNaN(year)) return null;
 
-    var textToScan = window.APP_UTILS.normalizeArabicDigits((timeStr || "") + " " + (notesStr || ""));
-    // التوقيت الافتراضي لمحاضرات المعهد (السادسة مساءً 18:00)
-    var hours = 18;
-    var mins = 0;
-    var isPm = false;
-    var isAm = false;
+    // تحليل الوقت من حقل الوقت أولاً بشكل مستقل عن الملاحظات لمنع تداخل الأوقات
+    var extractTimeFromSegment = function(seg) {
+      var textToScan = window.APP_UTILS.normalizeArabicDigits(String(seg || "")).trim();
+      if (!textToScan) return null;
 
-    if (/مساء|مساءً|م\b|م\.|pm/i.test(textToScan)) isPm = true;
-    if (/صباح|صباحا|صباحاً|ص\b|ص\.|am/i.test(textToScan)) isAm = true;
-
-    // محاولة التقاط الوقت بصيغة رقمية دقيقة تعتمد النقطتين الفاصلتين أو الكلمات الدلالية
-    var rawH = null, rawM = 0, suffix = "";
-    var tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/i);
-    if (tMatch) {
-      rawH = parseInt(tMatch[1], 10);
-      rawM = parseInt(tMatch[2], 10);
-      suffix = (tMatch[3] || "").toLowerCase();
-    } else {
-      var tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/i);
-      if (tMatch2) {
-        rawH = parseInt(tMatch2[1], 10);
-        suffix = (tMatch2[2] || "").toLowerCase();
+      var rawH = null, rawM = 0, suffix = "";
+      var tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+      if (tMatch) {
+        rawH = parseInt(tMatch[1], 10);
+        rawM = parseInt(tMatch[2], 10);
+        suffix = (tMatch[3] || "").toLowerCase();
       } else {
-        var tMatch3 = textToScan.match(/\b(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)\b/i);
-        if (tMatch3) {
-          rawH = parseInt(tMatch3[1], 10);
-          suffix = (tMatch3[2] || "").toLowerCase();
+        var tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+        if (tMatch2) {
+          rawH = parseInt(tMatch2[1], 10);
+          suffix = (tMatch2[2] || "").toLowerCase();
+        } else {
+          var tMatch3 = textToScan.match(/(?:^|\s)(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)(?=$|[\s.,،\-)])/i);
+          if (tMatch3) {
+            rawH = parseInt(tMatch3[1], 10);
+            suffix = (tMatch3[2] || "").toLowerCase();
+          }
         }
       }
-    }
 
-    if (rawH !== null && rawH >= 0 && rawH <= 23) {
-      hours = rawH;
-      mins = rawM;
-      if (/مساء|مساءً|م|pm/.test(suffix)) isPm = true;
-      if (/صباح|صباحا|صباحاً|ص|am/.test(suffix)) isAm = true;
+      if (rawH === null || rawH < 0 || rawH > 23) return null;
 
-      if (hours < 12 && isPm) hours += 12;
-      else if (hours === 12 && isAm) hours = 0;
-      else if (hours < 12 && !isAm && hours >= 4 && hours <= 11) hours += 12; // محاضرات معهد المشورة تعقد دائماً مساءً
-    }
+      var segPm = /(?:مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|عصر|\bpm\b|(?:^|[\s\d:.])م(?=$|[\s.,،\-)]))/i.test(textToScan);
+      var segAm = /(?:صباحاً|صباحا|صباح|\bam\b|(?:^|[\s\d:.])ص(?=$|[\s.,،\-)]))/i.test(textToScan);
+
+      if (suffix) {
+        if (/^(?:pm|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|م)$/i.test(suffix)) {
+          segPm = true;
+          segAm = false;
+        } else if (/^(?:am|صباحاً|صباحا|ص)$/i.test(suffix)) {
+          segAm = true;
+          segPm = false;
+        }
+      }
+
+      var h = rawH;
+      if (h < 12 && segPm) h += 12;
+      else if (h === 12 && segAm) h = 0;
+      else if (h < 12 && !segAm && !segPm && h >= 4 && h <= 8) h += 12;
+
+      return { hours: h, mins: rawM };
+    };
+
+    var parsedTime = extractTimeFromSegment(timeStr) || extractTimeFromSegment(notesStr);
+    var hours = parsedTime ? parsedTime.hours : 18;
+    var mins = parsedTime ? parsedTime.mins : 0;
 
     var targetDate = new Date(year, month, day, hours, mins, 0);
     var timeStr24 = (hours < 10 ? "0" + hours : hours) + ":" + (mins < 10 ? "0" + mins : mins);
@@ -995,13 +1042,13 @@ window.APP_UTILS = window.utils = {
     };
   },
 
-  // فحص هل انتهت صلاحية رابط زوم (الساعة 9:00 مساءً من يوم المحاضرة أو بعدها)
+  // فحص هل انتهت صلاحية رابط زوم (الساعة 9:00 مساءً بتوقيت القاهرة من يوم المحاضرة أو بعدها)
   isZoomExpired: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return false;
     var parsed = window.APP_UTILS.parseLectureDateTime(dateStr, timeStr, notesStr);
-    var now = new Date();
+    var now = window.APP_UTILS.getCairoNowDate();
     if (parsed && parsed.isValid) {
-      // موعد انتهاء الرابط الإلزامي: الساعة 9:00 مساءً (21:00) من تاريخ المحاضرة
+      // موعد انتهاء الرابط الإلزامي: الساعة 9:00 مساءً (21:00) من تاريخ المحاضرة بتوقيت القاهرة
       var cutoff = new Date(parsed.year, parsed.month, parsed.day, 21, 0, 0);
       return now.getTime() >= cutoff.getTime();
     }
@@ -1020,10 +1067,10 @@ window.APP_UTILS = window.utils = {
     return false;
   },
 
-  // حساب العد التنازلي التفاعلي المتبقي للمحاضرة أو لقاء الزوم
+  // حساب العد التنازلي التفاعلي المتبقي للمحاضرة أو لقاء الزوم بتوقيت القاهرة
   getCountdownInfo: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return null;
-    var now = new Date();
+    var now = window.APP_UTILS.getCairoNowDate();
     var parsed = window.APP_UTILS.parseLectureDateTime(dateStr, timeStr, notesStr);
     if (!parsed || !parsed.isValid) return null;
 

@@ -1,11 +1,13 @@
-// Vercel Serverless Function: Automated Zoom Link Expiration & Reminder Dispatcher
-// Checks active Zoom links, sends Web Push notifications before lectures,
-// and automatically clears expired Zoom links at 9:00 PM (21:00) on lecture day.
+// Vercel Serverless Function: Automated Dynamic Zoom Link Expiration & Reminder Dispatcher
+// Works 24/7 for morning, afternoon, and evening lectures (Africa/Cairo timezone).
+// Stages: 1 day before, 1 hour before, right before (soon: 5-35m), at opening (-15 to +4m),
+// and automatically clears expired Zoom links at 9:00 PM (21:00 Cairo) on lecture day.
 
 const webpush = require('web-push');
 
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || 'BAtx_VsX7sQqBLrErkVgQhJXjecTxKV0ohn_ICVeQsAjuskf2dAqTKA3982-WlTVeDiPMQ9ubQaBmfnlgW07660';
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || 'i9f-hoomB134FdYKUoXvVCG8phABT6VnxWHTA7tsmOE';
+const FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents';
 
 try {
   webpush.setVapidDetails(
@@ -26,7 +28,7 @@ function parseEgyptDateTime(now) {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
-    hour12: false
+    hourCycle: 'h23'
   });
   const parts = formatter.formatToParts(now);
   const m = {};
@@ -35,7 +37,8 @@ function parseEgyptDateTime(now) {
   const year = parseInt(m.year, 10);
   const month = parseInt(m.month, 10) - 1;
   const day = parseInt(m.day, 10);
-  const hour = parseInt(m.hour, 10);
+  let hour = parseInt(m.hour, 10);
+  if (hour === 24) hour = 0;
   const minute = parseInt(m.minute, 10);
 
   return {
@@ -44,14 +47,80 @@ function parseEgyptDateTime(now) {
     day,
     hour,
     minute,
-    dateString: m.year + '-' + m.month + '-' + m.day,
+    dateString: `${m.year}-${m.month}-${m.day}`,
     currentDate: new Date(year, month, day, hour, minute, 0)
   };
 }
 
+function normalizeArabicDigits(str) {
+  if (!str) return '';
+  return String(str).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+
+function extractExplicitDateFromText(txt) {
+  const s = String(txt || '').toLowerCase();
+  const engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  const m1 = s.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
+  if (m1 && m1[1] && m1[2] && m1[3]) {
+    return { year: parseInt(m1[3], 10), month: engMonths[m1[1].slice(0, 3)], day: parseInt(m1[2], 10) };
+  }
+  const m2 = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (m2 && m2[1] && m2[2] && m2[3]) {
+    return { year: parseInt(m2[1], 10), month: parseInt(m2[2], 10) - 1, day: parseInt(m2[3], 10) };
+  }
+  return null;
+}
+
+function extractTimeFromSegment(seg) {
+  const textToScan = normalizeArabicDigits(String(seg || '')).trim();
+  if (!textToScan) return null;
+
+  let rawH = null, rawM = 0, suffix = '';
+  const tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+  if (tMatch) {
+    rawH = parseInt(tMatch[1], 10);
+    rawM = parseInt(tMatch[2], 10);
+    suffix = (tMatch[3] || '').toLowerCase();
+  } else {
+    const tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+    if (tMatch2) {
+      rawH = parseInt(tMatch2[1], 10);
+      suffix = (tMatch2[2] || '').toLowerCase();
+    } else {
+      const tMatch3 = textToScan.match(/(?:^|\s)(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)(?=$|[\s.,،\-)])/i);
+      if (tMatch3) {
+        rawH = parseInt(tMatch3[1], 10);
+        suffix = (tMatch3[2] || '').toLowerCase();
+      }
+    }
+  }
+
+  if (rawH === null || rawH < 0 || rawH > 23) return null;
+
+  let segPm = /(?:مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|عصر|\bpm\b|(?:^|[\s\d:.])م(?=$|[\s.,،\-)]))/i.test(textToScan);
+  let segAm = /(?:صباحاً|صباحا|صباح|\bam\b|(?:^|[\s\d:.])ص(?=$|[\s.,،\-)]))/i.test(textToScan);
+
+  if (suffix) {
+    if (/^(?:pm|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|م)$/i.test(suffix)) {
+      segPm = true;
+      segAm = false;
+    } else if (/^(?:am|صباحاً|صباحا|ص)$/i.test(suffix)) {
+      segAm = true;
+      segPm = false;
+    }
+  }
+
+  let hours = rawH;
+  if (hours < 12 && segPm) hours += 12;
+  else if (hours === 12 && segAm) hours = 0;
+  else if (hours < 12 && !segAm && !segPm && hours >= 4 && hours <= 8) hours += 12;
+
+  return { hours, mins: rawM };
+}
+
 function parseLectureSchedule(dateStr, timeStr, notesStr) {
   if (!dateStr) return null;
-  const cleanDate = String(dateStr).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const cleanDate = normalizeArabicDigits(String(dateStr).trim());
   const p = cleanDate.split(/[-/.]/);
   let year = 0, month = 0, day = 0;
   if (p.length === 3) {
@@ -67,72 +136,25 @@ function parseLectureSchedule(dateStr, timeStr, notesStr) {
     }
   }
 
-  // فحص ذكي: إذا كان نص موعد زوم يحتوي على تاريخ محدد صريح (مثل Nov 28, 2026 أو 2026-11-28) يتم اعتماده كتاريخ اللقاء
-  const rawText = ((timeStr || '') + ' ' + (notesStr || '')).toLowerCase();
-  const engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-  const mDate1 = rawText.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
-  if (mDate1 && mDate1[1] && mDate1[2] && mDate1[3]) {
-    month = engMonths[mDate1[1].slice(0, 3)];
-    day = parseInt(mDate1[2], 10);
-    year = parseInt(mDate1[3], 10);
-  } else {
-    const mDate2 = rawText.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-    if (mDate2 && mDate2[1] && mDate2[2] && mDate2[3]) {
-      year = parseInt(mDate2[1], 10);
-      month = parseInt(mDate2[2], 10) - 1;
-      day = parseInt(mDate2[3], 10);
-    }
+  const explicitDate = extractExplicitDateFromText(timeStr) || extractExplicitDateFromText(notesStr);
+  if (explicitDate) {
+    year = explicitDate.year;
+    month = explicitDate.month;
+    day = explicitDate.day;
   }
 
   if (!year || isNaN(year)) return null;
 
-  const textToScan = ((timeStr || '') + ' ' + (notesStr || '')).toLowerCase();
-  let hours = 18; // افتراضياً السادسة مساءً لمحاضرات المشورة
-  let mins = 0;
-  let isPm = false;
-  let isAm = false;
-
-  if (/مساء|مساءً|م\b|م\.|pm/.test(textToScan)) isPm = true;
-  if (/صباح|صباحا|صباحاً|ص\b|ص\.|am/.test(textToScan)) isAm = true;
-
-  // محاولة التقاط الوقت بصيغة رقمية دقيقة تعتمد النقطتين الفاصلتين أو الكلمات الدلالية
-  let rawH = null, rawM = 0, suf = '';
-  const match = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/);
-  if (match) {
-    rawH = parseInt(match[1], 10);
-    rawM = parseInt(match[2], 10);
-    suf = (match[3] || '').toLowerCase();
-  } else {
-    const match2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/);
-    if (match2) {
-      rawH = parseInt(match2[1], 10);
-      suf = (match2[2] || '').toLowerCase();
-    } else {
-      const match3 = textToScan.match(/\b(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)\b/);
-      if (match3) {
-        rawH = parseInt(match3[1], 10);
-        suf = (match3[2] || '').toLowerCase();
-      }
-    }
-  }
-
-  if (rawH !== null && rawH >= 0 && rawH <= 23) {
-    hours = rawH;
-    mins = rawM;
-    if (/مساء|مساءً|م|pm/.test(suf)) isPm = true;
-    if (/صباح|صباحا|صباحاً|ص|am/.test(suf)) isAm = true;
-
-    if (hours < 12 && isPm) hours += 12;
-    else if (hours === 12 && isAm) hours = 0;
-    else if (hours < 12 && !isAm && hours >= 4 && hours <= 11) hours += 12;
-  }
+  const parsedTime = extractTimeFromSegment(timeStr) || extractTimeFromSegment(notesStr);
+  const hours = parsedTime ? parsedTime.hours : 18;
+  const mins = parsedTime ? parsedTime.mins : 0;
 
   const targetDate = new Date(year, month, day, hours, mins, 0);
-  const cutoffDate = new Date(year, month, day, 21, 0, 0); // 9:00 PM cutoff
+  const cutoffDate = new Date(year, month, day, 21, 0, 0); // 9:00 PM Cairo cutoff
 
   const displayH = hours % 12 || 12;
   const displayAmPm = hours >= 12 ? 'مساءً' : 'صباحاً';
-  const formattedTime = (displayH < 10 ? '0' + displayH : displayH) + ':' + (mins < 10 ? '0' + mins : mins) + ' ' + displayAmPm;
+  const formattedTime = `${displayH < 10 ? '0' + displayH : displayH}:${mins < 10 ? '0' + mins : mins} ${displayAmPm}`;
 
   return {
     year,
@@ -143,76 +165,14 @@ function parseLectureSchedule(dateStr, timeStr, notesStr) {
     targetDate,
     cutoffDate,
     formattedTime,
-    dateString: year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0')
+    dateString: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
   };
 }
 
-async function fetchSubscribedDevices() {
-  const subscriptions = [];
-  try {
-    const firestoreUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=300';
-    const fsRes = await fetch(firestoreUrl);
-    if (!fsRes.ok) return [];
-
-    const fsData = await fsRes.json();
-    const docs = fsData.documents || [];
-
-    for (const doc of docs) {
-      const fields = doc.fields || {};
-      const status = fields.status && fields.status.stringValue;
-      if (status === 'rejected') continue;
-
-      if (fields.pushSubscription && fields.pushSubscription.stringValue) {
-        try {
-          const parsed = JSON.parse(fields.pushSubscription.stringValue);
-          if (parsed && parsed.endpoint) subscriptions.push(parsed);
-        } catch (e) {}
-      }
-
-      if (fields.pushSubscriptions && fields.pushSubscriptions.arrayValue && fields.pushSubscriptions.arrayValue.values) {
-        for (const item of fields.pushSubscriptions.arrayValue.values) {
-          const raw = item && item.stringValue;
-          if (!raw) continue;
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.endpoint) subscriptions.push(parsed);
-          } catch (e) {}
-        }
-      }
-    }
-  } catch (err) {
-    console.warn('Error fetching subscribed devices:', err);
-  }
-
-  return Array.from(new Map(subscriptions.map(s => [s.endpoint, s])).values());
-}
-
-async function sendWebPushToAll(devices, payloadObj) {
-  if (!devices || devices.length === 0) return 0;
-  const payloadStr = JSON.stringify(payloadObj);
-  const pushTTL = 7200; // ساعتان لتنبيهات زوم
-
-  const results = await Promise.allSettled(
-    devices.map(sub =>
-      webpush.sendNotification(
-        sub,
-        Buffer.from(payloadStr, 'utf8'),
-        {
-          TTL: pushTTL,
-          urgency: 'high',
-          headers: { 'Urgency': 'high' }
-        }
-      )
-    )
-  );
-
-  return results.filter(r => r.status === 'fulfilled').length;
-}
-
-async function fetchAllLectures() {
+async function fetchAllCollectionDocs(collectionName, pageSize = 100) {
   const allDocs = [];
   let pageToken = null;
-  const baseUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures?pageSize=100';
+  const baseUrl = `${FIRESTORE_BASE}/${collectionName}?pageSize=${pageSize}`;
 
   while (true) {
     const url = pageToken ? `${baseUrl}&pageToken=${encodeURIComponent(pageToken)}` : baseUrl;
@@ -231,6 +191,210 @@ async function fetchAllLectures() {
   return allDocs;
 }
 
+async function fetchSubscribedDevices() {
+  const endpointToSub = new Map();
+  const userRecords = [];
+
+  try {
+    const docs = await fetchAllCollectionDocs('users', 200);
+    for (const doc of docs) {
+      const fields = doc.fields || {};
+      const status = fields.status && fields.status.stringValue;
+      if (status === 'rejected') continue;
+
+      const userId = (doc.name || '').split('/').pop();
+      const singleRaw = fields.pushSubscription && fields.pushSubscription.stringValue ? fields.pushSubscription.stringValue : '';
+      const multiValues = (fields.pushSubscriptions && fields.pushSubscriptions.arrayValue && fields.pushSubscriptions.arrayValue.values) || [];
+
+      const userEndpoints = [];
+      if (singleRaw) {
+        try {
+          const parsed = JSON.parse(singleRaw);
+          if (parsed && parsed.endpoint) {
+            endpointToSub.set(parsed.endpoint, parsed);
+            userEndpoints.push(parsed.endpoint);
+          }
+        } catch (e) {}
+      }
+      for (const item of multiValues) {
+        const raw = item && item.stringValue;
+        if (!raw) continue;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.endpoint) {
+            endpointToSub.set(parsed.endpoint, parsed);
+            userEndpoints.push(parsed.endpoint);
+          }
+        } catch (e) {}
+      }
+
+      if (userEndpoints.length > 0) {
+        userRecords.push({ userId, singleRaw, multiValues, endpoints: userEndpoints });
+      }
+    }
+  } catch (err) {
+    console.warn('Error fetching subscribed devices:', err);
+  }
+
+  return {
+    devices: Array.from(endpointToSub.values()),
+    userRecords
+  };
+}
+
+async function sendWebPushToAll(devices, payloadObj) {
+  if (!devices || devices.length === 0) return { sentCount: 0, failedCount: 0, deadEndpoints: [] };
+  const payloadStr = JSON.stringify(payloadObj);
+  const pushTTL = 7200;
+
+  const deadEndpoints = [];
+  let sentCount = 0;
+  let failedCount = 0;
+
+  await Promise.allSettled(
+    devices.map(sub =>
+      webpush.sendNotification(
+        sub,
+        Buffer.from(payloadStr, 'utf8'),
+        { TTL: pushTTL, urgency: 'high' }
+      ).then(() => {
+        sentCount++;
+      }).catch(err => {
+        failedCount++;
+        if (err && (err.statusCode === 410 || err.statusCode === 404) && sub && sub.endpoint) {
+          deadEndpoints.push(sub.endpoint);
+        }
+      })
+    )
+  );
+
+  return { sentCount, failedCount, deadEndpoints };
+}
+
+async function pruneDeadSubscriptions(userRecords, deadEndpoints) {
+  if (!deadEndpoints || deadEndpoints.length === 0 || !userRecords || userRecords.length === 0) return 0;
+  const deadSet = new Set(deadEndpoints);
+  let cleanedUsers = 0;
+
+  for (const rec of userRecords) {
+    if (!rec.endpoints.some(ep => deadSet.has(ep))) continue;
+
+    let newSingle = rec.singleRaw;
+    if (newSingle) {
+      try {
+        const p = JSON.parse(newSingle);
+        if (p && deadSet.has(p.endpoint)) newSingle = '';
+      } catch (e) {}
+    }
+
+    const newMultiValues = [];
+    for (const item of rec.multiValues) {
+      const raw = item && item.stringValue;
+      if (!raw) continue;
+      try {
+        const p = JSON.parse(raw);
+        if (p && p.endpoint && !deadSet.has(p.endpoint)) {
+          newMultiValues.push({ stringValue: raw });
+        }
+      } catch (e) {}
+    }
+
+    if (!newSingle && newMultiValues.length > 0) {
+      newSingle = newMultiValues[newMultiValues.length - 1].stringValue;
+    }
+
+    const patchUrl = `${FIRESTORE_BASE}/users/${encodeURIComponent(rec.userId)}?updateMask.fieldPaths=pushSubscription&updateMask.fieldPaths=pushSubscriptions`;
+    await fetch(patchUrl, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: {
+          pushSubscription: { stringValue: newSingle },
+          pushSubscriptions: { arrayValue: { values: newMultiValues } }
+        }
+      })
+    }).then(() => { cleanedUsers++; }).catch(() => {});
+  }
+
+  return cleanedUsers;
+}
+
+async function dispatchStageReminder({
+  docId,
+  title,
+  zoomUrl,
+  meetingId,
+  passcode,
+  flagField,
+  reminderType,
+  tagSuffix,
+  notifTitle,
+  notifBody,
+  cutoffMs,
+  nowIso,
+  getSubBundle
+}) {
+  const bundle = await getSubBundle();
+  const tagKey = `zoom_rem_${docId}_${tagSuffix}`;
+  const notifPayload = {
+    title: notifTitle,
+    body: notifBody,
+    url: zoomUrl,
+    zoomUrl,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag: tagKey,
+    expireAt: cutoffMs
+  };
+
+  const pushResult = await sendWebPushToAll(bundle.devices, notifPayload);
+
+  if (pushResult.deadEndpoints.length > 0) {
+    await pruneDeadSubscriptions(bundle.userRecords, pushResult.deadEndpoints);
+  }
+
+  const patchSentUrl = `${FIRESTORE_BASE}/lectures/${encodeURIComponent(docId)}?updateMask.fieldPaths=${encodeURIComponent(flagField)}`;
+  await fetch(patchSentUrl, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: {
+        [flagField]: { booleanValue: true }
+      }
+    })
+  }).catch(() => {});
+
+  await fetch(`${FIRESTORE_BASE}/notifications`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: {
+        title: { stringValue: notifTitle },
+        body: { stringValue: notifBody },
+        type: { stringValue: 'zoom_reminder' },
+        reminderType: { stringValue: reminderType },
+        lectureId: { stringValue: docId },
+        tag: { stringValue: tagKey },
+        zoomUrl: { stringValue: zoomUrl },
+        meetingId: { stringValue: meetingId || '' },
+        passcode: { stringValue: passcode || '' },
+        target: { stringValue: 'all' },
+        linkTab: { stringValue: 'lectures' },
+        createdAt: { timestampValue: nowIso }
+      }
+    })
+  }).catch(() => {});
+
+  return {
+    id: docId,
+    title,
+    type: reminderType,
+    sentCount: pushResult.sentCount,
+    failedCount: pushResult.failedCount,
+    deadCleaned: pushResult.deadEndpoints.length
+  };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -241,30 +405,30 @@ module.exports = async function handler(req, res) {
   }
 
   const now = new Date();
+  const nowIso = now.toISOString();
   const egyptTime = parseEgyptDateTime(now);
   const egNowDate = egyptTime.currentDate;
 
   const stats = {
-    checkedAt: egyptTime.dateString + ' ' + egyptTime.hour + ':' + egyptTime.minute,
+    checkedAt: `${egyptTime.dateString} ${egyptTime.hour}:${String(egyptTime.minute).padStart(2, '0')}`,
     totalLecturesScanned: 0,
+    activeZoomLectures: 0,
     expiredZoomCleared: [],
     remindersDispatched: []
   };
 
   try {
-    // 1. جلب كافة المحاضرات من فايربيز مع دعم كامل لجميع الصفحات (Pagination)
-    const docs = await fetchAllLectures();
+    const docs = await fetchAllCollectionDocs('lectures', 100);
     stats.totalLecturesScanned = docs.length;
 
-    let devicesCache = null;
-    const getDevices = async () => {
-      if (!devicesCache) devicesCache = await fetchSubscribedDevices();
-      return devicesCache;
+    let subBundleCache = null;
+    const getSubBundle = async () => {
+      if (!subBundleCache) subBundleCache = await fetchSubscribedDevices();
+      return subBundleCache;
     };
 
     for (const doc of docs) {
-      const docName = doc.name || '';
-      const docId = docName.split('/').pop();
+      const docId = (doc.name || '').split('/').pop();
       const fields = doc.fields || {};
 
       const zoomUrl = (fields.zoomUrl && fields.zoomUrl.stringValue ? fields.zoomUrl.stringValue : '').trim();
@@ -272,6 +436,8 @@ module.exports = async function handler(req, res) {
       const startTime = fields.startTime && fields.startTime.stringValue;
       const zoomTimeStr = fields.zoomTimeStr && fields.zoomTimeStr.stringValue;
       const notes = fields.notes && fields.notes.stringValue;
+      const meetingId = (fields.meetingId && fields.meetingId.stringValue) || '';
+      const passcode = (fields.passcode && fields.passcode.stringValue) || '';
       const title = (fields.title && fields.title.stringValue) || 'المحاضرة';
 
       if (!dateStr) continue;
@@ -279,16 +445,13 @@ module.exports = async function handler(req, res) {
       const sched = parseLectureSchedule(dateStr, zoomTimeStr || startTime, notes);
       if (!sched) continue;
 
-      // -------------------------------------------------------------
-      // أ. فحص انتهاء رابط الزووم (الساعة 9:00 مساءً من يوم المحاضرة أو بعدها)
-      // حماية فائقة: إذا تم تعديل أو إضافة الرابط خلال آخر 12 ساعة لا يتم مسحه نهائياً
-      // -------------------------------------------------------------
+      // أ. مسح رابط الزووم تلقائياً الساعة 9:00 مساءً بتوقيت القاهرة (مع حماية 12 ساعة للروابط المحدثة حديثاً)
       const updatedAtStr = fields.updatedAt && fields.updatedAt.timestampValue;
       const isRecentlyUpdated = updatedAtStr && (now.getTime() - new Date(updatedAtStr).getTime() < 12 * 3600 * 1000);
       const isPastCutoff = !isRecentlyUpdated && (egNowDate.getTime() >= sched.cutoffDate.getTime());
+
       if (zoomUrl && isPastCutoff) {
-        // مسح رابط زوم وبيانات القاعة تلقائياً من فايربيز
-        const patchUrl = `https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures/${docId}?updateMask.fieldPaths=zoomUrl&updateMask.fieldPaths=meetingId&updateMask.fieldPaths=passcode&updateMask.fieldPaths=zoomExpiredAt`;
+        const patchUrl = `${FIRESTORE_BASE}/lectures/${encodeURIComponent(docId)}?updateMask.fieldPaths=zoomUrl&updateMask.fieldPaths=meetingId&updateMask.fieldPaths=passcode&updateMask.fieldPaths=zoomExpiredAt`;
         await fetch(patchUrl, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -297,185 +460,100 @@ module.exports = async function handler(req, res) {
               zoomUrl: { stringValue: '' },
               meetingId: { stringValue: '' },
               passcode: { stringValue: '' },
-              zoomExpiredAt: { stringValue: now.toISOString() }
+              zoomExpiredAt: { stringValue: nowIso }
             }
           })
         }).catch(e => console.warn('Patch clear zoom error:', e));
 
-        stats.expiredZoomCleared.push({ id: docId, title: title, cutoff: sched.cutoffDate });
-        continue; // تم إنهاء الرابط بنجاح، لا يتم إرسال أي تذكير له
+        stats.expiredZoomCleared.push({ id: docId, title, cutoff: sched.cutoffDate });
+        continue;
       }
 
-      // إذا لم يكن هناك رابط زوم مفعل حالياً لا داعي للتذكير
       if (!zoomUrl) continue;
+      stats.activeZoomLectures++;
 
-      // -------------------------------------------------------------
-      // ب. فحص إرسال التنبيهات السحابية (Push Notifications)
-      // -------------------------------------------------------------
+      // ب. حساب الفارق الزمني بالدقائق بتوقيت القاهرة وإرسال المراحل المناسبة بدون فجوات
       const diffMs = sched.targetDate.getTime() - egNowDate.getTime();
       const diffMinutes = Math.round(diffMs / 60000);
 
-      const reminder1hSent = fields.zoomReminder1hSent && fields.zoomReminder1hSent.booleanValue;
-      const reminderOpenSent = fields.zoomReminderOpenSent && fields.zoomReminderOpenSent.booleanValue;
-      const reminder1dSent = fields.zoomReminder1dSent && fields.zoomReminder1dSent.booleanValue;
+      const reminder1dSent = !!(fields.zoomReminder1dSent && fields.zoomReminder1dSent.booleanValue);
+      const reminder1hSent = !!(fields.zoomReminder1hSent && fields.zoomReminder1hSent.booleanValue);
+      const reminderSoonSent = !!(fields.zoomReminderSoonSent && fields.zoomReminderSoonSent.booleanValue);
+      const reminderOpenSent = !!(fields.zoomReminderOpenSent && fields.zoomReminderOpenSent.booleanValue);
 
-      // 1. تذكير قبل المحاضرة بساعة (بين 45 و 75 دقيقة قبل الموعد)
-      if (diffMinutes >= 45 && diffMinutes <= 75 && !reminder1hSent) {
-        const devices = await getDevices();
-        const notifPayload = {
-          title: `⏰ تذكير: محاضرة «${title}» تبدأ بعد قليل`,
-          body: `الموعد: الساعة ${sched.formattedTime} عبر زووم • القاعة جاهزة، اضغط هنا للدخول المباشر!`,
-          url: zoomUrl,
-          zoomUrl: zoomUrl,
-          tag: `zoom_rem_${docId}_1h`,
-          expireAt: sched.cutoffDate.getTime()
-        };
+      const commonCtx = {
+        docId,
+        title,
+        zoomUrl,
+        meetingId,
+        passcode,
+        cutoffMs: sched.cutoffDate.getTime(),
+        nowIso,
+        getSubBundle
+      };
 
-        const sentCount = await sendWebPushToAll(devices, notifPayload);
-
-        // تحديث حالة الإرسال في فايربيز حتى لا يتكرر
-        const patchSentUrl = `https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures/${docId}?updateMask.fieldPaths=zoomReminder1hSent`;
-        await fetch(patchSentUrl, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fields: {
-              zoomReminder1hSent: { booleanValue: true }
-            }
-          })
-        }).catch(() => {});
-
-        // إضافة الإشعار في جدول الإشعارات
-        await fetch('https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/notifications', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fields: {
-              title: { stringValue: notifPayload.title },
-              body: { stringValue: notifPayload.body },
-              type: { stringValue: 'zoom_reminder' },
-              reminderType: { stringValue: '1hour' },
-              lectureId: { stringValue: docId },
-              tag: { stringValue: notifPayload.tag },
-              zoomUrl: { stringValue: zoomUrl },
-              target: { stringValue: 'all' },
-              linkTab: { stringValue: 'lectures' },
-              createdAt: { timestampValue: now.toISOString() }
-            }
-          })
-        }).catch(() => {});
-
-        stats.remindersDispatched.push({ id: docId, type: '1hour', sentCount });
-      }
-
-      // 2. تذكير بدء المحاضرة الفعلي (من قبل الموعد بـ 15 دقيقة حتى 10 دقائق بعد البدء)
-      if (diffMinutes >= -15 && diffMinutes <= 10 && !reminderOpenSent) {
-        const devices = await getDevices();
-        const notifPayload = {
-          title: `🚀 قاعة زووم مفتوحة الآن: «${title}»`,
-          body: `بدأت المحاضرة الآن! اضغط للدخول المباشر فوراً عبر زووم.`,
-          url: zoomUrl,
-          zoomUrl: zoomUrl,
-          tag: `zoom_rem_${docId}_opening`,
-          expireAt: sched.cutoffDate.getTime()
-        };
-
-        const sentCount = await sendWebPushToAll(devices, notifPayload);
-
-        // تحديث حالة الإرسال في فايربيز
-        const patchSentUrl = `https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures/${docId}?updateMask.fieldPaths=zoomReminderOpenSent`;
-        await fetch(patchSentUrl, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fields: {
-              zoomReminderOpenSent: { booleanValue: true }
-            }
-          })
-        }).catch(() => {});
-
-        // إضافة الإشعار في جدول الإشعارات
-        await fetch('https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/notifications', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fields: {
-              title: { stringValue: notifPayload.title },
-              body: { stringValue: notifPayload.body },
-              type: { stringValue: 'zoom_reminder' },
-              reminderType: { stringValue: 'opening' },
-              lectureId: { stringValue: docId },
-              tag: { stringValue: notifPayload.tag },
-              zoomUrl: { stringValue: zoomUrl },
-              target: { stringValue: 'all' },
-              linkTab: { stringValue: 'lectures' },
-              createdAt: { timestampValue: now.toISOString() }
-            }
-          })
-        }).catch(() => {});
-
-        stats.remindersDispatched.push({ id: docId, type: 'opening', sentCount });
-      }
-
-      // 3. تذكير قبل المحاضرة بيوم كامل (بين 22 إلى 26 ساعة قبل البدء)
+      // 1. تذكير قبل المحاضرة بيوم كامل (22 إلى 26 ساعة قبل الموعد)
       if (diffMinutes >= (22 * 60) && diffMinutes <= (26 * 60) && !reminder1dSent) {
-        const devices = await getDevices();
-        const notifPayload = {
-          title: `📅 تذكير: غداً موعد محاضرة «${title}»`,
-          body: `غداً بإذن ربنا موعدنا مع محاضرة «${title}» الساعة ${sched.formattedTime} عبر زووم • جهّز نفسك واستعد!`,
-          url: zoomUrl,
-          zoomUrl: zoomUrl,
-          tag: `zoom_rem_${docId}_1d`,
-          expireAt: sched.cutoffDate.getTime()
-        };
+        const res1d = await dispatchStageReminder({
+          ...commonCtx,
+          flagField: 'zoomReminder1dSent',
+          reminderType: '1day',
+          tagSuffix: '1d',
+          notifTitle: `📅 تذكير: غداً موعد محاضرة «${title}»`,
+          notifBody: `غداً بإذن ربنا موعدنا مع محاضرة «${title}» الساعة ${sched.formattedTime} عبر زووم • جهّز نفسك واستعد!`
+        });
+        stats.remindersDispatched.push(res1d);
+      }
 
-        const sentCount = await sendWebPushToAll(devices, notifPayload);
+      // 2. تذكير قبل المحاضرة بساعة (40 إلى 85 دقيقة قبل الموعد)
+      if (diffMinutes >= 40 && diffMinutes <= 85 && !reminder1hSent) {
+        const res1h = await dispatchStageReminder({
+          ...commonCtx,
+          flagField: 'zoomReminder1hSent',
+          reminderType: '1hour',
+          tagSuffix: '1h',
+          notifTitle: `⏰ تذكير: محاضرة «${title}» تبدأ خلال ساعة`,
+          notifBody: `الموعد: الساعة ${sched.formattedTime} عبر زووم • جهّز نفسك، القاعة تفتح قريباً!`
+        });
+        stats.remindersDispatched.push(res1h);
+      }
 
-        // تحديث حالة الإرسال في فايربيز
-        const patchSentUrl = `https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/lectures/${docId}?updateMask.fieldPaths=zoomReminder1dSent`;
-        await fetch(patchSentUrl, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fields: {
-              zoomReminder1dSent: { booleanValue: true }
-            }
-          })
-        }).catch(() => {});
+      // 3. تذكير قبل المحاضرة على طول (5 إلى 35 دقيقة قبل البدء)
+      if (diffMinutes >= 5 && diffMinutes <= 35 && !reminderSoonSent) {
+        const resSoon = await dispatchStageReminder({
+          ...commonCtx,
+          flagField: 'zoomReminderSoonSent',
+          reminderType: 'soon',
+          tagSuffix: 'soon',
+          notifTitle: `🔔 اقترب الموعد: محاضرة «${title}» تبدأ بعد قليل`,
+          notifBody: `الموعد: الساعة ${sched.formattedTime} عبر زووم • استعد الآن واضغط للدخول المباشر قبل البدء!`
+        });
+        stats.remindersDispatched.push(resSoon);
+      }
 
-        // إضافة الإشعار في جدول الإشعارات
-        await fetch('https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/notifications', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fields: {
-              title: { stringValue: notifPayload.title },
-              body: { stringValue: notifPayload.body },
-              type: { stringValue: 'zoom_reminder' },
-              reminderType: { stringValue: '1day' },
-              lectureId: { stringValue: docId },
-              tag: { stringValue: notifPayload.tag },
-              zoomUrl: { stringValue: zoomUrl },
-              target: { stringValue: 'all' },
-              linkTab: { stringValue: 'lectures' },
-              createdAt: { timestampValue: now.toISOString() }
-            }
-          })
-        }).catch(() => {});
-
-        stats.remindersDispatched.push({ id: docId, type: '1day', sentCount });
+      // 4. تذكير فتح القاعة لحظة البدء (-15 إلى 4 دقائق)
+      if (diffMinutes >= -15 && diffMinutes <= 4 && !reminderOpenSent) {
+        const resOpen = await dispatchStageReminder({
+          ...commonCtx,
+          flagField: 'zoomReminderOpenSent',
+          reminderType: 'opening',
+          tagSuffix: 'opening',
+          notifTitle: `🚀 قاعة زووم مفتوحة الآن: «${title}»`,
+          notifBody: 'بدأت المحاضرة الآن! اضغط للدخول المباشر فوراً عبر زووم.'
+        });
+        stats.remindersDispatched.push(resOpen);
       }
     }
 
     if (stats.expiredZoomCleared.length > 0) {
-      const syncMetaUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/sync_meta?updateMask.fieldPaths=lecturesVersion&updateMask.fieldPaths=updatedAt';
+      const syncMetaUrl = `${FIRESTORE_BASE}/settings/sync_meta?updateMask.fieldPaths=lecturesVersion&updateMask.fieldPaths=updatedAt`;
       await fetch(syncMetaUrl, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fields: {
             lecturesVersion: { integerValue: String(Date.now()) },
-            updatedAt: { stringValue: now.toISOString() }
+            updatedAt: { stringValue: nowIso }
           }
         })
       }).catch(e => console.warn('Sync meta update notice:', e));
@@ -483,10 +561,10 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      stats: stats
+      stats
     });
   } catch (error) {
     console.error('Error in check-zoom handler:', error);
-    return res.status(500).json({ error: error.message, stack: error.stack });
+    return res.status(500).json({ error: error.message });
   }
 };

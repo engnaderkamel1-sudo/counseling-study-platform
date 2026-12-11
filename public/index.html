@@ -766,13 +766,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 & 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (>20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"},{"hash":"1973a2c","date":"2026-11-18 08:50","message":"feat(lecture13): add full formatted transcript and video link for depression lecture"}];
+window.APP_UPDATES_HISTORY = [{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"},{"hash":"7520da1","date":"2026-11-30 11:30","message":"feat: add AutoUpdateWatcher and cache-busting version system"},{"hash":"8bdd8b1","date":"2026-11-30 11:20","message":"feat(lectures): show package completeness and paused checkpoint badges on lecture rows for admins"},{"hash":"7e4fb62","date":"2026-11-30 10:45","message":"fix(quiz): run quiz batches sequentially with pacing pause and batch-1 checkpoint resume"},{"hash":"9539f11","date":"2026-11-30 09:06","message":"feat(ai): add stage checkpoint/resume, 90s timeout, and model switch reason indicator"},{"hash":"d2c899e","date":"2026-11-30 08:51","message":"feat(ui): add live percentage progress bar, elapsed timer, step badges, active model indicator, and cancel button for package generation"},{"hash":"4870692","date":"2026-11-29 15:47","message":"fix(ai): add dynamic Gemini model ranking, responseSchema, JSON truncation recovery, and model failover"},{"hash":"e762e1e","date":"2026-11-28 18:34","message":"fix(ocr): filter fast vision Flash models, add 25s AbortController timeout, pacing, and live elapsed timer"},{"hash":"86ebf0b","date":"2026-11-28 18:17","message":"fix(upload): use CORS-simple fetch without upload listener preflight and 2MB chunks"},{"hash":"a086394","date":"2026-11-28 17:43","message":"feat(upload): add 8MB chunked resumable Drive upload for large books (\u003e20MB)"},{"hash":"bbd8e20","date":"2026-11-28 17:35","message":"fix(upload): track real Drive upload progress via XHR, validate 36MB limit, and alert on upload failure"},{"hash":"6aca8f6","date":"2026-11-28 17:25","message":"Fix Zoom invite date extraction, add 12-hour expiration safeguard, and trigger live lecture reminders"},{"hash":"3c7871e","date":"2026-11-22 08:43","message":"Fix zoom time parsing, add full Firestore pagination, and configure comprehensive reminder crons"},{"hash":"d3dfc2e","date":"2026-11-20 22:07","message":"Auto-expire Zoom links at 9 PM and add automated server-side Zoom reminders"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1797007714",
-  buildTime: "2026-12-11T16:48:34",
+  version: "1.2.1797008466",
+  buildTime: "2026-12-11T17:01:06",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -34814,35 +34814,60 @@ window.NotificationService = {
     }
   },
 
-  // إرسال تذكير زوم مخصص (تذكير قبلها بيوم، تذكير قبلها بوقت قليل، أو تذكير بدء المحاضرة والدخول)
+  // إرسال تذكير زوم مخصص (تذكير قبلها بيوم، تذكير قبلها بساعة، تذكير قبل البدء مباشرة، أو تذكير فتح القاعة)
   broadcastZoomReminder: async function(lecture, reminderType, customTimeStr) {
     if (!window.db || !lecture) return;
     try {
       var timeLabel = customTimeStr || lecture.zoomTimeStr || (lecture.date + (lecture.startTime ? " - " + lecture.startTime : ""));
       var title = "";
       var body = "";
+      var lecFlagField = "";
+      var shortCode = reminderType;
 
       if (reminderType === "1day") {
         title = "📅 تذكير: غداً موعد محاضرة " + (lecture.title || "المشورة");
         body = "غداً بإذن ربنا موعدنا مع محاضرة «" + (lecture.title || "") + "»" + (timeLabel ? " الساعة " + timeLabel : "") + " عبر زووم • جهّز نفسك واستعد!";
+        lecFlagField = "zoomReminder1dSent";
+        shortCode = "1d";
       } else if (reminderType === "1hour") {
-        title = "⏰ تذكير: محاضرة " + (lecture.title || "") + " تبدأ بعد قليل";
-        body = "الموعد: " + (timeLabel || "") + " عبر زووم • القاعة جاهزة، اضغط هنا للدخول المباشر!";
+        title = "⏰ تذكير: محاضرة " + (lecture.title || "") + " تبدأ خلال ساعة";
+        body = "الموعد: " + (timeLabel || "") + " عبر زووم • جهّز نفسك، القاعة تفتح قريباً!";
+        lecFlagField = "zoomReminder1hSent";
+        shortCode = "1h";
+      } else if (reminderType === "soon") {
+        title = "🔔 اقترب الموعد: محاضرة " + (lecture.title || "") + " تبدأ بعد قليل";
+        body = "الموعد: " + (timeLabel || "") + " عبر زووم • استعد الآن واضغط للدخول المباشر قبل البدء!";
+        lecFlagField = "zoomReminderSoonSent";
+        shortCode = "soon";
       } else if (reminderType === "opening") {
         title = "🚀 قاعة زووم مفتوحة الآن: " + (lecture.title || "");
         body = "بدأت المحاضرة الآن! اضغط للدخول المباشر فوراً عبر زووم.";
+        lecFlagField = "zoomReminderOpenSent";
+        shortCode = "opening";
       } else {
         title = "🔔 تذكير بمحاضرة: " + (lecture.title || "");
         body = "المحاضرة ستبدأ قريباً عبر تطبيق زوم.";
       }
 
-      var tagKey = "zoom_rem_" + lecture.id + "_" + reminderType;
+      if (lecFlagField && lecture[lecFlagField]) {
+        return;
+      }
+
+      var tagKey = "zoom_rem_" + lecture.id + "_" + shortCode;
       try {
         var existingSnap = await window.db.collection("notifications").where("tag", "==", tagKey).limit(1).get();
         if (existingSnap && !existingSnap.empty) {
           return;
         }
       } catch (eCheck) {}
+
+      if (lecFlagField && lecture.id) {
+        try {
+          var flagPatch = {};
+          flagPatch[lecFlagField] = true;
+          await window.db.collection("lectures").doc(lecture.id).set(flagPatch, { merge: true });
+        } catch (eFlag) {}
+      }
 
       var notifData = {
         title: title,
@@ -34867,7 +34892,7 @@ window.NotificationService = {
           zoomUrl: lecture.zoomUrl || "",
           target: "all",
           tag: tagKey,
-          ttl: 86400
+          ttl: 7200
         }).catch(function() {});
       }
     } catch (e) {
@@ -36888,7 +36913,40 @@ window.APP_UTILS = window.utils = {
     });
   },
 
-  // استخراج وتحديد التوقيت الدقيق للمحاضرة وتاريخها بدقة تدعم العربية والتوقيت المسائي
+  // الحصول على التوقيت الحالي في مصر (توقيت القاهرة الدقيق بصرف النظر عن توقيت جهاز المستخدم)
+  getCairoNowDate: function() {
+    var now = new Date();
+    try {
+      var fmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      });
+      var parts = fmt.formatToParts(now);
+      var m = {};
+      for (var i = 0; i < parts.length; i++) {
+        m[parts[i].type] = parts[i].value;
+      }
+      var y = parseInt(m.year, 10);
+      var mo = parseInt(m.month, 10) - 1;
+      var d = parseInt(m.day, 10);
+      var h = parseInt(m.hour, 10);
+      if (h === 24) h = 0;
+      var mi = parseInt(m.minute, 10);
+      var s = parseInt(m.second, 10);
+      if (!isNaN(y) && !isNaN(mo) && !isNaN(d) && !isNaN(h)) {
+        return new Date(y, mo, d, h, mi, s);
+      }
+    } catch (eTz) {}
+    return now;
+  },
+
+  // استخراج وتحديد التوقيت الدقيق للمحاضرة وتاريخها بدقة تدعم العربية والتوقيت الصباحي والمسائي
   parseLectureDateTime: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return null;
     var normDate = window.APP_UTILS.normalizeArabicDigits(String(dateStr).trim());
@@ -36906,65 +36964,79 @@ window.APP_UTILS = window.utils = {
       }
     }
 
-    // فحص ذكي: إذا كان نص موعد زوم يحتوي على تاريخ محدد صريح (مثل Nov 28, 2026 أو 2026-11-28) يتم اعتماده كتاريخ رئيسي للقاء
-    var rawText = (String(timeStr || "") + " " + String(notesStr || "")).toLowerCase();
+    // فحص ذكي: الأولوية لتاريخ نص موعد زووم الصريح، ثم الملاحظات
     var engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-    var mDate1 = rawText.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
-    if (mDate1 && mDate1[1] && mDate1[2] && mDate1[3]) {
-      month = engMonths[mDate1[1].slice(0, 3)];
-      day = parseInt(mDate1[2], 10);
-      year = parseInt(mDate1[3], 10);
-    } else {
-      var mDate2 = rawText.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-      if (mDate2 && mDate2[1] && mDate2[2] && mDate2[3]) {
-        year = parseInt(mDate2[1], 10);
-        month = parseInt(mDate2[2], 10) - 1;
-        day = parseInt(mDate2[3], 10);
+    var extractExplicitDate = function(txt) {
+      var s = String(txt || "").toLowerCase();
+      var m1 = s.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
+      if (m1 && m1[1] && m1[2] && m1[3]) {
+        return { year: parseInt(m1[3], 10), month: engMonths[m1[1].slice(0, 3)], day: parseInt(m1[2], 10) };
       }
+      var m2 = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (m2 && m2[1] && m2[2] && m2[3]) {
+        return { year: parseInt(m2[1], 10), month: parseInt(m2[2], 10) - 1, day: parseInt(m2[3], 10) };
+      }
+      return null;
+    };
+    var explicitDate = extractExplicitDate(timeStr) || extractExplicitDate(notesStr);
+    if (explicitDate) {
+      year = explicitDate.year;
+      month = explicitDate.month;
+      day = explicitDate.day;
     }
     if (!year || isNaN(year)) return null;
 
-    var textToScan = window.APP_UTILS.normalizeArabicDigits((timeStr || "") + " " + (notesStr || ""));
-    // التوقيت الافتراضي لمحاضرات المعهد (السادسة مساءً 18:00)
-    var hours = 18;
-    var mins = 0;
-    var isPm = false;
-    var isAm = false;
+    // تحليل الوقت من حقل الوقت أولاً بشكل مستقل عن الملاحظات لمنع تداخل الأوقات
+    var extractTimeFromSegment = function(seg) {
+      var textToScan = window.APP_UTILS.normalizeArabicDigits(String(seg || "")).trim();
+      if (!textToScan) return null;
 
-    if (/مساء|مساءً|م\b|م\.|pm/i.test(textToScan)) isPm = true;
-    if (/صباح|صباحا|صباحاً|ص\b|ص\.|am/i.test(textToScan)) isAm = true;
-
-    // محاولة التقاط الوقت بصيغة رقمية دقيقة تعتمد النقطتين الفاصلتين أو الكلمات الدلالية
-    var rawH = null, rawM = 0, suffix = "";
-    var tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/i);
-    if (tMatch) {
-      rawH = parseInt(tMatch[1], 10);
-      rawM = parseInt(tMatch[2], 10);
-      suffix = (tMatch[3] || "").toLowerCase();
-    } else {
-      var tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)?/i);
-      if (tMatch2) {
-        rawH = parseInt(tMatch2[1], 10);
-        suffix = (tMatch2[2] || "").toLowerCase();
+      var rawH = null, rawM = 0, suffix = "";
+      var tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+      if (tMatch) {
+        rawH = parseInt(tMatch[1], 10);
+        rawM = parseInt(tMatch[2], 10);
+        suffix = (tMatch[3] || "").toLowerCase();
       } else {
-        var tMatch3 = textToScan.match(/\b(\d{1,2})\s*(am|pm|ص|م|صباحا|صباحاً|مساء|مساءً)\b/i);
-        if (tMatch3) {
-          rawH = parseInt(tMatch3[1], 10);
-          suffix = (tMatch3[2] || "").toLowerCase();
+        var tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+        if (tMatch2) {
+          rawH = parseInt(tMatch2[1], 10);
+          suffix = (tMatch2[2] || "").toLowerCase();
+        } else {
+          var tMatch3 = textToScan.match(/(?:^|\s)(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)(?=$|[\s.,،\-)])/i);
+          if (tMatch3) {
+            rawH = parseInt(tMatch3[1], 10);
+            suffix = (tMatch3[2] || "").toLowerCase();
+          }
         }
       }
-    }
 
-    if (rawH !== null && rawH >= 0 && rawH <= 23) {
-      hours = rawH;
-      mins = rawM;
-      if (/مساء|مساءً|م|pm/.test(suffix)) isPm = true;
-      if (/صباح|صباحا|صباحاً|ص|am/.test(suffix)) isAm = true;
+      if (rawH === null || rawH < 0 || rawH > 23) return null;
 
-      if (hours < 12 && isPm) hours += 12;
-      else if (hours === 12 && isAm) hours = 0;
-      else if (hours < 12 && !isAm && hours >= 4 && hours <= 11) hours += 12; // محاضرات معهد المشورة تعقد دائماً مساءً
-    }
+      var segPm = /(?:مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|عصر|\bpm\b|(?:^|[\s\d:.])م(?=$|[\s.,،\-)]))/i.test(textToScan);
+      var segAm = /(?:صباحاً|صباحا|صباح|\bam\b|(?:^|[\s\d:.])ص(?=$|[\s.,،\-)]))/i.test(textToScan);
+
+      if (suffix) {
+        if (/^(?:pm|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|م)$/i.test(suffix)) {
+          segPm = true;
+          segAm = false;
+        } else if (/^(?:am|صباحاً|صباحا|ص)$/i.test(suffix)) {
+          segAm = true;
+          segPm = false;
+        }
+      }
+
+      var h = rawH;
+      if (h < 12 && segPm) h += 12;
+      else if (h === 12 && segAm) h = 0;
+      else if (h < 12 && !segAm && !segPm && h >= 4 && h <= 8) h += 12;
+
+      return { hours: h, mins: rawM };
+    };
+
+    var parsedTime = extractTimeFromSegment(timeStr) || extractTimeFromSegment(notesStr);
+    var hours = parsedTime ? parsedTime.hours : 18;
+    var mins = parsedTime ? parsedTime.mins : 0;
 
     var targetDate = new Date(year, month, day, hours, mins, 0);
     var timeStr24 = (hours < 10 ? "0" + hours : hours) + ":" + (mins < 10 ? "0" + mins : mins);
@@ -36985,13 +37057,13 @@ window.APP_UTILS = window.utils = {
     };
   },
 
-  // فحص هل انتهت صلاحية رابط زوم (الساعة 9:00 مساءً من يوم المحاضرة أو بعدها)
+  // فحص هل انتهت صلاحية رابط زوم (الساعة 9:00 مساءً بتوقيت القاهرة من يوم المحاضرة أو بعدها)
   isZoomExpired: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return false;
     var parsed = window.APP_UTILS.parseLectureDateTime(dateStr, timeStr, notesStr);
-    var now = new Date();
+    var now = window.APP_UTILS.getCairoNowDate();
     if (parsed && parsed.isValid) {
-      // موعد انتهاء الرابط الإلزامي: الساعة 9:00 مساءً (21:00) من تاريخ المحاضرة
+      // موعد انتهاء الرابط الإلزامي: الساعة 9:00 مساءً (21:00) من تاريخ المحاضرة بتوقيت القاهرة
       var cutoff = new Date(parsed.year, parsed.month, parsed.day, 21, 0, 0);
       return now.getTime() >= cutoff.getTime();
     }
@@ -37010,10 +37082,10 @@ window.APP_UTILS = window.utils = {
     return false;
   },
 
-  // حساب العد التنازلي التفاعلي المتبقي للمحاضرة أو لقاء الزوم
+  // حساب العد التنازلي التفاعلي المتبقي للمحاضرة أو لقاء الزوم بتوقيت القاهرة
   getCountdownInfo: function(dateStr, timeStr, notesStr) {
     if (!dateStr) return null;
-    var now = new Date();
+    var now = window.APP_UTILS.getCairoNowDate();
     var parsed = window.APP_UTILS.parseLectureDateTime(dateStr, timeStr, notesStr);
     if (!parsed || !parsed.isValid) return null;
 
@@ -57345,6 +57417,10 @@ window.LecturesPage = function(props) {
     var shouldBroadcastZoom = !!(editingLecture.zoomUrl && editingLecture.zoomUrl.trim() && (editingLecture.broadcastZoomImmediately !== false));
 
     var trimmedMediaUrl = (editingLecture.mediaUrl || "").trim();
+    var newZoomTrimmed = (editingLecture.zoomUrl || "").trim();
+    var newZoomTimeTrimmed = (editingLecture.zoomTimeStr || "").trim();
+    var origLec = lectures.find(function(l) { return l.id === editingLecture.id; });
+    var zoomChanged = !!(newZoomTrimmed && (!origLec || (origLec.zoomUrl || "").trim() !== newZoomTrimmed || (origLec.zoomTimeStr || "").trim() !== newZoomTimeTrimmed));
 
     var updated = Object.assign({}, editingLecture, {
       title: editingLecture.title.trim(),
@@ -57357,10 +57433,10 @@ window.LecturesPage = function(props) {
       notes: (editingLecture.notes || "").trim(),
       mediaUrl: trimmedMediaUrl,
       mediaUrlCleared: !trimmedMediaUrl,
-      zoomUrl: (editingLecture.zoomUrl || "").trim(),
+      zoomUrl: newZoomTrimmed,
       meetingId: (editingLecture.meetingId || "").trim(),
       passcode: (editingLecture.passcode || "").trim(),
-      zoomTimeStr: (editingLecture.zoomTimeStr || "").trim(),
+      zoomTimeStr: newZoomTimeTrimmed,
       handouts: currentHandouts,
       handoutUrl: currentHandouts[0] ? currentHandouts[0].url : (editingHandoutUrl || "").trim(),
       handoutName: currentHandouts[0] ? currentHandouts[0].name : (editingHandoutName || "").trim(),
@@ -57372,6 +57448,13 @@ window.LecturesPage = function(props) {
       visualsDataJson: editingLecture.visualsDataJson || "",
       quizQuestions: (Array.isArray(parsedQuiz) && parsedQuiz.length > 0) ? parsedQuiz : (editingLecture.quizQuestions || [])
     });
+    if (zoomChanged) {
+      updated.zoomReminder1dSent = false;
+      updated.zoomReminder1hSent = false;
+      updated.zoomReminderSoonSent = false;
+      updated.zoomReminderOpenSent = false;
+      updated.zoomExpiredAt = "";
+    }
     cloud.saveLecture(updated, {
       allowEmptyMedia: true
     }).then(function(syncedLec) {
@@ -68681,7 +68764,7 @@ function App() {
   // حساب المحاضرة القادمة أو الجارية عبر زوم (اليوم أو غداً) لعرض شريط التنبيه العاجل
   var upcomingZoomInfo = React.useMemo(function() {
     if (!Array.isArray(appLectures) || appLectures.length === 0) return null;
-    var now = new Date();
+    var now = (utils && utils.getCairoNowDate) ? utils.getCairoNowDate() : new Date();
     var candidates = [];
     appLectures.forEach(function(lec) {
       if (!lec || !lec.zoomUrl || !lec.date) return;
@@ -69014,8 +69097,11 @@ function App() {
           } catch (swMsgErr) {}
         }
 
-        var now = new Date();
+        var now = (utils && utils.getCairoNowDate) ? utils.getCairoNowDate() : new Date();
+        var realNowMs = Date.now();
         var sentReminders = utils.getLocal("counsel_sent_zoom_reminders", {});
+        var activeUser = utils.getLocal("counsel_current_user", null);
+        var isAdminUser = !!(activeUser && activeUser.role === "admin");
 
         lectures.forEach(function(lec) {
           if (!lec || !lec.zoomUrl || !lec.date) return;
@@ -69023,12 +69109,11 @@ function App() {
           if (lec.updatedAt) {
             try {
               var uTime = lec.updatedAt.toDate ? lec.updatedAt.toDate().getTime() : new Date(lec.updatedAt).getTime();
-              if (now.getTime() - uTime < 12 * 3600 * 1000) isRecentlyUpdated = true;
+              if (realNowMs - uTime < 12 * 3600 * 1000) isRecentlyUpdated = true;
             } catch(eUp) {}
           }
           if (!isRecentlyUpdated && utils && utils.isZoomExpired && utils.isZoomExpired(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)) {
-            var activeUser = utils.getLocal("counsel_current_user", null);
-            if (activeUser && activeUser.role === "admin" && window.db && lec.id) {
+            if (isAdminUser && window.db && lec.id) {
               window.db.collection("lectures").doc(lec.id).update({
                 zoomUrl: "",
                 meetingId: "",
@@ -69043,7 +69128,7 @@ function App() {
             return;
           }
 
-          // استخراج وتحديد التوقيت الدقيق للمحاضرة عبر المحلل الذكي الشامل
+          // استخراج وتحديد التوقيت الدقيق للمحاضرة عبر المحلل الذكي الشامل (بتوقيت القاهرة)
           var parsed = (utils && utils.parseLectureDateTime)
             ? utils.parseLectureDateTime(lec.date, lec.zoomTimeStr || lec.startTime, lec.notes)
             : null;
@@ -69056,9 +69141,10 @@ function App() {
 
           var reminder1DayKey = lec.id + "_1day";
           var reminder1HourKey = lec.id + "_1h";
+          var reminderSoonKey = lec.id + "_soon";
           var reminderOpenKey = lec.id + "_opening";
 
-          // 1. تذكير قبل المحاضرة بيوم كامل (بين 22 و 26 ساعة قبل الموعد حصراً)
+          // 1. تذكير قبل المحاضرة بيوم كامل (بين 22 و 26 ساعة قبل الموعد)
           if (diffMinutes >= (22 * 60) && diffMinutes <= (26 * 60) && !sentReminders[reminder1DayKey]) {
             sentReminders[reminder1DayKey] = Date.now();
             utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
@@ -69069,7 +69155,7 @@ function App() {
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
-            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
               window.NotificationService.broadcastZoomReminder(lec, "1day", formattedTime);
             }
             setActiveToast({
@@ -69081,31 +69167,54 @@ function App() {
             });
           }
 
-          // 2. تذكير قبل المحاضرة بساعة (بين 45 إلى 75 دقيقة قبل الموعد بدقة)
-          if (diffMinutes >= 45 && diffMinutes <= 75 && !sentReminders[reminder1HourKey]) {
+          // 2. تذكير قبل المحاضرة بساعة (بين 40 إلى 85 دقيقة قبل الموعد)
+          if (diffMinutes >= 40 && diffMinutes <= 85 && !sentReminders[reminder1HourKey]) {
             sentReminders[reminder1HourKey] = Date.now();
             utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
             if (window.NotificationService && typeof window.NotificationService.showSystemNotification === "function") {
-              window.NotificationService.showSystemNotification("⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ بعد قليل", {
-                body: "الموعد: " + (formattedTime || "") + " عبر زووم • القاعة جاهزة، اضغط هنا للدخول المباشر!",
+              window.NotificationService.showSystemNotification("⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ خلال ساعة", {
+                body: "الموعد: " + (formattedTime || "") + " عبر زووم • جهّز نفسك، القاعة تفتح قريباً!",
                 tag: reminder1HourKey,
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
-            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
               window.NotificationService.broadcastZoomReminder(lec, "1hour", formattedTime);
             }
             setActiveToast({
               id: "toast_" + reminder1HourKey,
-              title: "⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ بعد قليل",
+              title: "⏰ تذكير: محاضرة " + (lec.title || "") + " تبدأ خلال ساعة",
               body: "الموعد: " + (formattedTime || "") + " عبر زووم • جهّز مكان هادئ واستعد للدخول!",
               linkTab: "lectures",
               zoomUrl: lec.zoomUrl
             });
           }
 
-          // 3. تذكير موعد بدء المحاضرة الفعلي (من قبل الموعد بـ 10 دقائق وحتى 15 دقيقة بعد البدء كحد أقصى لمنع التنبيه المتأخر)
-          if (diffMinutes >= -15 && diffMinutes <= 10 && !sentReminders[reminderOpenKey]) {
+          // 3. تذكير قبل المحاضرة على طول (بين 5 إلى 35 دقيقة قبل الموعد)
+          if (diffMinutes >= 5 && diffMinutes <= 35 && !sentReminders[reminderSoonKey]) {
+            sentReminders[reminderSoonKey] = Date.now();
+            utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
+            if (window.NotificationService && typeof window.NotificationService.showSystemNotification === "function") {
+              window.NotificationService.showSystemNotification("🔔 اقترب الموعد: محاضرة " + (lec.title || "") + " تبدأ بعد قليل", {
+                body: "الموعد: " + (formattedTime || "") + " عبر زووم • استعد الآن واضغط للدخول المباشر!",
+                tag: reminderSoonKey,
+                data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
+              });
+            }
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+              window.NotificationService.broadcastZoomReminder(lec, "soon", formattedTime);
+            }
+            setActiveToast({
+              id: "toast_" + reminderSoonKey,
+              title: "🔔 اقترب الموعد: محاضرة " + (lec.title || "") + " تبدأ بعد قليل",
+              body: "الموعد: " + (formattedTime || "") + " عبر زووم • اضغط هنا للدخول المباشر قبل البدء!",
+              linkTab: "lectures",
+              zoomUrl: lec.zoomUrl
+            });
+          }
+
+          // 4. تذكير موعد بدء المحاضرة الفعلي (من قبل الموعد بـ 4 دقائق وحتى 15 دقيقة بعد البدء)
+          if (diffMinutes >= -15 && diffMinutes <= 4 && !sentReminders[reminderOpenKey]) {
             sentReminders[reminderOpenKey] = Date.now();
             utils.setLocal("counsel_sent_zoom_reminders", sentReminders);
             if (window.NotificationService && typeof window.NotificationService.showSystemNotification === "function") {
@@ -69115,7 +69224,7 @@ function App() {
                 data: { url: lec.zoomUrl, zoomUrl: lec.zoomUrl, linkTab: "lectures", lectureId: lec.id }
               });
             }
-            if (window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
+            if (isAdminUser && window.NotificationService && typeof window.NotificationService.broadcastZoomReminder === "function") {
               window.NotificationService.broadcastZoomReminder(lec, "opening", formattedTime);
             }
             setActiveToast({
