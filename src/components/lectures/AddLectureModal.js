@@ -307,6 +307,49 @@ window.AddLectureModal = function(props) {
           React.createElement("span", null, "تسجيل جلسة ثانية/إضافية لنفس اليوم الدراسي (" + (newDate || "") + ")")
         ),
 
+        // ساعة بدء المحاضرة
+        React.createElement(
+          "div",
+          { className: "p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5" },
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between flex-wrap gap-1.5" },
+            React.createElement("label", { className: "text-xs font-semibold" }, "🕒 ساعة المحاضرة في الجدول (اختياري)"),
+            React.createElement(
+              "div",
+              { className: "flex items-center flex-wrap gap-1" },
+              [
+                { label: "☀️ 11:45 ص", val: "11:45 AM" },
+                { label: "☀️ 12:00 ظهراً", val: "12:00 PM" },
+                { label: "🌙 05:45 م", val: "05:45 PM" },
+                { label: "🌙 06:00 م", val: "06:00 PM" }
+              ].map(function(preset) {
+                var active = (newZoomTimeStr || "").trim() === preset.val;
+                return React.createElement(
+                  "button",
+                  {
+                    key: preset.label,
+                    type: "button",
+                    onClick: function() { if (setNewZoomTimeStr) setNewZoomTimeStr(preset.val); },
+                    className: "px-2 py-0.5 rounded-lg text-[10px] font-bold border transition-all " +
+                      (active
+                        ? "bg-indigo-600 text-white border-indigo-600"
+                        : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700")
+                  },
+                  preset.label
+                );
+              })
+            )
+          ),
+          React.createElement("input", {
+            type: "text",
+            value: newZoomTimeStr || "",
+            onChange: function(e) { if (setNewZoomTimeStr) setNewZoomTimeStr(e.target.value); },
+            placeholder: "مثال: 11:45 AM أو 05:45 PM أو 06:00 PM",
+            className: "w-full px-3 py-1.5 rounded-lg border bg-white dark:bg-slate-900 text-xs font-mono"
+          })
+        ),
+
         // المحاضر
         React.createElement(
           "div",

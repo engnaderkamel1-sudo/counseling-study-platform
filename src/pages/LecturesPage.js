@@ -1302,6 +1302,19 @@ window.LecturesPage = function(props) {
       )
     ),
 
+    // دليل ألوان جدول المحاضرات (الجمعة مقابل السبت، النهار مقابل المساء، والامتحانات)
+    !isLoadingLectures && filteredLectures.length > 0 && React.createElement(
+      "div",
+      { className: "flex items-center flex-wrap gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-bold shadow-2xs" },
+      React.createElement("span", { className: "text-slate-500 dark:text-slate-400 ml-1" }, "دليل الألوان:"),
+      React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200 border border-sky-300 dark:border-sky-700" }, "📅 الجمعة"),
+      React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 dark:bg-amber-900/70 dark:text-amber-200 border border-amber-300 dark:border-amber-700" }, "📅 السبت"),
+      React.createElement("span", { className: "text-slate-300 dark:text-slate-700 hidden sm:inline" }, "|"),
+      React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-orange-100 text-orange-900 dark:bg-orange-900/65 dark:text-orange-200 border border-orange-300 dark:border-orange-700" }, "☀️ 11:45 ص / 12:00 ظهراً"),
+      React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-900 dark:bg-violet-900/65 dark:text-violet-200 border border-violet-300 dark:border-violet-700" }, "🌙 05:45 / 06:00 مساءً"),
+      React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-200 border border-purple-300 dark:border-purple-700" }, "📝 امتحان (بدون ساعة)")
+    ),
+
     // قائمة أسطر المحاضرات المدمجة والواضحة
     isLoadingLectures ? React.createElement(
       "div",

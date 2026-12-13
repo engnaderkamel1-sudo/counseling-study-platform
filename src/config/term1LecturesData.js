@@ -28023,6 +28023,7 @@ window.DEFAULT_TERM1_LECTURES = [
     "title": "الجذور اللاهوتية للمشورة",
     "subject": "علم المشورة (أ)",
     "speaker": "القس يوساب عبد الله",
+    "zoomTimeStr": "Dec 11, 2026 05:45 PM Cairo",
     "notes": "التأصيل اللاهوتي والكنسي للمشورة المسيحية: الإعلان العام والخاص، اللاهوت الكتابي والنظامي والإنساني والكريستولوجي والروح القدس والكنسي والأخرويات.",
     "mediaUrl": "https://youtu.be/Vfijv3fvgV8",
     "youtubeUrl": "https://youtu.be/Vfijv3fvgV8",

@@ -10,14 +10,43 @@ window.LectureRow = function(props) {
   var onEdit = props.onEdit;
   var onDelete = props.onDelete;
 
+  var sched = (utils && utils.getLectureScheduleInfo)
+    ? utils.getLectureScheduleInfo(lec, seq)
+    : { isExam: !!(seq && seq.isExam), dayName: "", dayKey: "other", hasExplicitTime: false, timePeriod: "unscheduled", timeLabel: "" };
+
+  var rowColorClass = isCurrent
+    ? "bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-400 dark:border-emerald-700 border-r-4 border-r-emerald-500"
+    : sched.isExam
+      ? "bg-purple-50/45 dark:bg-purple-950/20 border-purple-200/90 dark:border-purple-800/60 border-r-4 border-r-purple-500 hover:bg-purple-50/80 dark:hover:bg-purple-950/35"
+      : sched.dayKey === "friday"
+        ? "bg-sky-50/45 dark:bg-sky-950/20 border-sky-200/90 dark:border-sky-800/60 border-r-4 border-r-sky-500 hover:bg-sky-50/80 dark:hover:bg-sky-950/35"
+        : sched.dayKey === "saturday"
+          ? "bg-amber-50/45 dark:bg-amber-950/20 border-amber-200/90 dark:border-amber-800/60 border-r-4 border-r-amber-500 hover:bg-amber-50/80 dark:hover:bg-amber-950/35"
+          : "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700";
+
+  var dayBadgeClass = sched.dayKey === "friday"
+    ? "bg-sky-100 text-sky-800 dark:bg-sky-900/70 dark:text-sky-200 border-sky-300 dark:border-sky-700"
+    : sched.dayKey === "saturday"
+      ? "bg-amber-100 text-amber-900 dark:bg-amber-900/70 dark:text-amber-200 border-amber-300 dark:border-amber-700"
+      : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+
+  var timeBadgeClass = sched.timePeriod === "morning"
+    ? "bg-orange-100 text-orange-900 dark:bg-orange-900/65 dark:text-orange-200 border-orange-300 dark:border-orange-700"
+    : sched.timePeriod === "evening"
+      ? "bg-violet-100 text-violet-900 dark:bg-violet-900/65 dark:text-violet-200 border-violet-300 dark:border-violet-700"
+      : "bg-slate-100 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400 border-slate-200 dark:border-slate-700";
+
+  var dateBadgeClass = sched.dayKey === "friday"
+    ? "bg-sky-100/70 dark:bg-sky-950/50 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800"
+    : sched.dayKey === "saturday"
+      ? "bg-amber-100/70 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-200 dark:border-amber-800"
+      : "bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-slate-200/50 dark:border-slate-700/50";
+
   return React.createElement(
     "div",
     {
       onClick: function() { if (onSelect) onSelect(lec); },
-      className: "group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs " +
-        (isCurrent
-          ? "bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800"
-          : "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-700")
+      className: "group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl border transition-all cursor-pointer shadow-2xs hover:shadow-xs " + rowColorClass
     },
     // قسم اليمين: الترتيب + التاريخ + العنوان والمادة والمحاضر
     React.createElement(
@@ -40,7 +69,7 @@ window.LectureRow = function(props) {
         React.createElement("span", { className: "text-xs font-black" }, props.isCompleted ? "✓" : "")
       ),
       // الشارة
-      seq.isExam ? React.createElement(
+      sched.isExam ? React.createElement(
         "span",
         { className: "px-2.5 py-1 rounded-xl text-xs font-black bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300 border border-purple-200 dark:border-purple-800 shrink-0 shadow-2xs flex items-center gap-1" },
         "📝 امتحان"
@@ -52,10 +81,10 @@ window.LectureRow = function(props) {
       // تاريخ المحاضرة
       React.createElement(
         "span",
-        { className: "text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 hidden md:inline-block bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-lg border border-slate-200/50 dark:border-slate-700/50" },
+        { className: "text-[11px] font-mono shrink-0 hidden md:inline-block px-2 py-0.5 rounded-lg border " + dateBadgeClass },
         lec.date || "قريباً"
       ),
-      // العنوان والمحاضر
+      // العنوان والمحاضر واليوم والساعة
       React.createElement(
         "div",
         { className: "min-w-0 flex-1" },
@@ -72,9 +101,19 @@ window.LectureRow = function(props) {
         ),
         React.createElement(
           "div",
-          { className: "flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex-wrap" },
-          React.createElement("span", null, lec.speaker),
-          React.createElement("span", { className: "md:hidden" }, "• " + (lec.date || "")),
+          { className: "flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex-wrap" },
+          React.createElement("span", { className: "font-medium" }, lec.speaker),
+          React.createElement("span", { className: "md:hidden font-mono text-slate-500 dark:text-slate-400" }, "• " + (lec.date || "")),
+          sched.dayName && React.createElement(
+            "span",
+            { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-extrabold " + dayBadgeClass },
+            "📅 " + sched.dayName
+          ),
+          (!sched.isExam && sched.timeLabel) && React.createElement(
+            "span",
+            { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-extrabold " + timeBadgeClass },
+            (sched.timePeriod === "morning" ? "☀️ " : (sched.timePeriod === "evening" ? "🌙 " : "🕒 ")) + sched.timeLabel
+          ),
           (lec.lastPosition > 0) && React.createElement("span", { className: "text-[10px] text-emerald-600 dark:text-emerald-400 font-medium" }, "• التوقف: " + utils.formatDuration(lec.lastPosition))
         )
       )

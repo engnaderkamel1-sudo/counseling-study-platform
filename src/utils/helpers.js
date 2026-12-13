@@ -971,55 +971,134 @@ window.APP_UTILS = window.utils = {
     }
     if (!year || isNaN(year)) return null;
 
-    // تحليل الوقت من حقل الوقت أولاً بشكل مستقل عن الملاحظات لمنع تداخل الأوقات
-    var extractTimeFromSegment = function(seg) {
-      var textToScan = window.APP_UTILS.normalizeArabicDigits(String(seg || "")).trim();
-      if (!textToScan) return null;
+  // استخراج الساعة والدقيقة من نص وقت (مثل 5:45 PM أو 11:45 صباحاً أو من 6 إلى 9 مساءً)
+  extractClockTime: function(seg) {
+    var textToScan = window.APP_UTILS.normalizeArabicDigits(String(seg || "")).trim();
+    if (!textToScan) return null;
 
-      var rawH = null, rawM = 0, suffix = "";
-      var tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
-      if (tMatch) {
-        rawH = parseInt(tMatch[1], 10);
-        rawM = parseInt(tMatch[2], 10);
-        suffix = (tMatch[3] || "").toLowerCase();
+    var rawH = null, rawM = 0, suffix = "";
+    var tMatch = textToScan.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+    if (tMatch) {
+      rawH = parseInt(tMatch[1], 10);
+      rawM = parseInt(tMatch[2], 10);
+      suffix = (tMatch[3] || "").toLowerCase();
+    } else {
+      var tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
+      if (tMatch2) {
+        rawH = parseInt(tMatch2[1], 10);
+        suffix = (tMatch2[2] || "").toLowerCase();
       } else {
-        var tMatch2 = textToScan.match(/(?:الساعة|توقيت|موعد|من)\s*(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)?/i);
-        if (tMatch2) {
-          rawH = parseInt(tMatch2[1], 10);
-          suffix = (tMatch2[2] || "").toLowerCase();
-        } else {
-          var tMatch3 = textToScan.match(/(?:^|\s)(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)(?=$|[\s.,،\-)])/i);
-          if (tMatch3) {
-            rawH = parseInt(tMatch3[1], 10);
-            suffix = (tMatch3[2] || "").toLowerCase();
-          }
+        var tMatch3 = textToScan.match(/(?:^|\s)(\d{1,2})\s*(am|pm|صباحاً|صباحا|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|ص|م)(?=$|[\s.,،\-)])/i);
+        if (tMatch3) {
+          rawH = parseInt(tMatch3[1], 10);
+          suffix = (tMatch3[2] || "").toLowerCase();
         }
       }
+    }
 
-      if (rawH === null || rawH < 0 || rawH > 23) return null;
+    if (rawH === null || rawH < 0 || rawH > 23) return null;
 
-      var segPm = /(?:مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|عصر|\bpm\b|(?:^|[\s\d:.])م(?=$|[\s.,،\-)]))/i.test(textToScan);
-      var segAm = /(?:صباحاً|صباحا|صباح|\bam\b|(?:^|[\s\d:.])ص(?=$|[\s.,،\-)]))/i.test(textToScan);
+    var segPm = /(?:مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|عصر|\bpm\b|(?:^|[\s\d:.])م(?=$|[\s.,،\-)]))/i.test(textToScan);
+    var segAm = /(?:صباحاً|صباحا|صباح|\bam\b|(?:^|[\s\d:.])ص(?=$|[\s.,،\-)]))/i.test(textToScan);
 
-      if (suffix) {
-        if (/^(?:pm|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|م)$/i.test(suffix)) {
-          segPm = true;
-          segAm = false;
-        } else if (/^(?:am|صباحاً|صباحا|ص)$/i.test(suffix)) {
-          segAm = true;
-          segPm = false;
+    if (suffix) {
+      if (/^(?:pm|مساءً|مساءا|مساء|ظهراً|ظهرا|ظهر|عصراً|عصرا|م)$/i.test(suffix)) {
+        segPm = true;
+        segAm = false;
+      } else if (/^(?:am|صباحاً|صباحا|ص)$/i.test(suffix)) {
+        segAm = true;
+        segPm = false;
+      }
+    }
+
+    var h = rawH;
+    if (h < 12 && segPm) h += 12;
+    else if (h === 12 && segAm) h = 0;
+    else if (h < 12 && !segAm && !segPm && h >= 4 && h <= 8) h += 12;
+
+    return { hours: h, mins: rawM };
+  },
+
+  // تحليل معلومات عرض اليوم والساعة والتمييز اللوني لبطاقة المحاضرة في الجدول
+  getLectureScheduleInfo: function(lecture, seq) {
+    var lec = lecture || {};
+    var isExam = !!((seq && seq.isExam) || lec.isExam || lec.itemType === "exam" ||
+      (lec.title && String(lec.title).indexOf("امتحان") !== -1) ||
+      (lec.subject && String(lec.subject).indexOf("امتحان") !== -1));
+
+    var arDays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    var dayIndex = -1;
+    var dayName = "";
+    var dayKey = "other";
+
+    if (lec.date) {
+      var normDate = window.APP_UTILS.normalizeArabicDigits(String(lec.date).trim());
+      var p = normDate.split(/[-/]/);
+      if (p.length === 3) {
+        var y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1, d = parseInt(p[2], 10);
+        if (p[0].length !== 4 && p[2].length === 4) {
+          d = parseInt(p[0], 10);
+          y = parseInt(p[2], 10);
+        }
+        var dtObj = new Date(y, m, d, 12, 0, 0);
+        if (!isNaN(dtObj.getTime())) {
+          dayIndex = dtObj.getDay();
+          dayName = arDays[dayIndex] || "";
+          if (dayIndex === 5) dayKey = "friday";
+          else if (dayIndex === 6) dayKey = "saturday";
         }
       }
+    }
 
-      var h = rawH;
-      if (h < 12 && segPm) h += 12;
-      else if (h === 12 && segAm) h = 0;
-      else if (h < 12 && !segAm && !segPm && h >= 4 && h <= 8) h += 12;
+    if (isExam) {
+      return {
+        isExam: true,
+        dayIndex: dayIndex,
+        dayName: dayName,
+        dayKey: dayKey,
+        hasExplicitTime: false,
+        timePeriod: "none",
+        timeLabel: ""
+      };
+    }
 
-      return { hours: h, mins: rawM };
+    var explicitTime = window.APP_UTILS.extractClockTime(lec.zoomTimeStr || lec.startTime) ||
+      window.APP_UTILS.extractClockTime(lec.notes);
+
+    if (!explicitTime) {
+      return {
+        isExam: false,
+        dayIndex: dayIndex,
+        dayName: dayName,
+        dayKey: dayKey,
+        hasExplicitTime: false,
+        timePeriod: "unscheduled",
+        timeLabel: "الساعة لم تُحدد بعد"
+      };
+    }
+
+    var h = explicitTime.hours;
+    var mins = explicitTime.mins;
+    var dispH = h % 12 || 12;
+    var periodWord = h === 12 ? "ظهراً" : (h >= 12 ? "مساءً" : "صباحاً");
+    var timeLabel = (dispH < 10 ? "0" + dispH : dispH) + ":" + (mins < 10 ? "0" + mins : mins) + " " + periodWord;
+    var timePeriod = h < 15 ? "morning" : "evening";
+
+    return {
+      isExam: false,
+      dayIndex: dayIndex,
+      dayName: dayName,
+      dayKey: dayKey,
+      hasExplicitTime: true,
+      hours: h,
+      mins: mins,
+      timePeriod: timePeriod,
+      timeLabel: timeLabel
     };
+  },
 
-    var parsedTime = extractTimeFromSegment(timeStr) || extractTimeFromSegment(notesStr);
+  // تحليل الوقت من حقل الوقت أولاً بشكل مستقل عن الملاحظات لمنع تداخل الأوقات
+    var parsedTime = window.APP_UTILS.extractClockTime(timeStr) || window.APP_UTILS.extractClockTime(notesStr);
     var hours = parsedTime ? parsedTime.hours : 18;
     var mins = parsedTime ? parsedTime.mins : 0;
 

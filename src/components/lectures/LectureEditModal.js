@@ -241,6 +241,54 @@ window.LectureEditModal = function(props) {
               })
             )
           ),
+          // تحديد ساعة المحاضرة سريعاً لعرضها في الجدول (مع ترك الامتحانات بدون ساعة)
+          !(editingLecture.isExam || editingLecture.itemType === "exam") && React.createElement(
+            "div",
+            { className: "p-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-700/80 space-y-2" },
+            React.createElement(
+              "div",
+              { className: "flex items-center justify-between flex-wrap gap-2" },
+              React.createElement("label", { className: "text-xs font-bold text-slate-700 dark:text-slate-300" }, "🕒 ساعة بدء المحاضرة في الجدول"),
+              React.createElement(
+                "div",
+                { className: "flex items-center flex-wrap gap-1.5" },
+                [
+                  { label: "☀️ 11:45 ص", val: "11:45 AM" },
+                  { label: "☀️ 12:00 ظهراً", val: "12:00 PM" },
+                  { label: "🌙 05:45 م", val: "05:45 PM" },
+                  { label: "🌙 06:00 م", val: "06:00 PM" },
+                  { label: "مسح الوقت", val: "" }
+                ].map(function(preset) {
+                  var active = (editingLecture.zoomTimeStr || "").trim() === preset.val;
+                  return React.createElement(
+                    "button",
+                    {
+                      key: preset.label,
+                      type: "button",
+                      onClick: function() {
+                        setEditingLecture(function(prev) { return Object.assign({}, prev, { zoomTimeStr: preset.val }); });
+                      },
+                      className: "px-2 py-1 rounded-lg text-[11px] font-bold border transition-all " +
+                        (active
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
+                          : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700")
+                    },
+                    preset.label
+                  );
+                })
+              )
+            ),
+            React.createElement("input", {
+              type: "text",
+              value: editingLecture.zoomTimeStr || "",
+              onChange: function(e) {
+                var val = e.target.value;
+                setEditingLecture(function(prev) { return Object.assign({}, prev, { zoomTimeStr: val }); });
+              },
+              placeholder: "مثال: 11:45 AM أو 05:45 PM أو 06:00 PM",
+              className: "w-full px-3 py-1.5 rounded-lg border bg-slate-50 dark:bg-slate-800 text-xs font-mono"
+            })
+          ),
           React.createElement(
             "div",
             { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" },
