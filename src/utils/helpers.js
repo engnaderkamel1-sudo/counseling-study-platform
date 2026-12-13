@@ -931,46 +931,6 @@ window.APP_UTILS = window.utils = {
     return now;
   },
 
-  // استخراج وتحديد التوقيت الدقيق للمحاضرة وتاريخها بدقة تدعم العربية والتوقيت الصباحي والمسائي
-  parseLectureDateTime: function(dateStr, timeStr, notesStr) {
-    if (!dateStr) return null;
-    var normDate = window.APP_UTILS.normalizeArabicDigits(String(dateStr).trim());
-    var p = normDate.split(/[-/]/);
-    var year = 0, month = 0, day = 0;
-    if (p.length === 3) {
-      if (p[0].length === 4) {
-        year = parseInt(p[0], 10);
-        month = parseInt(p[1], 10) - 1;
-        day = parseInt(p[2], 10);
-      } else if (p[2].length === 4) {
-        day = parseInt(p[0], 10);
-        month = parseInt(p[1], 10) - 1;
-        year = parseInt(p[2], 10);
-      }
-    }
-
-    // فحص ذكي: الأولوية لتاريخ نص موعد زووم الصريح، ثم الملاحظات
-    var engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-    var extractExplicitDate = function(txt) {
-      var s = String(txt || "").toLowerCase();
-      var m1 = s.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
-      if (m1 && m1[1] && m1[2] && m1[3]) {
-        return { year: parseInt(m1[3], 10), month: engMonths[m1[1].slice(0, 3)], day: parseInt(m1[2], 10) };
-      }
-      var m2 = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-      if (m2 && m2[1] && m2[2] && m2[3]) {
-        return { year: parseInt(m2[1], 10), month: parseInt(m2[2], 10) - 1, day: parseInt(m2[3], 10) };
-      }
-      return null;
-    };
-    var explicitDate = extractExplicitDate(timeStr) || extractExplicitDate(notesStr);
-    if (explicitDate) {
-      year = explicitDate.year;
-      month = explicitDate.month;
-      day = explicitDate.day;
-    }
-    if (!year || isNaN(year)) return null;
-
   // استخراج الساعة والدقيقة من نص وقت (مثل 5:45 PM أو 11:45 صباحاً أو من 6 إلى 9 مساءً)
   extractClockTime: function(seg) {
     var textToScan = window.APP_UTILS.normalizeArabicDigits(String(seg || "")).trim();
@@ -1097,7 +1057,47 @@ window.APP_UTILS = window.utils = {
     };
   },
 
-  // تحليل الوقت من حقل الوقت أولاً بشكل مستقل عن الملاحظات لمنع تداخل الأوقات
+  // استخراج وتحديد التوقيت الدقيق للمحاضرة وتاريخها بدقة تدعم العربية والتوقيت الصباحي والمسائي
+  parseLectureDateTime: function(dateStr, timeStr, notesStr) {
+    if (!dateStr) return null;
+    var normDate = window.APP_UTILS.normalizeArabicDigits(String(dateStr).trim());
+    var p = normDate.split(/[-/]/);
+    var year = 0, month = 0, day = 0;
+    if (p.length === 3) {
+      if (p[0].length === 4) {
+        year = parseInt(p[0], 10);
+        month = parseInt(p[1], 10) - 1;
+        day = parseInt(p[2], 10);
+      } else if (p[2].length === 4) {
+        day = parseInt(p[0], 10);
+        month = parseInt(p[1], 10) - 1;
+        year = parseInt(p[2], 10);
+      }
+    }
+
+    // فحص ذكي: الأولوية لتاريخ نص موعد زووم الصريح، ثم الملاحظات
+    var engMonths = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    var extractExplicitDate = function(txt) {
+      var s = String(txt || "").toLowerCase();
+      var m1 = s.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2}),?\s*(\d{4})/);
+      if (m1 && m1[1] && m1[2] && m1[3]) {
+        return { year: parseInt(m1[3], 10), month: engMonths[m1[1].slice(0, 3)], day: parseInt(m1[2], 10) };
+      }
+      var m2 = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+      if (m2 && m2[1] && m2[2] && m2[3]) {
+        return { year: parseInt(m2[1], 10), month: parseInt(m2[2], 10) - 1, day: parseInt(m2[3], 10) };
+      }
+      return null;
+    };
+    var explicitDate = extractExplicitDate(timeStr) || extractExplicitDate(notesStr);
+    if (explicitDate) {
+      year = explicitDate.year;
+      month = explicitDate.month;
+      day = explicitDate.day;
+    }
+    if (!year || isNaN(year)) return null;
+
+    // تحليل الوقت من حقل الوقت أولاً بشكل مستقل عن الملاحظات لمنع تداخل الأوقات
     var parsedTime = window.APP_UTILS.extractClockTime(timeStr) || window.APP_UTILS.extractClockTime(notesStr);
     var hours = parsedTime ? parsedTime.hours : 18;
     var mins = parsedTime ? parsedTime.mins : 0;
