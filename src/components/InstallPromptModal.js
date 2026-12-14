@@ -79,7 +79,7 @@ window.InstallPromptModal = function(props) {
       "1. انسخ رابط المنصة وافتحه داخل متصفح سفاري (Safari) وليس من داخل واتساب أو كروم:\n" +
       shareUrl + "\n\n" +
       "2. في أسفل متصفح سفاري، اضغط على زر المشاركة (مربع يخرج منه سهم للأعلى). وإذا لم تجده ظاهراً مباشرة، اضغط على زر الثلاثة خطوط (≡) أو النقاط الثلاث داخل شريط العنوان لتجده بداخلها.\n\n" +
-      "3. عند فتح قائمة المشاركة، اضغط على زر «عرض المزيد» (⌄) أو اسحب القائمة كلها للأعلى، ثم اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).\n\n" +
+      "3. عند فتح قائمة المشاركة، اضغط على زر «عرض المزيد» (⌄) أو اسحب القائمة كلها للأعلى، ثم اختر «إضافة إلى الصفحة الرئيسية» (Add to Home Screen).\n\n" +
       "4. اضغط «إضافة» (Add) في أعلى الشاشة.\n\n" +
       "5. مهم جداً: أغلق المتصفح وافتح التطبيق من الأيقونة الجديدة على شاشة الآيفون، ثم اضغط تفعيل الإشعارات.";
     copyTextValue(guideText, function() {
@@ -194,19 +194,12 @@ window.InstallPromptModal = function(props) {
 
   var iosStep2Illustration = React.createElement(
     "div",
-    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-2.5 space-y-2 text-slate-300 select-none" },
-    React.createElement(
-      "div",
-      { className: "rounded-lg bg-slate-800/80 px-2.5 py-1 flex items-center justify-between text-xs text-amber-200 border border-slate-700" },
-      React.createElement("span", null, "⌄ عرض المزيد"),
-      React.createElement("span", { className: "text-slate-400" }, "أو اسحب للأعلى ↑")
-    ),
-    React.createElement(
-      "div",
-      { className: "rounded-xl bg-amber-500/20 border-2 border-amber-400 px-3 py-2 flex items-center justify-between gap-2" },
-      React.createElement("span", { className: "text-xs font-bold text-amber-100" }, "إضافة إلى الشاشة الرئيسية"),
-      React.createElement("span", { className: "w-6 h-6 rounded-md border-2 border-amber-300 text-amber-300 flex items-center justify-center font-extrabold text-sm shrink-0" }, "+")
-    )
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl overflow-hidden border-2 border-emerald-400/80 shadow-md bg-white select-none" },
+    React.createElement("img", {
+      src: "ios-add-home-step.jpg",
+      alt: "صورة توضيحية لاختيار إضافة إلى الصفحة الرئيسية على الآيفون",
+      className: "w-full h-auto block object-cover"
+    })
   );
 
   var iosStep3Illustration = React.createElement(
@@ -512,8 +505,8 @@ window.InstallPromptModal = function(props) {
           ),
           renderStepCard(
             3, false,
-            "اضغط «عرض المزيد» ثم اختر «إضافة إلى الشاشة الرئيسية»",
-            "في أسفل قائمة المشاركة يوجد زر باسم «عرض المزيد» (⌄) بجانب «نسخ»؛ اضغط عليه أو اسحب القائمة كلها للأعلى حتى يظهر لك خيار «إضافة إلى الشاشة الرئيسية» بجانب علامة (+) داخل مربع.",
+            "اضغط «عرض المزيد» ثم اختر «إضافة إلى الصفحة الرئيسية»",
+            "في أسفل قائمة المشاركة اضغط على زر «عرض المزيد» (⌄) بجانب «نسخ»، ثم اختر «إضافة إلى الصفحة الرئيسية» (بجانب علامة + داخل مربع كما في الصورة).",
             ["View More", "Add to Home Screen"],
             iosStep2Illustration
           ),
