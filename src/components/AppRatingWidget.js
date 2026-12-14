@@ -50,12 +50,20 @@ window.AppRatingWidget = function(props) {
     "المذكرات وجدول المذاكرة"
   ];
 
+  var FACE_OPTIONS = [
+    { value: 1, face: "😢", label: "حزين جداً — غير راضٍ أبداً", tone: "rose" },
+    { value: 2, face: "😕", label: "غير راضٍ — يحتاج تحسين", tone: "rose" },
+    { value: 3, face: "😐", label: "عادي — جيد بملاحظات", tone: "amber" },
+    { value: 4, face: "😊", label: "جيد جداً وأعجبني", tone: "emerald" },
+    { value: 5, face: "🤩", label: "ممتاز وسعيد جداً!", tone: "emerald" }
+  ];
+
   var STAR_LABELS = {
-    1: "غير راضٍ أبداً",
-    2: "يحتاج لتحسين كبير",
-    3: "جيد لكن به ملاحظات",
-    4: "جيد جداً وأعجبني",
-    5: "ممتاز ورائع!"
+    1: "حزين جداً — غير راضٍ أبداً",
+    2: "غير راضٍ — يحتاج لتحسين",
+    3: "عادي — جيد بملاحظات",
+    4: "سعيد — جيد جداً وأعجبني",
+    5: "سعيد جداً — ممتاز ورائع!"
   };
 
   var detectDeviceLabel = function() {
@@ -74,11 +82,13 @@ window.AppRatingWidget = function(props) {
   };
 
   var handleSelectStars = function(count) {
+    var prevWasPos = stars >= 4;
+    var nextIsPos = count >= 4;
+    if (stars === 0 || prevWasPos !== nextIsPos) {
+      setSelectedParts([]);
+    }
     setStars(count);
-    setSelectedParts([]);
-    setComment("");
     setErrorMsg("");
-    setStep(2);
   };
 
   var handleSubmit = async function() {
@@ -190,10 +200,10 @@ window.AppRatingWidget = function(props) {
       className: containerClass
     },
 
-    // الخطوة الأولى: اختيار النجوم
-    step === 1 && React.createElement(
+    // واجهة التقييم الموحدة: الوجوه المرقمة تظل ظاهرة دائماً حتى الإرسال
+    step !== 3 && React.createElement(
       "div",
-      { className: "space-y-2.5" },
+      { className: "space-y-3" },
       React.createElement(
         "div",
         { className: "flex items-start justify-between gap-2" },
@@ -201,11 +211,11 @@ window.AppRatingWidget = function(props) {
           "div",
           null,
           React.createElement("h4", { className: (isPageMode ? "text-lg " : "text-sm ") + "font-extrabold text-slate-900 dark:text-white leading-snug" }, isReRating ? "تحديث تقييمك للمنصة" : (isPageMode ? "تقييم المنصة" : "رأيك يهمنا جداً")),
-          React.createElement("p", { className: (isPageMode ? "text-xs " : "text-[11.5px] ") + "text-slate-500 dark:text-slate-400 mt-0.5" }, isReRating ? "هل تغيرت تجربتك بعد التحديثات؟ شاركنا رأيك الجديد" : "ساعدنا نطوّر المنصة لك ولزملائك في 10 ثوانٍ"),
+          React.createElement("p", { className: (isPageMode ? "text-xs " : "text-[11.5px] ") + "text-slate-500 dark:text-slate-400 mt-0.5" }, isReRating ? "هل تغيرت تجربتك بعد التحديثات؟ شاركنا رأيك الجديد" : "اختر الوجه المعبر عن تجربتك من 1 إلى 5"),
           (isPageMode && currentUser && currentUser.appRatingStars) ? React.createElement(
             "span",
             { className: "inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" },
-            "تقييمك المسجل سابقاً: " + currentUser.appRatingStars + " ★"
+            "تقييمك المسجل سابقاً: " + currentUser.appRatingStars + " من 5"
           ) : null
         ),
         !isPageMode && React.createElement(
@@ -220,38 +230,59 @@ window.AppRatingWidget = function(props) {
         )
       ),
 
+      // صف الوجوه التعبيرية الخمسة مع الأرقام أسفل كل وجه (من حزين جداً 1 إلى سعيد جداً 5)
       React.createElement(
         "div",
-        { className: "flex items-center justify-center gap-2 pt-1" },
-        [1, 2, 3, 4, 5].map(function(s) {
-          var isLit = activeDisplayStars >= s;
+        { className: "grid grid-cols-5 gap-1.5 pt-1" },
+        FACE_OPTIONS.map(function(opt) {
+          var isSelected = stars === opt.value;
+          var isHovered = hoverStars === opt.value;
+          var toneSelected = opt.tone === "emerald"
+            ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-500/30 scale-105 shadow-sm"
+            : (opt.tone === "amber"
+                ? "bg-amber-50 dark:bg-amber-950/60 border-amber-500 text-amber-700 dark:text-amber-300 ring-2 ring-amber-500/30 scale-105 shadow-sm"
+                : "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-700 dark:text-rose-300 ring-2 ring-rose-500/30 scale-105 shadow-sm");
+          var idleCls = isHovered
+            ? "bg-slate-100 dark:bg-slate-800 border-slate-400 dark:border-slate-500 text-slate-800 dark:text-white scale-105"
+            : (stars > 0
+                ? "bg-slate-50/70 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/70 text-slate-400 opacity-70 hover:opacity-100"
+                : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-400");
+
           return React.createElement(
             "button",
             {
-              key: s,
+              key: opt.value,
               type: "button",
-              onMouseEnter: function() { setHoverStars(s); },
+              onMouseEnter: function() { setHoverStars(opt.value); },
               onMouseLeave: function() { setHoverStars(0); },
-              onClick: function() { handleSelectStars(s); },
-              className: "w-11 h-11 rounded-xl border text-xl flex items-center justify-center transition-all cursor-pointer active:scale-95 " +
-                (isLit
-                  ? "bg-amber-50 dark:bg-amber-500/20 border-amber-400 dark:border-amber-500 text-amber-500 scale-105 shadow-xs"
-                  : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:border-amber-300")
+              onClick: function() { handleSelectStars(opt.value); },
+              className: "flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-all cursor-pointer active:scale-95 " + (isSelected ? toneSelected : idleCls)
             },
-            "★"
+            React.createElement("span", { className: "text-2xl leading-none" }, opt.face),
+            React.createElement("span", { className: "text-[11px] font-black mt-1 leading-none" }, opt.value)
           );
         })
       ),
 
       React.createElement(
         "div",
-        { className: "text-center text-xs font-bold text-amber-600 dark:text-amber-400 min-h-[18px]" },
-        STAR_LABELS[activeDisplayStars] || "اختر من نجمة إلى خمس نجوم"
+        {
+          className: "text-center text-xs font-bold min-h-[18px] " +
+            (activeDisplayStars >= 4
+              ? "text-emerald-600 dark:text-emerald-400"
+              : (activeDisplayStars === 3
+                  ? "text-amber-600 dark:text-amber-400"
+                  : (activeDisplayStars > 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-400")))
+        },
+        activeDisplayStars > 0
+          ? (activeDisplayStars + " من 5 — " + STAR_LABELS[activeDisplayStars])
+          : "اضغط على الوجه المناسب لتقييمك"
       ),
 
-      React.createElement(
+      // قبل اختيار أي وجه: شريط التأجيل الهادئ
+      stars === 0 && React.createElement(
         "div",
-        { className: "flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800" },
+        { className: "flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800" },
         !isPageMode ? React.createElement(
           "button",
           {
@@ -262,133 +293,96 @@ window.AppRatingWidget = function(props) {
           "ربما لاحقاً"
         ) : React.createElement("span", null),
         React.createElement("span", { className: "text-[10.5px] text-slate-400" }, "تقييم خاص بالإدارة فقط")
-      )
-    ),
+      ),
 
-    // الخطوة الثانية: اختيار الأجزاء وكتابة الملاحظة
-    step === 2 && React.createElement(
-      "div",
-      { className: "space-y-2.5" },
-      React.createElement(
+      // بعد اختيار الوجه: يظهر اختيار الأجزاء وخانة الكتابة أسفل الوجوه مباشرة دون إخفائها
+      stars > 0 && React.createElement(
         "div",
-        { className: "flex items-center justify-between gap-2" },
-        React.createElement(
-          "span",
-          {
-            className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold " +
-              (isPositive
-                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                : "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800")
-          },
-          "تقييمك: " + stars + " ★"
-        ),
+        { className: "space-y-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 animate-fade-in" },
         React.createElement(
           "div",
-          { className: "flex items-center gap-2" },
-          React.createElement(
-            "button",
-            {
-              type: "button",
-              onClick: function() { setStep(1); setErrorMsg(""); },
-              className: "text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
-            },
-            "تعديل النجوم"
-          ),
+          { className: "text-[13px] font-extrabold text-slate-900 dark:text-white" },
+          isPositive ? "ما أكثر شيء أعجبك في المنصة؟" : "ما أكثر شيء لم يعجبك أو أزعجك؟"
+        ),
+
+        React.createElement(
+          "div",
+          { className: "flex flex-wrap gap-1.5" },
+          (isPositive ? POSITIVE_PARTS : NEGATIVE_PARTS).map(function(part) {
+            var isSelected = selectedParts.indexOf(part) !== -1;
+            var activeCls = isPositive
+              ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300"
+              : "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-700 dark:text-rose-300";
+            var idleCls = "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300";
+            return React.createElement(
+              "button",
+              {
+                key: part,
+                type: "button",
+                onClick: function() { togglePart(part); },
+                className: "px-2.5 py-1 rounded-full border text-[11.5px] font-bold transition-all cursor-pointer " + (isSelected ? activeCls : idleCls)
+              },
+              part
+            );
+          })
+        ),
+
+        React.createElement("textarea", {
+          rows: 2,
+          value: comment,
+          onChange: function(e) { setComment(e.target.value); setErrorMsg(""); },
+          placeholder: isPositive
+            ? "ما الحاجات التي تتمنى تطويرها أو إضافتها مستقبلاً؟ (اختياري)"
+            : "أخبرنا باختصار ما الذي لم يعجبك لنتمكن من إصلاحه فوراً...",
+          className: "w-full rounded-xl border p-2.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 " +
+            (!isPositive && trimmedLen < 10
+              ? "border-amber-400 dark:border-amber-500 focus:ring-amber-400/40"
+              : "border-slate-200 dark:border-slate-700 focus:ring-emerald-500/40")
+        }),
+
+        React.createElement(
+          "div",
+          { className: "flex items-center justify-between text-[11px]" },
+          isPositive
+            ? React.createElement("span", { className: "text-slate-400" }, "الكتابة اختيارية تماماً")
+            : (trimmedLen < 10
+                ? React.createElement("span", { className: "text-amber-600 dark:text-amber-400 font-bold" }, "مطلوب توضيح السبب (10 أحرف على الأقل)")
+                : React.createElement("span", { className: "text-emerald-600 dark:text-emerald-400 font-bold" }, "شكراً لتوضيحك، يمكنك الإرسال الآن")),
+          !isPositive && React.createElement(
+            "span",
+            { className: trimmedLen < 10 ? "text-amber-600 dark:text-amber-400 font-bold" : "text-slate-400" },
+            trimmedLen < 10 ? (trimmedLen + " / 10") : (trimmedLen + " حرف")
+          )
+        ),
+
+        errorMsg && React.createElement(
+          "div",
+          { className: "text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg px-2.5 py-1.5" },
+          errorMsg
+        ),
+
+        React.createElement(
+          "div",
+          { className: "flex items-center justify-between gap-2 pt-1" },
           !isPageMode && React.createElement(
             "button",
             {
               type: "button",
               onClick: function() { if (onDismiss) onDismiss(false); },
-              className: "w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center text-xs font-bold cursor-pointer"
+              className: "text-[11.5px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1 cursor-pointer"
             },
-            "✕"
-          )
-        )
-      ),
-
-      React.createElement(
-        "div",
-        { className: "text-[13px] font-extrabold text-slate-900 dark:text-white" },
-        isPositive ? "ما أكثر شيء أعجبك في المنصة؟" : "ما أكثر شيء لم يعجبك أو أزعجك؟"
-      ),
-
-      React.createElement(
-        "div",
-        { className: "flex flex-wrap gap-1.5" },
-        (isPositive ? POSITIVE_PARTS : NEGATIVE_PARTS).map(function(part) {
-          var isSelected = selectedParts.indexOf(part) !== -1;
-          var activeCls = isPositive
-            ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-700 dark:text-emerald-300"
-            : "bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-700 dark:text-rose-300";
-          var idleCls = "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300";
-          return React.createElement(
+            "إلغاء"
+          ),
+          React.createElement(
             "button",
             {
-              key: part,
               type: "button",
-              onClick: function() { togglePart(part); },
-              className: "px-2.5 py-1 rounded-full border text-[11.5px] font-bold transition-all cursor-pointer " + (isSelected ? activeCls : idleCls)
+              disabled: !canSubmit,
+              onClick: handleSubmit,
+              className: "flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
             },
-            part
-          );
-        })
-      ),
-
-      React.createElement("textarea", {
-        rows: 2,
-        value: comment,
-        onChange: function(e) { setComment(e.target.value); setErrorMsg(""); },
-        placeholder: isPositive
-          ? "ما الحاجات التي تتمنى تطويرها أو إضافتها مستقبلاً؟ (اختياري)"
-          : "أخبرنا باختصار ما الذي لم يعجبك لنتمكن من إصلاحه فوراً...",
-        className: "w-full rounded-xl border p-2.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 " +
-          (!isPositive && trimmedLen < 10
-            ? "border-amber-400 dark:border-amber-500 focus:ring-amber-400/40"
-            : "border-slate-200 dark:border-slate-700 focus:ring-emerald-500/40")
-      }),
-
-      React.createElement(
-        "div",
-        { className: "flex items-center justify-between text-[11px]" },
-        isPositive
-          ? React.createElement("span", { className: "text-slate-400" }, "الكتابة اختيارية تماماً")
-          : (trimmedLen < 10
-              ? React.createElement("span", { className: "text-amber-600 dark:text-amber-400 font-bold" }, "مطلوب توضيح السبب (10 أحرف على الأقل)")
-              : React.createElement("span", { className: "text-emerald-600 dark:text-emerald-400 font-bold" }, "شكراً لتوضيحك، يمكنك الإرسال الآن")),
-        !isPositive && React.createElement(
-          "span",
-          { className: trimmedLen < 10 ? "text-amber-600 dark:text-amber-400 font-bold" : "text-slate-400" },
-          trimmedLen < 10 ? (trimmedLen + " / 10") : (trimmedLen + " حرف")
-        )
-      ),
-
-      errorMsg && React.createElement(
-        "div",
-        { className: "text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg px-2.5 py-1.5" },
-        errorMsg
-      ),
-
-      React.createElement(
-        "div",
-        { className: "flex items-center justify-between gap-2 pt-1" },
-        !isPageMode && React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: function() { if (onDismiss) onDismiss(false); },
-            className: "text-[11.5px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-2 py-1 cursor-pointer"
-          },
-          "إلغاء"
-        ),
-        React.createElement(
-          "button",
-          {
-            type: "button",
-            disabled: !canSubmit,
-            onClick: handleSubmit,
-            className: "flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
-          },
-          isSubmitting ? "جاري الإرسال..." : "إرسال التقييم"
+            isSubmitting ? "جاري الإرسال..." : "إرسال التقييم"
+          )
         )
       )
     ),
