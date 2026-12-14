@@ -289,6 +289,13 @@ function App() {
   var [isAccountModalOpen, setIsAccountModalOpen] = React.useState(false);
   var [accountModalInitialEdit, setAccountModalInitialEdit] = React.useState(false);
   var [isPhoneBannerDismissed, setIsPhoneBannerDismissed] = React.useState(false);
+  var isIOSDevice = React.useMemo(function() {
+    try {
+      var ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+      return (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) ||
+        (/Macintosh/.test(ua) && typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1);
+    } catch (e) { return false; }
+  }, []);
   var [isInstallPromptOpen, setIsInstallPromptOpen] = React.useState(false);
   var [deferredPrompt, setDeferredPrompt] = React.useState(null);
   var [isAppInstalled, setIsAppInstalled] = React.useState(function() {
@@ -982,7 +989,7 @@ function App() {
       // تذكير لطيف غير مزعج بتفعيل الإشعارات كل 3 أيام إذا لم يفعّلها الدارس بعد
       var notifRemindTimer = null;
       var permNow = ("Notification" in window) ? Notification.permission : "unsupported";
-      if (permNow !== "granted") {
+      if (permNow !== "granted" && !(isIOSDevice && !isAppInstalled)) {
         try {
           var snoozeRaw = localStorage.getItem("counsel_notif_prompt_snooze_until");
           var snoozeUntil = snoozeRaw ? parseInt(snoozeRaw, 10) : 0;
@@ -1277,6 +1284,7 @@ function App() {
       hasNotificationPermission: hasNotificationPermission,
       onToggleNotification: handleToggleNotification,
       isAppInstalled: isAppInstalled,
+      isAdmin: !!(isRealAdmin && !isPreviewMode),
       onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); },
       onOpenErrorReport: function() { setIsErrorReportOpen(true); },
       onOpenFeatureRequest: function() { setIsFeatureRequestOpen(true); },
@@ -1554,7 +1562,7 @@ function App() {
         })(),
 
         // شريط تفعيل إشعارات المحاضرات وزووم المباشرة (مطابق لمنظومة إعداد خدام)
-        (!hasNotificationPermission && currentUser && !isNotifBannerDismissed) && React.createElement(
+        (!hasNotificationPermission && currentUser && !isNotifBannerDismissed && !(isIOSDevice && !isAppInstalled)) && React.createElement(
           "div",
           {
             className: "bg-gradient-to-r from-emerald-800 via-teal-900 to-slate-900 text-white px-3 sm:px-6 py-2.5 text-xs font-bold flex items-center justify-between shadow-lg border-b border-emerald-500/40 animate-in fade-in"
@@ -1610,8 +1618,8 @@ function App() {
             React.createElement(
               "div",
               { className: "truncate" },
-              React.createElement("span", { className: "font-black text-amber-300" }, "ثبّت تطبيق منصة المشورة: "),
-              React.createElement("span", { className: "text-white/90 hidden xs:inline" }, "وصول سريع بلمسة واحدة وتجربة شاشة كاملة.")
+              React.createElement("span", { className: "font-black text-amber-300" }, isIOSDevice ? "خطوة مهمة للآيفون: " : "ثبّت تطبيق منصة المشورة: "),
+              React.createElement("span", { className: "text-white/90 hidden xs:inline" }, isIOSDevice ? "ثبّت التطبيق من متصفح سفاري أولاً لتعمل الإشعارات." : "وصول سريع بلمسة واحدة وتجربة شاشة كاملة.")
             )
           ),
           React.createElement(
@@ -1624,7 +1632,7 @@ function App() {
                 onClick: handleBannerInstallClick,
                 className: "bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 sm:px-3.5 py-1.5 rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer whitespace-nowrap"
               },
-              "تثبيت الآن 📲"
+              isIOSDevice ? "طريقة التثبيت 📲" : "تثبيت الآن 📲"
             ),
             React.createElement(
               "button",
@@ -1839,6 +1847,7 @@ function App() {
       onClose: function() { setIsInstallPromptOpen(false); },
       deferredPrompt: deferredPrompt,
       isAppInstalled: isAppInstalled,
+      isAdmin: !!(isRealAdmin && !isPreviewMode),
       onClearDeferredPrompt: function() { setDeferredPrompt(null); },
       onInstalled: function() {
         setDeferredPrompt(null);

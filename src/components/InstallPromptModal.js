@@ -6,6 +6,7 @@ window.InstallPromptModal = function(props) {
   var onInstalled = props.onInstalled;
   var onClearDeferredPrompt = props.onClearDeferredPrompt;
   var isAppInstalled = !!props.isAppInstalled;
+  var isAdmin = !!props.isAdmin;
 
   var detectEnvironment = function() {
     var ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
@@ -13,11 +14,13 @@ window.InstallPromptModal = function(props) {
       (/Macintosh/.test(ua) && typeof navigator.maxTouchPoints === "number" && navigator.maxTouchPoints > 1);
     var isAndroid = /Android/i.test(ua);
     var isInAppBrowser = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|Messenger|Line\/|MicroMessenger|wv\)/i.test(ua);
+    var isNonSafariOnIOS = isIOS && (isInAppBrowser || /CriOS|EdgiOS|FxiOS|OPiOS|GSA\/|Twitter/i.test(ua));
     var defaultTab = isIOS ? "ios" : (isAndroid ? "android" : "desktop");
     return {
       isIOS: isIOS,
       isAndroid: isAndroid,
       isInAppBrowser: isInAppBrowser,
+      isNonSafariOnIOS: isNonSafariOnIOS,
       defaultTab: defaultTab
     };
   };
@@ -25,10 +28,12 @@ window.InstallPromptModal = function(props) {
   var env = React.useMemo(detectEnvironment, []);
   var [activeTab, setActiveTab] = React.useState(env.defaultTab);
   var [copiedLink, setCopiedLink] = React.useState(false);
+  var [copiedGuide, setCopiedGuide] = React.useState(false);
 
   React.useEffect(function() {
     if (isOpen) {
       setCopiedLink(false);
+      setCopiedGuide(false);
     }
   }, [isOpen]);
 
@@ -49,19 +54,38 @@ window.InstallPromptModal = function(props) {
     }
   };
 
-  var handleCopyLink = function() {
-    var shareUrl = window.location.origin + window.location.pathname;
-    var finishCopy = function() {
-      setCopiedLink(true);
-      setTimeout(function() { setCopiedLink(false); }, 2500);
-    };
+  var copyTextValue = function(text, onDone) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareUrl).then(finishCopy).catch(function() {
-        fallbackCopy(shareUrl, finishCopy);
+      navigator.clipboard.writeText(text).then(onDone).catch(function() {
+        fallbackCopy(text, onDone);
       });
     } else {
-      fallbackCopy(shareUrl, finishCopy);
+      fallbackCopy(text, onDone);
     }
+  };
+
+  var handleCopyLink = function() {
+    var shareUrl = window.location.origin + window.location.pathname;
+    copyTextValue(shareUrl, function() {
+      setCopiedLink(true);
+      setTimeout(function() { setCopiedLink(false); }, 2500);
+    });
+  };
+
+  var handleCopyIOSGuide = function() {
+    var shareUrl = window.location.origin + window.location.pathname;
+    var guideText =
+      "لتثبيت تطبيق المشورة على الآيفون وتفعيل الإشعارات، اتبع هذه الخطوات بالترتيب:\n\n" +
+      "1. انسخ رابط المنصة وافتحه داخل متصفح سفاري (Safari) وليس من داخل واتساب أو كروم:\n" +
+      shareUrl + "\n\n" +
+      "2. في أسفل متصفح سفاري، اضغط على زر المشاركة (مربع يخرج منه سهم للأعلى). وإذا لم تجده ظاهراً مباشرة، اضغط على زر الثلاثة خطوط (≡) أو النقاط الثلاث داخل شريط العنوان لتجده بداخلها.\n\n" +
+      "3. اسحب القائمة التي ستفتح للأعلى، واختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).\n\n" +
+      "4. اضغط «إضافة» (Add) في أعلى الشاشة.\n\n" +
+      "5. مهم جداً: أغلق المتصفح وافتح التطبيق من الأيقونة الجديدة على شاشة الآيفون، ثم اضغط تفعيل الإشعارات.";
+    copyTextValue(guideText, function() {
+      setCopiedGuide(true);
+      setTimeout(function() { setCopiedGuide(false); }, 3000);
+    });
   };
 
   var fallbackCopy = function(text, done) {
@@ -120,11 +144,33 @@ window.InstallPromptModal = function(props) {
     );
   };
 
+  var iosSafariCompassIllustration = React.createElement(
+    "div",
+    { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-3 flex items-center justify-center gap-3 select-none" },
+    React.createElement(
+      "div",
+      { className: "w-11 h-11 rounded-2xl bg-sky-500/20 border-2 border-sky-400 flex items-center justify-center text-2xl animate-pulse shrink-0" },
+      "🧭"
+    ),
+    React.createElement(
+      "div",
+      { className: "text-right" },
+      React.createElement("div", { className: "text-xs font-extrabold text-sky-200" }, "متصفح سفاري"),
+      React.createElement("div", { className: "text-[11px] text-slate-400", dir: "ltr" }, "Safari")
+    )
+  );
+
   // رسومات توضيحية مبنية بعناصر واجهة حقيقية (بدون نصوص داخل الرسومات لتفادي التداخل)
   var iosStep1Illustration = React.createElement(
     "div",
     { className: "w-full sm:w-52 shrink-0 rounded-2xl bg-slate-900 border border-slate-700 p-3 space-y-2.5 text-slate-300 select-none" },
-    React.createElement("div", { className: "rounded-lg bg-slate-800 px-3 py-1.5 text-center text-xs text-slate-400 border border-slate-700/70" }, "منصة المشورة"),
+    React.createElement(
+      "div",
+      { className: "rounded-xl bg-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 border border-slate-700/70" },
+      React.createElement("span", { className: "text-[11px] text-slate-400" }, "🔄"),
+      React.createElement("span", { className: "text-[11px] text-slate-300 truncate" }, "منصة المشورة"),
+      React.createElement("span", { className: "px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-extrabold" }, "≡")
+    ),
     React.createElement(
       "div",
       { className: "flex items-center justify-between px-2 pt-0.5" },
@@ -298,8 +344,8 @@ window.InstallPromptModal = function(props) {
         React.Fragment,
         null,
 
-        // تنبيه المتصفح الداخلي (واتساب / فيسبوك / تيليجرام)
-        env.isInAppBrowser && React.createElement(
+        // تنبيه المتصفح الداخلي لغير الآيفون (لأن الآيفون له صندوق سفاري الواضح الخاص به)
+        (!env.isIOS && env.isInAppBrowser) && React.createElement(
           "div",
           { className: "rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-4 space-y-3" },
           React.createElement(
@@ -386,25 +432,91 @@ window.InstallPromptModal = function(props) {
         activeTab === "ios" && React.createElement(
           "div",
           { className: "space-y-3" },
-          React.createElement("div", { className: "text-xs font-bold text-slate-500 dark:text-slate-400" }, "ملاحظة مهمة: التثبيت على أجهزة آبل يتم عبر متصفح سفاري من خلال الخطوات الثلاث التالية:"),
+          // صندوق تأكيد متصفح سفاري مع زر نسخ الرابط ظاهراً دائماً لدارسي الآيفون
+          React.createElement(
+            "div",
+            {
+              className: "rounded-2xl p-3.5 sm:p-4 space-y-2.5 border " +
+                (env.isNonSafariOnIOS
+                  ? "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800"
+                  : "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800")
+            },
+            React.createElement(
+              "div",
+              { className: "flex items-start gap-2.5" },
+              React.createElement("span", { className: "text-xl shrink-0" }, env.isNonSafariOnIOS ? "🚫" : "🧭"),
+              React.createElement(
+                "div",
+                { className: "space-y-1 flex-1" },
+                React.createElement(
+                  "div",
+                  {
+                    className: "text-sm font-extrabold " +
+                      (env.isNonSafariOnIOS ? "text-rose-800 dark:text-rose-200" : "text-amber-900 dark:text-amber-200")
+                  },
+                  env.isNonSafariOnIOS
+                    ? "أنت الآن خارج متصفح سفاري! التثبيت لن يعمل هنا"
+                    : "شرط أساسي للآيفون: استخدم متصفح سفاري فقط"
+                ),
+                React.createElement(
+                  "p",
+                  {
+                    className: "text-xs leading-relaxed " +
+                      (env.isNonSafariOnIOS ? "text-rose-700 dark:text-rose-300" : "text-amber-800 dark:text-amber-300")
+                  },
+                  "التثبيت على الآيفون لا يعمل من داخل واتساب أو كروم أو تطبيق جوجل. انسخ رابط المنصة من الزر التالي وافتحه داخل متصفح سفاري (أيقونة البوصلة الزرقاء) أولاً."
+                )
+              )
+            ),
+            React.createElement(
+              "div",
+              { className: "flex flex-wrap items-center justify-between gap-2 pt-0.5" },
+              React.createElement(
+                "button",
+                {
+                  type: "button",
+                  onClick: handleCopyLink,
+                  className: "px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition-all active:scale-95 shadow-xs"
+                },
+                copiedLink ? "✅ تم نسخ الرابط! افتحه الآن في سفاري" : "📋 نسخ رابط المنصة لفتحه في سفاري"
+              ),
+              isAdmin && React.createElement(
+                "button",
+                {
+                  type: "button",
+                  onClick: handleCopyIOSGuide,
+                  className: "px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold cursor-pointer transition-all hover:bg-slate-50 active:scale-95"
+                },
+                copiedGuide ? "✅ تم نسخ رسالة الشرح للواتساب!" : "💬 نسخ رسالة الشرح للدارسين"
+              )
+            )
+          ),
+
           renderStepCard(
             1, false,
-            "اضغط على زر «المشاركة»",
-            "تظهر الأيقونة على شكل مربع يخرج منه سهم للأعلى في شريط متصفح سفاري بالأسفل (أو اضغط زر القائمة ≡ أو النقاط الثلاث داخل شريط العنوان لتجدها بداخلها، أو بالأعلى في متصفح كروم).",
+            "افتح المنصة داخل متصفح سفاري",
+            "إذا كنت فاتحاً الرابط من واتساب أو كروم، انسخ الرابط بالزر أعلاه، ثم افتح متصفح سفاري على هاتفك والصق الرابط في شريط العنوان.",
+            ["Safari"],
+            iosSafariCompassIllustration
+          ),
+          renderStepCard(
+            2, false,
+            "اضغط على زر «المشاركة» في متصفح سفاري",
+            "شكله مربع يخرج منه سهم للأعلى في الشريط بالأسفل. وإذا لم تجده ظاهراً مباشرة في الشريط، اضغط على زر الثلاثة خطوط (≡) أو النقاط الثلاث داخل شريط الموقع بالأسفل وستجده بداخلها.",
             ["Share"],
             iosStep1Illustration
           ),
           renderStepCard(
-            2, false,
-            "مرّر لأسفل واختر «إضافة إلى الشاشة الرئيسية»",
-            "اسحب القائمة المفتوحة للأعلى حتى يظهر لك الخيار بجانب علامة الزائد داخل مربع.",
+            3, false,
+            "اسحب القائمة للأعلى واختر «إضافة إلى الشاشة الرئيسية»",
+            "عند فتح قائمة المشاركة سيظهر في أولها جهات اتصال وتطبيقات؛ اسحب القائمة لفوق بإصبعك حتى يظهر لك هذا الخيار بجانب علامة (+) داخل مربع.",
             ["Add to Home Screen"],
             iosStep2Illustration
           ),
           renderStepCard(
-            3, true,
-            "اضغط على «إضافة» للتأكيد",
-            "تظهر في الزاوية العلوية، وبعدها ستجد أيقونة التطبيق فوراً على شاشة هاتفك الرئيسية.",
+            4, true,
+            "اضغط «إضافة» ثم افتح من الأيقونة الجديدة",
+            "اضغط «إضافة» في أعلى الشاشة، ثم أغلق سفاري وافتح المنصة من الأيقونة الجديدة على شاشة الآيفون لتعمل كتطبيق وتصلك الإشعارات.",
             ["Add"],
             iosStep3Illustration
           )
