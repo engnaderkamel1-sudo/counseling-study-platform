@@ -1032,6 +1032,12 @@ window.UsersManagementPage = function(props) {
           var isPending = u.status === "pending";
           var isApproved = u.status === "approved";
           var isRejected = u.status === "rejected";
+          var membership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
+            ? window.APP_UTILS.getUserMembershipDates(u)
+            : { registeredText: "", approvedText: "", tenureText: "", registeredTimestampMs: 0 };
+          var waitingDays = membership.registeredTimestampMs
+            ? Math.max(0, Math.floor((Date.now() - membership.registeredTimestampMs) / 86400000))
+            : 0;
 
           return React.createElement(
             "div",
@@ -1060,6 +1066,17 @@ window.UsersManagementPage = function(props) {
                           ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
                           : "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300")
                   }, isPending ? "⏳ بانتظار الاعتماد" : isApproved ? "✓ معتمد ونشط" : "✕ معلق / مرفوض"),
+                  isPending && membership.tenureText && React.createElement(
+                    "span",
+                    {
+                      title: membership.registeredText ? ("تاريخ التسجيل: " + membership.registeredText) : "",
+                      className: "text-[10px] font-bold px-2.5 py-0.5 rounded-full border " +
+                        (waitingDays >= 3
+                          ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-200 dark:border-rose-800/60"
+                          : "bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-800/60")
+                    },
+                    "🕒 بانتظارك " + membership.tenureText
+                  ),
                   u.studyType && React.createElement("span", { className: "text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold px-2 py-0.5 rounded-md" },
                     u.studyType === "أكاديمي" ? "🎓 أكاديمي" : "📖 ثقافي"
                   ),
@@ -1213,9 +1230,6 @@ window.UsersManagementPage = function(props) {
             (function() {
               var parseDate = window.APP_UTILS && window.APP_UTILS.parseTimestampDate;
               var lastLoginDate = parseDate ? parseDate(u.lastLoginAt) : null;
-              var membership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
-                ? window.APP_UTILS.getUserMembershipDates(u)
-                : { registeredText: "", approvedText: "", tenureText: "" };
 
               var isOnlineNow = false;
               var lastSeenStr = "لم يسجل دخول بعد";
@@ -1273,7 +1287,7 @@ window.UsersManagementPage = function(props) {
                     { className: "text-slate-600 dark:text-slate-300 font-semibold flex items-center gap-1" },
                     "📍 " + u.lastLoginCountry + (u.lastDevice ? " (" + u.lastDevice + ")" : "")
                   ),
-                  membership.tenureText && React.createElement(
+                  !isPending && membership.tenureText && React.createElement(
                     "span",
                     {
                       className: "px-2 py-0.5 rounded-md font-bold flex items-center gap-1 " +
