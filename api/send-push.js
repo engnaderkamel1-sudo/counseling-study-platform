@@ -76,7 +76,11 @@ module.exports = async function handler(req, res) {
   }
 
   // 2. جلب اشتراكات المستخدمين المستهدفين من فايربيز مباشرة عبر REST API
-  try {
+  // حماية حاسمة: إذا تم تمرير subscription مباشر بدون تحديد target عام (أو كان target هو direct)، لا يتم التعميم لباقي المستخدمين
+  const hasExplicitTarget = Boolean(target || targetRole || targetUserId || targetUserEmail);
+  const shouldQueryUsers = (target !== 'direct') && (!subscription || hasExplicitTarget);
+
+  if (shouldQueryUsers) try {
     const firestoreUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=300';
     const fsRes = await fetch(firestoreUrl);
     if (fsRes.ok) {

@@ -48,6 +48,7 @@ window.NotificationCenterModal = function(props) {
       return (targetId && targetId === currentUserId) || (targetEmail && targetEmail === currentUserEmail) || isAdmin;
     }
     if (n.target === "admin" && !isAdmin) return false;
+    if (n.type === "push_activation" && !isAdmin) return false;
     if (n.type === "user_registration" && !isAdmin) return false;
     if (n.type === "password_reset" && !isAdmin) return false;
     if (n.type === "error_report" && !isAdmin) return false;

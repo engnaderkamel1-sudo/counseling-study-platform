@@ -291,6 +291,48 @@ window.NotificationService = {
     }
   },
 
+  // إرسال إشعار خاص للمشرف فقط عند تفعيل أحد الدارسين للتنبيهات على جهازه مع ذكر اسمه وبياناته
+  notifyAdminUserPushEnabled: async function(userData) {
+    if (!window.db || !userData) return;
+    try {
+      var role = (userData.role || "").toLowerCase();
+      var email = (userData.email || "").toLowerCase().trim();
+      var phone = (userData.phone || userData.whatsapp || "").trim();
+      if (role === "admin" || email === "eng.naderkamel@gmail.com") return;
+
+      var displayName = userData.fullName || userData.name || userData.email || "دارس";
+      var details = [];
+      if (userData.studyType) details.push(userData.studyType + (userData.studyYear ? " (" + userData.studyYear + ")" : ""));
+      if (userData.church) details.push(userData.church);
+      if (phone) details.push("واتساب: " + phone);
+      else if (email) details.push(email);
+
+      var notifData = {
+        title: "🔔 تفعيل الإشعارات: " + displayName,
+        body: "قام «" + displayName + "» بتشغيل التنبيهات على جهازه بنجاح" + (details.length > 0 ? " • " + details.join(" • ") : ""),
+        type: "push_activation",
+        target: "admin",
+        linkTab: "users",
+        userId: userData.id || userData.email || "",
+        phone: phone,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      await window.db.collection("notifications").add(notifData);
+      if (window.WebPushService && typeof window.WebPushService.triggerServerPush === "function") {
+        window.WebPushService.triggerServerPush({
+          title: notifData.title,
+          body: notifData.body,
+          url: "/#users",
+          target: "admin",
+          tag: "push_act_" + (userData.id || userData.email || Date.now()),
+          ttl: 86400
+        }).catch(function() {});
+      }
+    } catch (e) {
+      console.warn("Could not notify admin of push activation:", e);
+    }
+  },
+
   // إرسال إشعار سحابي إلى المشرف عند تسجيل دارس جديد بانتظار الاعتماد
   notifyAdminNewUserRegistration: async function(userData) {
     if (!window.db) return;

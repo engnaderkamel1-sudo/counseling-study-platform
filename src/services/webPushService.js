@@ -118,9 +118,13 @@
           if (options.sendWelcomePush && isNewSubscription) {
             this.triggerServerPush({
               subscription: subJson,
+              target: "direct",
               title: "🔔 تم تفعيل إشعارات المشورة بنجاح",
               body: "ستصلك الآن تنبيهات المحاضرات وروابط زووم حتى وإن كان التطبيق أو المتصفح مغلقاً تماماً!"
             }).catch(function() {});
+            if (currentUser && window.NotificationService && typeof window.NotificationService.notifyAdminUserPushEnabled === "function") {
+              window.NotificationService.notifyAdminUserPushEnabled(currentUser);
+            }
           }
         }
 
