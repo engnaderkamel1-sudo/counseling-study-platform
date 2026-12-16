@@ -34,6 +34,7 @@ window.AuthModal = function(props) {
   var onLoginSuccess = props.onLoginSuccess;
 
   var MASTER_ADMIN_EMAIL = "eng.naderkamel@gmail.com";
+  var ADMIN_WHATSAPP_USERNAME = "NaderRedaKamel";
 
   var [isLogin, setIsLogin] = React.useState(true);
   
@@ -59,12 +60,27 @@ window.AuthModal = function(props) {
 
   var [isLoading, setIsLoading] = React.useState(false);
   var [pendingNotice, setPendingNotice] = React.useState(false);
+  var [pendingUserInfo, setPendingUserInfo] = React.useState(null);
   var [isForgotPassword, setIsForgotPassword] = React.useState(false);
   var [forgotEmail, setForgotEmail] = React.useState("");
   var [resetSentNotice, setResetSentNotice] = React.useState(false);
   var [errorMsg, setErrorMsg] = React.useState("");
 
   var utils = window.APP_UTILS || {};
+
+  var buildAdminWhatsappUrl = function(info) {
+    var data = info || {};
+    var studySummary = [data.studyType, data.studyYear].filter(Boolean).join(" - ");
+    var lines = [
+      "سلام ونعمة، برجاء الموافقة على تفعيل حسابي في منصة دراسة المشورة:"
+    ];
+    if (data.fullName) lines.push("• الاسم: " + data.fullName);
+    if (studySummary) lines.push("• الدراسة والفرقة: " + studySummary);
+    if (data.church) lines.push("• الكنيسة: " + data.church);
+    if (data.diocese) lines.push("• الإيبارشية: " + data.diocese);
+    if (data.email) lines.push("• البريد الإلكتروني: " + data.email);
+    return "https://wa.me/" + ADMIN_WHATSAPP_USERNAME + "?text=" + encodeURIComponent(lines.join("\n"));
+  };
   var governoratesList = utils.GOVERNORATES_LIST || [
     "القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الدقهلية",
     "الشرقية", "المنوفية", "الغربية", "كفر الشيخ", "دمياط",
@@ -233,6 +249,15 @@ window.AuthModal = function(props) {
       }
 
       setHasWhatsappConfirmed(false);
+      setPendingUserInfo({
+        fullName: cleanFullName,
+        studyType: studyType,
+        studyYear: studyYear,
+        church: cleanChurch,
+        diocese: cleanDiocese,
+        email: cleanEmail,
+        fromLogin: false
+      });
       setPendingNotice(true);
     } catch (err) {
       setErrorMsg(err.message || "حدث خطأ أثناء إرسال طلب الانضمام.");
@@ -380,16 +405,23 @@ window.AuthModal = function(props) {
         userDoc.status = "approved";
       }
 
-      if (userDoc.status === "pending") {
-        throw new Error("طلب انضمامك قيد المراجعة والاعتماد من قِبل مشرف المنصة. ستتمكن من الدخول فور تفعيل حسابك.");
-      }
-
       if (userDoc.status === "rejected") {
         throw new Error("عفواً، تم تعليق أو رفض هذا الحساب من قِبل مشرف المنصة.");
       }
 
-      if (userDoc.status !== "approved") {
-        throw new Error("الحساب بانتظار اعتماد المشرف.");
+      if (userDoc.status === "pending" || userDoc.status !== "approved") {
+        setPendingUserInfo({
+          fullName: userDoc.fullName || "",
+          studyType: userDoc.studyType || "",
+          studyYear: userDoc.studyYear || "",
+          church: userDoc.church || "",
+          diocese: userDoc.diocese || "",
+          email: userDoc.email || ident,
+          fromLogin: true
+        });
+        setPendingNotice(true);
+        setErrorMsg("");
+        return;
       }
 
       onLoginSuccess(userDoc);
@@ -460,20 +492,36 @@ window.AuthModal = function(props) {
         React.createElement(
           "div",
           { className: "space-y-1.5" },
-          React.createElement("h4", { className: "text-base font-bold text-slate-900 dark:text-white" }, "تم استلام طلب انضمامك بنجاح!"),
+          React.createElement("h4", { className: "text-base font-bold text-slate-900 dark:text-white" },
+            (pendingUserInfo && pendingUserInfo.fromLogin)
+              ? "حسابك بانتظار التواصل مع المشرف للتفعيل"
+              : "تم استلام طلب انضمامك بنجاح!"
+          ),
           React.createElement("p", { className: "text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm mx-auto" },
-            "طلب انضمامك الآن قيد المراجعة والاعتماد من قِبل مشرف المنصة. ستصلك رسالة التفعيل وبيانات الدخول عبر تطبيق واتساب على الرقم الذي سجلته فور تفعيل حسابك."
+            "لضمان قبول الدارسين المعروفين فقط، لا يتم تفعيل الحسابات تلقائياً. يُرجى الضغط على الزر بالأسفل للتواصل مع مشرف المنصة عبر واتساب والتعريف بنفسك، وستفتح لك رسالة جاهزة ببياناتك لإرسالها فوراً."
           )
+        ),
+        React.createElement(
+          "a",
+          {
+            href: buildAdminWhatsappUrl(pendingUserInfo),
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition-colors flex items-center justify-center gap-2"
+          },
+          "💬 تواصل مع المشرف عبر واتساب للتفعيل"
         ),
         React.createElement(
           "button",
           {
+            type: "button",
             onClick: function() {
               setPendingNotice(false);
+              setPendingUserInfo(null);
               setIsLogin(true);
               setErrorMsg("");
             },
-            className: "w-full py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-xs font-bold shadow-md hover:bg-slate-800 transition-colors"
+            className: "w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold shadow-md hover:bg-slate-800 transition-colors"
           },
           "العودة لتسجيل الدخول ⏎"
         )
@@ -855,7 +903,7 @@ window.AuthModal = function(props) {
         React.createElement(
           "div",
           { className: "p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-[11px] border border-amber-200/60 leading-relaxed text-center font-medium" },
-          "📌 سيتم مراجعة الطلب واعتماده من قِبل مشرف المنصة قبل تفعيل الحساب."
+          "📌 بعد إرسال الطلب، سيظهر لك زر للتواصل مع مشرف المنصة عبر واتساب لتأكيد هويتك وتفعيل حسابك."
         ),
 
         React.createElement(
