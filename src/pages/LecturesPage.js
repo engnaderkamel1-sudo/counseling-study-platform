@@ -354,6 +354,7 @@ window.LecturesPage = function(props) {
     var map = {};
     var orderKeys = [];
     filteredLectures.forEach(function(lec) {
+      if (isItemExam(lec)) return;
       var name = normalizeSubjectName(lec.subject);
       if (!map[name]) {
         map[name] = {
