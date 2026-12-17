@@ -129,10 +129,10 @@ window.CloudSyncService = {
     var CACHE_TIME_KEY = "counsel_sync_fetched_at_lectures";
     var MAX_CACHE_AGE_MS = 12 * 60 * 60 * 1000;
 
-    var handleUpdate = function(list) {
+    var handleUpdate = function(list, isFinalCloudSnapshot) {
       if (!list || !Array.isArray(list) || list.length === 0) return;
       var finalList = (typeof window.mergeWithDefaultLectures === "function")
-        ? window.mergeWithDefaultLectures(list)
+        ? window.mergeWithDefaultLectures(list, { isCloudSnapshot: isFinalCloudSnapshot !== false })
         : list;
       hasDelivered = true;
       if (typeof onUpdate === "function") {
@@ -178,7 +178,7 @@ window.CloudSyncService = {
               allDocs = allDocs.concat(data.documents);
               var partialList = allDocs.map(function(d) { return self.parseFirestoreDoc(d); }).filter(function(l) { return !l.isDeleted; });
               if (partialList.length > 0) {
-                handleUpdate(partialList);
+                handleUpdate(partialList, !data.nextPageToken);
               }
             }
             if (data && data.nextPageToken) {
@@ -231,17 +231,21 @@ window.CloudSyncService = {
       var localVer = 0;
       var localAt = 0;
       var localList = [];
+      var currentAppVer = (window.APP_CONFIG && window.APP_CONFIG.version) || "";
+      var cachedAppVer = "";
       try {
         localVer = Number(localStorage.getItem(CACHE_VER_KEY) || 0);
         localAt = Number(localStorage.getItem(CACHE_TIME_KEY) || 0);
         var storageKey = (window.APP_CONFIG && window.APP_CONFIG.storageKeys && window.APP_CONFIG.storageKeys.lectures) || "counsel_lectures_data_v9";
         localList = (window.APP_UTILS && window.APP_UTILS.getLocal) ? window.APP_UTILS.getLocal(storageKey, []) : [];
+        cachedAppVer = (window.APP_UTILS && window.APP_UTILS.getLocal) ? window.APP_UTILS.getLocal(storageKey + "_ver", "") : "";
       } catch (eRead) {}
 
-      var cacheFresh = Array.isArray(localList) && localList.length > 0 && localVer > 0 && (Date.now() - localAt < MAX_CACHE_AGE_MS);
+      var versionMatches = !currentAppVer || cachedAppVer === currentAppVer;
+      var cacheFresh = versionMatches && Array.isArray(localList) && localList.length > 0 && localVer > 0 && (Date.now() - localAt < MAX_CACHE_AGE_MS);
       if (!meta.fallback && cacheFresh && serverVer === localVer) {
         lastAppliedVer = serverVer;
-        handleUpdate(localList);
+        handleUpdate(localList, true);
         return;
       }
 

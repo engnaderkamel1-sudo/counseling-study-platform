@@ -188,11 +188,13 @@ function App() {
   var [activeToast, setActiveToast] = React.useState(null);
 
   var [appLectures, setAppLectures] = React.useState(function() {
-    var local = utils.getLocal(cfg.storageKeys.lectures, []);
+    var cachedVer = utils.getLocal(cfg.storageKeys.lectures + "_ver", "");
+    var currentVer = cfg.version || "";
+    var local = (currentVer && cachedVer !== currentVer) ? [] : utils.getLocal(cfg.storageKeys.lectures, []);
     if (typeof window.mergeWithDefaultLectures === "function") {
-      return window.mergeWithDefaultLectures(local);
+      return window.mergeWithDefaultLectures(local, { isCloudSnapshot: Array.isArray(local) && local.length > 0 });
     }
-    var defaults = (Array.isArray(window.DEFAULT_TERM1_LECTURES) && window.DEFAULT_TERM1_LECTURES.length > 0) ? window.DEFAULT_TERM1_LECTURES : [];
+    var defaults = (Array.isArray(window.DEFAULT_TERM1_LECTURES) && window.DEFAULT_TERM1_LECTURES.length > 0) ? window.DEFAULT_TERM1_LECTURES.filter(function(d) { return d && !d.isDeleted; }) : [];
     return (Array.isArray(local) && local.length > 0) ? local : defaults;
   });
   var [isTopZoomDismissed, setIsTopZoomDismissed] = React.useState(false);
@@ -208,10 +210,11 @@ function App() {
         if (cloudList && Array.isArray(cloudList)) {
           setCloudLecturesPayload(cloudList);
           var mergedList = (typeof window.mergeWithDefaultLectures === "function")
-            ? window.mergeWithDefaultLectures(cloudList)
+            ? window.mergeWithDefaultLectures(cloudList, { isCloudSnapshot: true })
             : cloudList;
           setAppLectures(mergedList);
           utils.setLocal(cfg.storageKeys.lectures, mergedList);
+          utils.setLocal(cfg.storageKeys.lectures + "_ver", cfg.version || "");
         }
       });
       return function() {

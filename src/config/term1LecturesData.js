@@ -29068,6 +29068,7 @@ window.DEFAULT_TERM1_LECTURES = [
   },
   {
     "id": "lec-20270109-23",
+    "isDeleted": true,
     "orderIndex": 23,
     "sessionOrder": 1,
     "date": "2027-01-09",
@@ -30130,13 +30131,16 @@ window.mergeWithDefaultLectures = function(incomingList, options) {
   var defaults = (Array.isArray(window.DEFAULT_TERM1_LECTURES) && window.DEFAULT_TERM1_LECTURES.length > 0)
     ? window.DEFAULT_TERM1_LECTURES : [];
   if (!incomingList || !Array.isArray(incomingList) || incomingList.length === 0) {
-    return defaults.slice();
+    return defaults.filter(function(d) { return d && !d.isDeleted; });
   }
   // دمج كل محاضرة افتراضية مع نسختها من القائمة الواردة إن وُجدت
   var merged = defaults.map(function(defItem) {
     var match = incomingList.find(function(item) { return item && item.id === defItem.id; });
-    if (!match) return defItem;
-    var res = Object.assign({}, defItem, match);
+    if (!match) {
+      if (isCloudSnapshot || defItem.isDeleted) return null;
+      return defItem;
+    }
+    var res = Object.assign({}, defItem, match, { isDeleted: false });
 
     // حماية رابط الفيديو والتفريغ من الاستبدال بقيم فارغة (أو قصيرة ناتجة عن كاش مضغوط)
     if (!res.mediaUrlCleared && (!res.mediaUrl || !res.mediaUrl.trim()) && defItem.mediaUrl && defItem.mediaUrl.trim()) {
@@ -30263,7 +30267,7 @@ window.mergeWithDefaultLectures = function(incomingList, options) {
     }
 
     return res;
-  });
+  }).filter(Boolean);
   // إضافة المحاضرات الإضافية المخصصة التي لا تنتمي إلى الافتراضيات
   incomingList.forEach(function(item) {
     if (item && item.id && !merged.some(function(m) { return m.id === item.id; })) {
