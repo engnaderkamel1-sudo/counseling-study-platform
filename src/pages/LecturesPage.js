@@ -1678,24 +1678,34 @@ window.LecturesPage = function(props) {
                     })
                   )
                 ),
-                // معاينة سريعة لأول ٣ محاضرات في المادة
+                // قائمة محاضرات المادة وحالة رفع كل محاضرة بوضوح
                 React.createElement(
                   "div",
-                  { className: "space-y-1 bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-2.5 border border-slate-100 dark:border-slate-800/80" },
-                  g.chronologicalLectures.slice(0, 3).map(function(item, idx) {
+                  { className: "space-y-1.5 bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-2.5 border border-slate-100 dark:border-slate-800/80" },
+                  g.chronologicalLectures.map(function(item, idx) {
                     var hasVid = !!(item.mediaUrl && item.mediaUrl.trim());
+                    var isItemDone = completedIds.indexOf(item.id) !== -1;
                     return React.createElement(
                       "div",
                       { key: item.id, className: "flex items-center justify-between gap-2 text-[11px]" },
-                      React.createElement("span", { className: "truncate text-slate-700 dark:text-slate-300 font-medium" }, (idx + 1) + ". " + item.title),
-                      React.createElement("span", { className: "shrink-0 text-[10px]" }, hasVid ? "✅" : "⏳")
+                      React.createElement(
+                        "span",
+                        { className: "truncate text-slate-700 dark:text-slate-300 font-medium flex items-center gap-1" },
+                        isItemDone && React.createElement("span", { title: "أتممت دراستها", className: "text-emerald-600 dark:text-emerald-400 font-black shrink-0" }, "✓"),
+                        React.createElement("span", { className: "truncate" }, (idx + 1) + ". " + item.title)
+                      ),
+                      React.createElement(
+                        "span",
+                        {
+                          className: "shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold border " +
+                            (hasVid
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                              : "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700")
+                        },
+                        hasVid ? "🎬 مرفوعة" : "⏳ لم تُرفع"
+                      )
                     );
-                  }),
-                  g.chronologicalLectures.length > 3 && React.createElement(
-                    "div",
-                    { className: "text-[10px] font-bold text-emerald-600 dark:text-emerald-400 pt-0.5" },
-                    "+ " + (g.chronologicalLectures.length - 3) + " محاضرات أخرى..."
-                  )
+                  })
                 )
               ),
               // أزرار البطاقة
