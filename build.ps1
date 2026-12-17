@@ -64,6 +64,7 @@ function Build-App {
         "components/lectures/LectureEditModal.js",
         "components/lectures/AddLectureModal.js",
         "pages/LecturesPage.js",
+        "pages/TermSchedulePage.js",
         "pages/BooksPage.js",
         "pages/StudentGuidePage.js",
         "pages/CurriculumPage.js",

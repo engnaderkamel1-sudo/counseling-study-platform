@@ -766,13 +766,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"},{"hash":"5e9c2af","date":"2026-11-30 11:33","message":"fix(lectures): add empty-fields shield, per-page REST hydration, auto-save fetched transcript, and cloud-aware quiz resume"}];
+window.APP_UPDATES_HISTORY = [{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"},{"hash":"1ad421d","date":"2026-12-01 10:53","message":"feat(lectures): add transcripts for lec-20261120-14 and lec-20261128-16"},{"hash":"8e7c72d","date":"2026-11-30 14:36","message":"feat(lectures): add next-part lecture clone button and fix quiz failure hang/reason display"},{"hash":"f025fc9","date":"2026-11-30 14:08","message":"fix(sw,boot): prevent uncaught sw.js fetch rejections and premature pre-React fallback card"},{"hash":"e0b3edf","date":"2026-11-30 13:25","message":"feat(ai): add multi-key auto-rotation on 429 quota, backup keys UI in Settings, and split quiz transcript batches"},{"hash":"ead2c0a","date":"2026-11-30 12:31","message":"fix(ai): abort stale lecture requests on switch/unmount and add 429 quota cooldown retry with clear quota error"},{"hash":"f3dccc0","date":"2026-11-30 12:05","message":"fix(ui): prevent misleading 100% completion state when quiz generation fails"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1797504912",
-  buildTime: "2026-12-17T10:55:12",
+  version: "1.2.1797505469",
+  buildTime: "2026-12-17T11:04:29",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -6687,7 +6687,7 @@ window.DEFAULT_TERM1_LECTURES = [
     "sessionOrder": 1,
     "date": "2026-10-03",
     "title": "العلاج النفسي الأرثوذكسي",
-    "subject": "رؤية آبائية للمشورة",
+    "subject": "علم المشورة (أ)",
     "speaker": "القمص مكاريوس موريس",
     "notes": "محاضرة أونلاين عبر زووم (من 6 إلى 9 مساءً) - أسس العلاج النفسي الأرثوذكسي والشفاء الداخلي.",
     "mediaUrl": "https://youtu.be/glenDh7SIEQ",
@@ -8298,7 +8298,7 @@ window.DEFAULT_TERM1_LECTURES = [
     "sessionOrder": 1,
     "date": "2026-10-10",
     "title": "ثماني أساسيات جوهرية للمشورة",
-    "subject": "أساسيات المشورة",
+    "subject": "علم المشورة (ب)",
     "speaker": "أ. فخري عازر",
     "notes": "محاضرة حضورية في الكاتدرائية - المبادئ والأعمدة الثمانية التي يقوم عليها هيكل المشورة المسيحية الأرثوذكسية.",
     "mediaUrl": "https://youtu.be/-bQqwb_zPoE",
@@ -13470,7 +13470,7 @@ window.DEFAULT_TERM1_LECTURES = [
     "sessionOrder": 1,
     "date": "2026-10-17",
     "title": "النفس الإنسانية وتشريحها",
-    "subject": "أنثروبولوجيا النفس",
+    "subject": "النفس الإنسانية",
     "speaker": "د. مايكل فيكتور",
     "notes": "محاضرة أونلاين عبر زووم (من 6 إلى 9 مساءً) - تشريح النفس الإنسانية والقوى الثلاث والقلب في المنظور الآبائي والمشوري.",
     "mediaUrl": "https://youtu.be/Kbz9jscPJ64",
@@ -16199,7 +16199,7 @@ window.DEFAULT_TERM1_LECTURES = [
     "sessionOrder": 1,
     "date": "2026-10-24",
     "title": "شخصيتك أعرفها طورها",
-    "subject": "الأنماط الشخصية",
+    "subject": "الشخصية الإنسانية",
     "speaker": "د. مجدي اسحق",
     "notes": "محاضرة حضورية في الكاتدرائية - التعرف على الأنماط الشخصية وتطويرها وفق علم النفس والروحانية المسيحية.",
     "mediaUrl": "https://youtu.be/fh4zeImxEho",
@@ -16977,7 +16977,7 @@ window.DEFAULT_TERM1_LECTURES = [
     "sessionOrder": 1,
     "date": "2026-10-30",
     "title": "العلاقة المشورية واللائحة الخاصة بالمشيرين",
-    "subject": "العلاقة المشورية وأخلاقيات المهنة",
+    "subject": "علم المشورة (ب)",
     "speaker": "د. مارجو موريس",
     "notes": "محاضرة أونلاين عبر زووم (من 6 إلى 9 مساءً) - أسس العلاقة المشورية المهنية وميثاق الشرف الأخلاقي وحدود الممارسة الإرشادية.",
     "mediaUrl": "https://youtu.be/WbL5wMZXKp0",
@@ -18527,7 +18527,7 @@ window.DEFAULT_TERM1_LECTURES = [
     "sessionOrder": 1,
     "date": "2026-10-31",
     "title": "الحيل الدفاعية",
-    "subject": "الحيل الدفاعية",
+    "subject": "النفس الإنسانية",
     "speaker": "د. مايكل فيكتور",
     "notes": "محاضرة أونلاين عبر زووم (من 6 إلى 9 مساءً) - دراسة معمقة للآليات النفسية اللاشعورية وهرم فيلانت ومسارات التسامي.",
     "mediaUrl": "https://youtu.be/fC23GTl8hCA",
@@ -39946,6 +39946,7 @@ window.Sidebar = function(props) {
 
   var menuItems = [
     { id: "lectures", label: "المحاضرات الدراسية", icon: "🎙️" },
+    { id: "term_schedule", label: "جدول التيرم الأول", icon: "🗓️" },
     { id: "books", label: "المراجع والكتب", icon: "📚" },
     { id: "student_guide", label: "دليل الدارس واللوائح", icon: "📋" },
     { id: "curriculum", label: "المنهج الدراسي والتقارير", icon: "📑" },
@@ -60278,6 +60279,349 @@ window.LecturesPage = function(props) {
   );
 };
 
+// Module: pages/TermSchedulePage.js
+// شاشة الجدول الرسمي لمحاضرات التيرم الأول 2026 - 2027 (الجدول التفاعلي + ملف PDF الأصلي)
+window.TermSchedulePage = function(props) {
+  var utils = window.APP_UTILS || {};
+  var onOpenGuide = props.onOpenGuide;
+  var onOpenLectures = props.onOpenLectures;
+
+  var SCHEDULE_PDF_FILE_ID = "1VMEf7M67SCigE0L0WtD33d7Mkjgf6Ei9";
+  var SCHEDULE_PDF_VIEW_URL = "https://drive.google.com/file/d/" + SCHEDULE_PDF_FILE_ID + "/view";
+  var SCHEDULE_PDF_PREVIEW_URL = "https://drive.google.com/file/d/" + SCHEDULE_PDF_FILE_ID + "/preview";
+  var SCHEDULE_PDF_DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=" + SCHEDULE_PDF_FILE_ID;
+
+  var BYLAWS_PDF_FILE_ID = "1eKilNF6JDPHHMsrtemQW99onAf2wjOYW";
+  var BYLAWS_PDF_PREVIEW_URL = "https://drive.google.com/file/d/" + BYLAWS_PDF_FILE_ID + "/preview";
+  var BYLAWS_PDF_DOWNLOAD_URL = "https://drive.google.com/uc?export=download&id=" + BYLAWS_PDF_FILE_ID;
+
+  var [activeView, setActiveView] = React.useState("table"); // "table" | "pdf" | "bylaws"
+  var [subjectFilter, setSubjectFilter] = React.useState("الكل");
+
+  var officialSubjects = [
+    { name: "علم المشورة (أ)", icon: "🕊️", count: 5 },
+    { name: "علم المشورة (ب)", icon: "🤝", count: 4 },
+    { name: "النفس الإنسانية", icon: "🧠", count: 6 },
+    { name: "الشخصية الإنسانية", icon: "👤", count: 4 },
+    { name: "رؤية كتابية للجسد", icon: "📖", count: 5 }
+  ];
+
+  var rows = [
+    { num: 1, date: "السبت 19 / 9 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "الشخصية الإنسانية", title: "كلمة ترحيب بالدارسين / الاحتياجات النفسية", speaker: "نيافة الحبر الجليل الأنبا دانيال • د. مجدي اسحق" },
+    { num: 2, date: "السبت 26 / 9 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "علم المشورة (ب)", title: "ما هي المشورة؟ وأهدافها", speaker: "د. اميل جوزيف" },
+    { num: 3, date: "الجمعة 2 / 10 / 2026", mode: "zoom", timeNote: "زووم: من 6 : 9 مساءً", subject: "رؤية كتابية للجسد", title: "الجسد 1", speaker: "د. عادل حليم" },
+    { num: 4, date: "السبت 3 / 10 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "علم المشورة (أ)", title: "العلاج النفسي الأرثوذكسي", speaker: "القمص / مكاريوس موريس" },
+    { num: 5, date: "السبت 10 / 10 / 2026", mode: "zoom", timeNote: "زووم: 5:45 - 9 مساءً", subject: "علم المشورة (ب)", title: "ثماني أساسيات جوهرية للمشورة", speaker: "الأستاذ / فخري عازر" },
+    { num: 6, date: "الجمعة 16 / 10 / 2026", mode: "zoom", timeNote: "زووم: من 6 : 9 مساءً", subject: "رؤية كتابية للجسد", title: "الجسد 2", speaker: "د. عادل حليم" },
+    { num: 7, date: "السبت 17 / 10 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "النفس الإنسانية", title: "النفس الإنسانية وتشريحها", speaker: "د. مايكل فيكتور" },
+    { num: 8, date: "السبت 24 / 10 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "الشخصية الإنسانية", title: "شخصيتك أعرفها طورها", speaker: "د. مجدي اسحق" },
+    { num: 9, date: "الجمعة 30 / 10 / 2026", mode: "zoom", timeNote: "زووم: ظهراً من 12 : 3", subject: "علم المشورة (ب)", title: "العلاقة المشورية / اللائحة الخاصة بالمشيرين", speaker: "د. مارجو موريس" },
+    { num: 10, date: "السبت 31 / 10 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "النفس الإنسانية", title: "الحيل الدفاعية", speaker: "د. مايكل فيكتور" },
+    { num: 11, date: "الجمعة 6 / 11 / 2026", mode: "zoom", timeNote: "زووم: من 6 : 9 مساءً", subject: "رؤية كتابية للجسد", title: "الجسد 3", speaker: "د. عادل حليم" },
+    { num: 12, date: "السبت 7 / 11 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "الشخصية الإنسانية", title: "الصورة الذاتية", speaker: "د. مجدي اسحق" },
+    { num: 13, date: "السبت 14 / 11 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "النفس الإنسانية", title: "كيف تنشأ الحالات النفسية / الاكتئاب", speaker: "د. اميل جوزيف" },
+    { num: 14, date: "الجمعة 20 / 11 / 2026", mode: "zoom", timeNote: "زووم: من 6 : 9 مساءً", subject: "رؤية كتابية للجسد", title: "الجسد 4 (والجزء الثاني)", speaker: "د. عادل حليم" },
+    { num: 15, date: "السبت 21 / 11 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "علم المشورة (أ)", title: "دروس هامة في علم المشورة", speaker: "د. جورج نزيه" },
+    { num: 16, date: "السبت 28 / 11 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "النفس الإنسانية", title: "الاضطرابات الشخصية والنفسية", speaker: "م. مدحت فوزي" },
+    { num: 17, date: "الجمعة 4 / 12 / 2026", mode: "zoom", timeNote: "زووم: من 6 : 9 مساءً", subject: "علم المشورة (أ)", title: "المشير الأعظم / معايير النضج النفسي", speaker: "د. أليس توفيق" },
+    { num: 18, date: "السبت 5 / 12 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "علم المشورة (أ)", title: "الاعتراف شفاء للنفس", speaker: "القس / يوساب عبد الله" },
+    { num: 19, date: "الجمعة 11 / 12 / 2026", mode: "zoom", timeNote: "زووم: ظهراً من 12 : 3", subject: "علم المشورة (أ)", title: "الجذور اللاهوتية للمشورة", speaker: "القس / يوساب عبد الله" },
+    { num: 20, date: "الجمعة 18 / 12 / 2026", mode: "zoom", timeNote: "زووم: ظهراً من 12 : 3", subject: "النفس الإنسانية", title: "المشاعر والأفكار", speaker: "د. مارجو موريس" },
+    { num: 21, date: "الجمعة 25 / 12 / 2026", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "علم المشورة (ب)", title: "محاذير في المشورة", speaker: "د. ماهر الضبع" },
+    { num: 22, date: "الجمعة 1 / 1 / 2027", mode: "hall", timeNote: "5:45 - 9 مساءً", subject: "النفس الإنسانية", title: "كيف تتكون هويتي النفسية", speaker: "د. أمل عادل" },
+    { num: 23, date: "السبت 9 / 1 / 2027", mode: "exam", timeNote: "", subject: "تقييم عملي", title: "عرض الكابستون (الدارسين الأكاديمي)", speaker: "هيئة التدريس" },
+    { num: 24, date: "السبت 23 / 1 / 2027", mode: "exam", timeNote: "", subject: "الامتحانات والتقييم النهائي", title: "الامتحان (التيرم الأول)", speaker: "إدارة المعهد" }
+  ];
+
+  var visibleRows = rows.filter(function(r) {
+    if (subjectFilter === "الكل") return true;
+    return r.subject === subjectFilter;
+  });
+
+  return React.createElement(
+    "div",
+    { className: "space-y-5 pb-14" },
+
+    // ترويسة الصفحة
+    React.createElement(
+      "div",
+      { className: "bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4" },
+      React.createElement(
+        "div",
+        { className: "space-y-1.5" },
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-2.5 flex-wrap" },
+          React.createElement("span", { className: "text-2xl" }, "🗓️"),
+          React.createElement("h2", { className: "text-xl sm:text-2xl font-black text-slate-900 dark:text-white" }, "جدول محاضرات التيرم الأول 2026 - 2027"),
+          React.createElement("span", { className: "px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold" }, "المرجع الرسمي")
+        ),
+        React.createElement("p", { className: "text-xs sm:text-sm text-slate-500 dark:text-slate-400" }, "مرجع سريع لجدول الترم الرسمي وتقسيم المواد الدراسية الخمس ومواعيد الزووم والحضور بالمدرج.")
+      ),
+      React.createElement(
+        "div",
+        { className: "flex items-center gap-2 flex-wrap" },
+        onOpenLectures && React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: onOpenLectures,
+            className: "px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+          },
+          "🎙️ الذهاب للمحاضرات المسجلة"
+        ),
+        React.createElement(
+          "a",
+          {
+            href: SCHEDULE_PDF_DOWNLOAD_URL,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition-all"
+          },
+          "⬇️ تحميل الجدول"
+        )
+      )
+    ),
+
+    // أزرار التبديل بين العرض التفاعلي وملف الجدول الأصلي وملف اللائحة
+    React.createElement(
+      "div",
+      { className: "flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs" },
+      [
+        { id: "table", label: "📋 الجدول الرسمي المنسّق" },
+        { id: "pdf", label: "📄 ملف الجدول الأصلي" },
+        { id: "bylaws", label: "📜 لائحة المعهد" }
+      ].map(function(tab) {
+        var isAct = activeView === tab.id;
+        return React.createElement(
+          "button",
+          {
+            key: tab.id,
+            type: "button",
+            onClick: function() { setActiveView(tab.id); },
+            className: "flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer " +
+              (isAct
+                ? "bg-slate-900 text-white dark:bg-emerald-600 shadow-xs"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800")
+          },
+          tab.label
+        );
+      })
+    ),
+
+    // 1. العرض التفاعلي للجدول والمواد الخمس
+    activeView === "table" && React.createElement(
+      "div",
+      { className: "space-y-4" },
+      // بطاقات المواد الخمس للتيرم الأول
+      React.createElement(
+        "div",
+        { className: "bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3" },
+        React.createElement(
+          "div",
+          { className: "flex items-center justify-between flex-wrap gap-2" },
+          React.createElement("h3", { className: "text-sm font-black text-slate-900 dark:text-white" }, "📚 المواد الدراسية الرسمية (التيرم الأول)"),
+          subjectFilter !== "الكل" && React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setSubjectFilter("الكل"); },
+              className: "text-xs font-bold text-emerald-600 dark:text-emerald-400 underline cursor-pointer"
+            },
+            "إظهار الجدول بالكامل"
+          )
+        ),
+        React.createElement(
+          "div",
+          { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setSubjectFilter("الكل"); },
+              className: "p-2.5 rounded-2xl border text-right transition-all cursor-pointer " +
+                (subjectFilter === "الكل"
+                  ? "bg-slate-900 text-white border-slate-900 dark:bg-emerald-600 dark:border-emerald-600"
+                  : "bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700")
+            },
+            React.createElement("div", { className: "text-xs font-black" }, "📋 كل الجدول"),
+            React.createElement("div", { className: "text-[10px] opacity-80 mt-0.5" }, "24 لقاءً")
+          ),
+          officialSubjects.map(function(s) {
+            var isSel = subjectFilter === s.name;
+            return React.createElement(
+              "button",
+              {
+                key: s.name,
+                type: "button",
+                onClick: function() { setSubjectFilter(isSel ? "الكل" : s.name); },
+                className: "p-2.5 rounded-2xl border text-right transition-all cursor-pointer " +
+                  (isSel
+                    ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                    : "bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-emerald-400")
+              },
+              React.createElement("div", { className: "text-xs font-black truncate" }, s.icon + " " + s.name),
+              React.createElement("div", { className: "text-[10px] opacity-80 mt-0.5" }, s.count + " محاضرات")
+            );
+          })
+        )
+      ),
+
+      // دليل الخطوط (الأحمر زووم مقابل الأسود بالمدرج)
+      React.createElement(
+        "div",
+        { className: "flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/60 text-xs font-bold" },
+        React.createElement("span", { className: "text-rose-600 dark:text-rose-400" }, "🔴 المحاضرات باللون الأحمر: عبر تطبيق زووم وفق المواعيد المعلنة بالجدول"),
+        React.createElement("span", { className: "text-slate-300 dark:text-slate-700 hidden sm:inline" }, "|"),
+        React.createElement("span", { className: "text-slate-800 dark:text-slate-200" }, "⚫ المحاضرات باللون الأسود: بالمدرج وفق المواعيد المعتادة (5:45 - 9 مساءً)")
+      ),
+
+      // جدول المحاضرات الكامل
+      React.createElement(
+        "div",
+        { className: "bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" },
+        React.createElement(
+          "div",
+          { className: "overflow-x-auto" },
+          React.createElement(
+            "table",
+            { className: "w-full text-right border-collapse min-w-[680px]" },
+            React.createElement(
+              "thead",
+              null,
+              React.createElement(
+                "tr",
+                { className: "bg-sky-100/80 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-black border-b border-slate-200 dark:border-slate-700" },
+                React.createElement("th", { className: "py-3 px-3 text-center w-12" }, "م"),
+                React.createElement("th", { className: "py-3 px-3 w-44" }, "التاريخ والموعد"),
+                React.createElement("th", { className: "py-3 px-3 w-40" }, "المادة"),
+                React.createElement("th", { className: "py-3 px-3" }, "المحاضرة"),
+                React.createElement("th", { className: "py-3 px-3 w-52" }, "المحاضر")
+              )
+            ),
+            React.createElement(
+              "tbody",
+              { className: "divide-y divide-slate-100 dark:divide-slate-800 text-xs" },
+              visibleRows.map(function(row) {
+                var isZoom = row.mode === "zoom";
+                var isExam = row.mode === "exam";
+                var rowBg = isExam
+                  ? "bg-emerald-50/70 dark:bg-emerald-950/25"
+                  : (row.num % 2 === 1 ? "bg-amber-50/35 dark:bg-slate-900" : "bg-white dark:bg-slate-900/60");
+                var textColor = isZoom
+                  ? "text-rose-700 dark:text-rose-400 font-bold"
+                  : (isExam ? "text-emerald-900 dark:text-emerald-300 font-black" : "text-slate-800 dark:text-slate-200 font-semibold");
+
+                return React.createElement(
+                  "tr",
+                  { key: row.num, className: rowBg + " hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors" },
+                  React.createElement("td", { className: "py-3 px-3 text-center font-black text-slate-500 dark:text-slate-400" }, row.num),
+                  React.createElement(
+                    "td",
+                    { className: "py-3 px-3 " + textColor },
+                    React.createElement("div", null, row.date),
+                    row.timeNote && React.createElement("div", { className: "text-[11px] opacity-85 mt-0.5" }, row.timeNote)
+                  ),
+                  React.createElement(
+                    "td",
+                    { className: "py-3 px-3" },
+                    React.createElement(
+                      "span",
+                      { className: "inline-block px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 text-[11px] font-bold" },
+                      row.subject
+                    )
+                  ),
+                  React.createElement("td", { className: "py-3 px-3 " + textColor }, row.title),
+                  React.createElement("td", { className: "py-3 px-3 " + textColor }, row.speaker)
+                );
+              })
+            )
+          )
+        )
+      )
+    ),
+
+    // 2. عارض ملف الجدول الرسمي الأصلي
+    activeView === "pdf" && React.createElement(
+      "div",
+      { className: "bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-3 sm:p-4 space-y-3" },
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-between flex-wrap gap-2 px-1" },
+        React.createElement("span", { className: "text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200" }, "📄 النسخة الرسمية المصورة لجدول التيرم الأول 2026 - 2027"),
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-2" },
+          React.createElement(
+            "a",
+            {
+              href: SCHEDULE_PDF_VIEW_URL,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              className: "px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700"
+            },
+            "↗️ فتح في نافذة مستقلة"
+          ),
+          React.createElement(
+            "a",
+            {
+              href: SCHEDULE_PDF_DOWNLOAD_URL,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              className: "px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+            },
+            "⬇️ تحميل"
+          )
+        )
+      ),
+      React.createElement("iframe", {
+        src: SCHEDULE_PDF_PREVIEW_URL,
+        className: "w-full h-[75vh] min-h-[520px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950",
+        allow: "autoplay"
+      })
+    ),
+
+    // 3. عارض ملف لائحة معهد المشورة
+    activeView === "bylaws" && React.createElement(
+      "div",
+      { className: "bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-3 sm:p-4 space-y-3" },
+      React.createElement(
+        "div",
+        { className: "flex items-center justify-between flex-wrap gap-2 px-1" },
+        React.createElement("span", { className: "text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200" }, "📜 لائحة معهد المشورة ونظام الدراسة"),
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-2" },
+          onOpenGuide && React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: onOpenGuide,
+              className: "px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 cursor-pointer"
+            },
+            "📋 فتح دليل الدارس"
+          ),
+          React.createElement(
+            "a",
+            {
+              href: BYLAWS_PDF_DOWNLOAD_URL,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              className: "px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+            },
+            "⬇️ تحميل اللائحة"
+          )
+        )
+      ),
+      React.createElement("iframe", {
+        src: BYLAWS_PDF_PREVIEW_URL,
+        className: "w-full h-[75vh] min-h-[520px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950",
+        allow: "autoplay"
+      })
+    )
+  );
+};
+
 // Module: pages/BooksPage.js
 // شاشة الكتب والمراجع مع فصول الكتاب والملخص الصوتي لكل فصل وحصر الذكاء للمسؤول
 window.BooksPage = function(props) {
@@ -64778,11 +65122,33 @@ window.StudentGuidePage = function(props) {
       id: "doc_bylaws",
       title: "لائحة معهد المشورة ونظام الدراسة",
       description: "القواعد المنظمة للحضور والغياب، التقييم، ونظام الامتحانات والتخرج",
-      files: [],
-      driveUrl: "",
+      files: [
+        {
+          name: "لائحة معهد المشورة ونظام الدراسة.pdf",
+          url: "https://drive.google.com/file/d/1eKilNF6JDPHHMsrtemQW99onAf2wjOYW/view",
+          size: "346 KB"
+        }
+      ],
+      driveUrl: "https://drive.google.com/file/d/1eKilNF6JDPHHMsrtemQW99onAf2wjOYW/view",
       category: "لوائح ومنهج",
       icon: "📜",
       order: 2
+    },
+    {
+      id: "doc_term1_schedule",
+      title: "جدول محاضرات التيرم الأول 2026 - 2027",
+      description: "الجدول الزمني الرسمي الكامل لمحاضرات التيرم الأول وتقسيم المواد الدراسية الخمس ومواعيد الزووم والحضور",
+      files: [
+        {
+          name: "جدول التيرم الأول 2026 - 2027.pdf",
+          url: "https://drive.google.com/file/d/1VMEf7M67SCigE0L0WtD33d7Mkjgf6Ei9/view",
+          size: "661 KB"
+        }
+      ],
+      driveUrl: "https://drive.google.com/file/d/1VMEf7M67SCigE0L0WtD33d7Mkjgf6Ei9/view",
+      category: "جداول ومواعيد",
+      icon: "🗓️",
+      order: 3
     }
   ];
 
@@ -64795,7 +65161,25 @@ window.StudentGuidePage = function(props) {
         size: "ملف درايف"
       });
     }
-    return Object.assign({}, d, { files: files });
+    var defMatch = defaultDocs.find(function(defD) { return defD.id === d.id; });
+    if (files.length === 0 && defMatch && Array.isArray(defMatch.files) && defMatch.files.length > 0) {
+      files = defMatch.files.slice();
+    }
+    var finalDriveUrl = (d.driveUrl && d.driveUrl.trim())
+      ? d.driveUrl.trim()
+      : ((files[0] && files[0].url) ? files[0].url : (defMatch ? defMatch.driveUrl : ""));
+    return Object.assign({}, d, { files: files, driveUrl: finalDriveUrl });
+  };
+
+  var mergeDocsWithDefaults = function(list) {
+    var normalizedList = (list || []).map(normalizeDocFiles);
+    defaultDocs.forEach(function(defDoc) {
+      if (!normalizedList.some(function(item) { return item.id === defDoc.id; })) {
+        normalizedList.push(normalizeDocFiles(defDoc));
+      }
+    });
+    normalizedList.sort(function(a, b) { return (a.order || 99) - (b.order || 99); });
+    return normalizedList;
   };
 
   var fetchDocuments = async function() {
@@ -64820,11 +65204,12 @@ window.StudentGuidePage = function(props) {
       } else {
         var list = [];
         snap.forEach(function(doc) {
-          list.push(normalizeDocFiles(Object.assign({ id: doc.id }, doc.data())));
+          list.push(Object.assign({ id: doc.id }, doc.data()));
         });
-        setDocuments(list);
+        var mergedDocs = mergeDocsWithDefaults(list);
+        setDocuments(mergedDocs);
         if (utils.setLocal) {
-          utils.setLocal("counsel_guide_docs_backup", list);
+          utils.setLocal("counsel_guide_docs_backup", mergedDocs);
         }
       }
     } catch (e) {
@@ -64845,11 +65230,12 @@ window.StudentGuidePage = function(props) {
           if (!snap.empty) {
             var list = [];
             snap.forEach(function(doc) {
-              list.push(normalizeDocFiles(Object.assign({ id: doc.id }, doc.data())));
+              list.push(Object.assign({ id: doc.id }, doc.data()));
             });
-            setDocuments(list);
+            var mergedDocs = mergeDocsWithDefaults(list);
+            setDocuments(mergedDocs);
             if (utils.setLocal) {
-              utils.setLocal("counsel_guide_docs_backup", list);
+              utils.setLocal("counsel_guide_docs_backup", mergedDocs);
             }
           }
           setIsLoading(false);
@@ -70693,7 +71079,7 @@ function App() {
   var [activeTab, setActiveTab] = React.useState(function() {
     var hash = (window.location.hash || "").replace("#", "").trim();
     var saved = utils.getLocal("counsel_active_tab");
-    var validTabs = ["lectures", "books", "student_guide", "guide", "curriculum", "notes", "rating", "tasks", "summary_podcast", "users_admin", "users", "error_reports", "errors", "settings", "updates"];
+    var validTabs = ["lectures", "term_schedule", "books", "student_guide", "guide", "curriculum", "notes", "rating", "tasks", "summary_podcast", "users_admin", "users", "error_reports", "errors", "settings", "updates"];
     if (hash === "guide") hash = "student_guide";
     if (hash && validTabs.indexOf(hash) !== -1) return hash;
     if (saved === "guide") saved = "student_guide";
@@ -72364,6 +72750,11 @@ function App() {
             onOpenRecycleBin: function() { setIsRecycleBinOpen(true); }
           })
         ),
+        activeTab === "term_schedule" && window.TermSchedulePage && React.createElement(window.TermSchedulePage, {
+          currentUser: effectiveUser,
+          onOpenGuide: function() { handleTabChange("student_guide"); },
+          onOpenLectures: function() { handleTabChange("lectures"); }
+        }),
         activeTab === "student_guide" && React.createElement(window.StudentGuidePage, { currentUser: effectiveUser }),
         activeTab === "curriculum" && React.createElement(window.CurriculumPage, { currentUser: effectiveUser }),
         activeTab === "notes" && React.createElement(window.NotesPage, { currentUser: effectiveUser }),

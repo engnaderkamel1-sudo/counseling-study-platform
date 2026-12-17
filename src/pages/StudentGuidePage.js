@@ -79,11 +79,33 @@ window.StudentGuidePage = function(props) {
       id: "doc_bylaws",
       title: "لائحة معهد المشورة ونظام الدراسة",
       description: "القواعد المنظمة للحضور والغياب، التقييم، ونظام الامتحانات والتخرج",
-      files: [],
-      driveUrl: "",
+      files: [
+        {
+          name: "لائحة معهد المشورة ونظام الدراسة.pdf",
+          url: "https://drive.google.com/file/d/1eKilNF6JDPHHMsrtemQW99onAf2wjOYW/view",
+          size: "346 KB"
+        }
+      ],
+      driveUrl: "https://drive.google.com/file/d/1eKilNF6JDPHHMsrtemQW99onAf2wjOYW/view",
       category: "لوائح ومنهج",
       icon: "📜",
       order: 2
+    },
+    {
+      id: "doc_term1_schedule",
+      title: "جدول محاضرات التيرم الأول 2026 - 2027",
+      description: "الجدول الزمني الرسمي الكامل لمحاضرات التيرم الأول وتقسيم المواد الدراسية الخمس ومواعيد الزووم والحضور",
+      files: [
+        {
+          name: "جدول التيرم الأول 2026 - 2027.pdf",
+          url: "https://drive.google.com/file/d/1VMEf7M67SCigE0L0WtD33d7Mkjgf6Ei9/view",
+          size: "661 KB"
+        }
+      ],
+      driveUrl: "https://drive.google.com/file/d/1VMEf7M67SCigE0L0WtD33d7Mkjgf6Ei9/view",
+      category: "جداول ومواعيد",
+      icon: "🗓️",
+      order: 3
     }
   ];
 
@@ -96,7 +118,25 @@ window.StudentGuidePage = function(props) {
         size: "ملف درايف"
       });
     }
-    return Object.assign({}, d, { files: files });
+    var defMatch = defaultDocs.find(function(defD) { return defD.id === d.id; });
+    if (files.length === 0 && defMatch && Array.isArray(defMatch.files) && defMatch.files.length > 0) {
+      files = defMatch.files.slice();
+    }
+    var finalDriveUrl = (d.driveUrl && d.driveUrl.trim())
+      ? d.driveUrl.trim()
+      : ((files[0] && files[0].url) ? files[0].url : (defMatch ? defMatch.driveUrl : ""));
+    return Object.assign({}, d, { files: files, driveUrl: finalDriveUrl });
+  };
+
+  var mergeDocsWithDefaults = function(list) {
+    var normalizedList = (list || []).map(normalizeDocFiles);
+    defaultDocs.forEach(function(defDoc) {
+      if (!normalizedList.some(function(item) { return item.id === defDoc.id; })) {
+        normalizedList.push(normalizeDocFiles(defDoc));
+      }
+    });
+    normalizedList.sort(function(a, b) { return (a.order || 99) - (b.order || 99); });
+    return normalizedList;
   };
 
   var fetchDocuments = async function() {
@@ -121,11 +161,12 @@ window.StudentGuidePage = function(props) {
       } else {
         var list = [];
         snap.forEach(function(doc) {
-          list.push(normalizeDocFiles(Object.assign({ id: doc.id }, doc.data())));
+          list.push(Object.assign({ id: doc.id }, doc.data()));
         });
-        setDocuments(list);
+        var mergedDocs = mergeDocsWithDefaults(list);
+        setDocuments(mergedDocs);
         if (utils.setLocal) {
-          utils.setLocal("counsel_guide_docs_backup", list);
+          utils.setLocal("counsel_guide_docs_backup", mergedDocs);
         }
       }
     } catch (e) {
@@ -146,11 +187,12 @@ window.StudentGuidePage = function(props) {
           if (!snap.empty) {
             var list = [];
             snap.forEach(function(doc) {
-              list.push(normalizeDocFiles(Object.assign({ id: doc.id }, doc.data())));
+              list.push(Object.assign({ id: doc.id }, doc.data()));
             });
-            setDocuments(list);
+            var mergedDocs = mergeDocsWithDefaults(list);
+            setDocuments(mergedDocs);
             if (utils.setLocal) {
-              utils.setLocal("counsel_guide_docs_backup", list);
+              utils.setLocal("counsel_guide_docs_backup", mergedDocs);
             }
           }
           setIsLoading(false);

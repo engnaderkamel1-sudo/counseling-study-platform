@@ -9,7 +9,7 @@ function App() {
   var [activeTab, setActiveTab] = React.useState(function() {
     var hash = (window.location.hash || "").replace("#", "").trim();
     var saved = utils.getLocal("counsel_active_tab");
-    var validTabs = ["lectures", "books", "student_guide", "guide", "curriculum", "notes", "rating", "tasks", "summary_podcast", "users_admin", "users", "error_reports", "errors", "settings", "updates"];
+    var validTabs = ["lectures", "term_schedule", "books", "student_guide", "guide", "curriculum", "notes", "rating", "tasks", "summary_podcast", "users_admin", "users", "error_reports", "errors", "settings", "updates"];
     if (hash === "guide") hash = "student_guide";
     if (hash && validTabs.indexOf(hash) !== -1) return hash;
     if (saved === "guide") saved = "student_guide";
@@ -1680,6 +1680,11 @@ function App() {
             onOpenRecycleBin: function() { setIsRecycleBinOpen(true); }
           })
         ),
+        activeTab === "term_schedule" && window.TermSchedulePage && React.createElement(window.TermSchedulePage, {
+          currentUser: effectiveUser,
+          onOpenGuide: function() { handleTabChange("student_guide"); },
+          onOpenLectures: function() { handleTabChange("lectures"); }
+        }),
         activeTab === "student_guide" && React.createElement(window.StudentGuidePage, { currentUser: effectiveUser }),
         activeTab === "curriculum" && React.createElement(window.CurriculumPage, { currentUser: effectiveUser }),
         activeTab === "notes" && React.createElement(window.NotesPage, { currentUser: effectiveUser }),
