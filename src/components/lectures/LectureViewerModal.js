@@ -13,12 +13,198 @@ window.LectureViewerModal = function(props) {
   var handleDeleteLecture = props.handleDeleteLecture;
   var handleSavePosition = props.handleSavePosition;
   var filteredLectures = props.filteredLectures || [];
+  var playlistLectures = (Array.isArray(props.playlistLectures) && props.playlistLectures.length > 0)
+    ? props.playlistLectures
+    : filteredLectures;
+  var playlistTitle = props.playlistTitle || "";
+  var isPlaylistModeProp = props.isPlaylistMode;
+  var onTogglePlaylistMode = props.onTogglePlaylistMode;
+  var completedIdsProp = Array.isArray(props.completedIds) ? props.completedIds : [];
   var onSelectLecture = props.onSelectLecture;
 
   var [activeSubTab, setActiveSubTab] = React.useState("media"); // 'media', 'summary', 'transcript', 'slides', 'mindmap', 'quiz', 'handout', 'notes'
   var [isDisclaimerDismissed, setIsDisclaimerDismissed] = React.useState(false);
   var [mediaStartSeconds, setMediaStartSeconds] = React.useState(null);
   var [activeJumpTimestamp, setActiveJumpTimestamp] = React.useState("");
+
+  var [localPlaylistMode, setLocalPlaylistMode] = React.useState(function() {
+    return (utils && utils.getLocal) ? (utils.getLocal("counsel_lectures_autoplay", false) === true) : false;
+  });
+  var isPlaylistMode = isPlaylistModeProp !== undefined ? !!isPlaylistModeProp : localPlaylistMode;
+  var handleSetPlaylistMode = function(val) {
+    var next = typeof val === "function" ? val(isPlaylistMode) : !!val;
+    if (onTogglePlaylistMode) onTogglePlaylistMode(next);
+    setLocalPlaylistMode(next);
+    if (utils && utils.setLocal) utils.setLocal("counsel_lectures_autoplay", next);
+  };
+
+  var playableQueue = React.useMemo(function() {
+    return (playlistLectures || []).filter(function(l) {
+      return !!(l && l.mediaUrl && l.mediaUrl.trim());
+    });
+  }, [playlistLectures]);
+  var currentPlayableIdx = activeLecture ? playableQueue.findIndex(function(l) { return l.id === activeLecture.id; }) : -1;
+  var prevPlayableLecture = currentPlayableIdx > 0 ? playableQueue[currentPlayableIdx - 1] : null;
+  var nextPlayableLecture = (currentPlayableIdx >= 0 && currentPlayableIdx < playableQueue.length - 1) ? playableQueue[currentPlayableIdx + 1] : null;
+
+  var ytId = (activeLecture && activeLecture.mediaUrl && utils && utils.getYouTubeVideoId)
+    ? utils.getYouTubeVideoId(activeLecture.mediaUrl)
+    : "";
+  var [ytApiReady, setYtApiReady] = React.useState(function() {
+    return !!(typeof window !== "undefined" && window.YT && window.YT.Player);
+  });
+  var [ytFallbackMode, setYtFallbackMode] = React.useState(false);
+  var ytContainerRef = React.useRef(null);
+  var ytPlayerRef = React.useRef(null);
+  var ytLoadedVideoIdRef = React.useRef("");
+  var isPlaylistModeRef = React.useRef(isPlaylistMode);
+  var nextPlayableLectureRef = React.useRef(nextPlayableLecture);
+  var onSelectLectureRef = React.useRef(onSelectLecture);
+  var shouldAutoPlayNextRef = React.useRef(false);
+
+  isPlaylistModeRef.current = isPlaylistMode;
+  nextPlayableLectureRef.current = nextPlayableLecture;
+  onSelectLectureRef.current = onSelectLecture;
+
+  var handleSelectFromQueue = function(targetLec) {
+    if (!targetLec || !onSelectLecture) return;
+    shouldAutoPlayNextRef.current = true;
+    setActiveSubTab("media");
+    onSelectLecture(targetLec);
+  };
+
+  React.useEffect(function() {
+    if (!ytId) return;
+    if (window.YT && window.YT.Player) {
+      setYtApiReady(true);
+      return;
+    }
+    var isMounted = true;
+    var prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function() {
+      if (typeof prevReady === "function") {
+        try { prevReady(); } catch (e) {}
+      }
+      if (isMounted) setYtApiReady(true);
+    };
+    if (!document.getElementById("counsel-yt-iframe-api")) {
+      var tag = document.createElement("script");
+      tag.id = "counsel-yt-iframe-api";
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      var firstScript = document.getElementsByTagName("script")[0];
+      if (firstScript && firstScript.parentNode) {
+        firstScript.parentNode.insertBefore(tag, firstScript);
+      } else if (document.head) {
+        document.head.appendChild(tag);
+      }
+    }
+    var pollCount = 0;
+    var pollTimer = setInterval(function() {
+      pollCount++;
+      if (window.YT && window.YT.Player) {
+        clearInterval(pollTimer);
+        if (isMounted) setYtApiReady(true);
+      } else if (pollCount >= 20) {
+        clearInterval(pollTimer);
+        if (isMounted) setYtFallbackMode(true);
+      }
+    }, 200);
+    return function() {
+      isMounted = false;
+      clearInterval(pollTimer);
+    };
+  }, [ytId]);
+
+  React.useEffect(function() {
+    var cleanupPlayer = function() {
+      if (ytPlayerRef.current) {
+        try { ytPlayerRef.current.destroy(); } catch (e) {}
+        ytPlayerRef.current = null;
+      }
+      ytLoadedVideoIdRef.current = "";
+      if (ytContainerRef.current) {
+        ytContainerRef.current.innerHTML = "";
+      }
+    };
+
+    if (activeSubTab !== "media" || !ytId || !ytApiReady || ytFallbackMode || !ytContainerRef.current) {
+      cleanupPlayer();
+      return;
+    }
+
+    var startSec = (mediaStartSeconds !== null && mediaStartSeconds >= 0) ? mediaStartSeconds : 0;
+
+    if (ytPlayerRef.current && typeof ytPlayerRef.current.loadVideoById === "function") {
+      if (ytLoadedVideoIdRef.current === ytId) {
+        if (mediaStartSeconds !== null && mediaStartSeconds >= 0) {
+          try {
+            ytPlayerRef.current.seekTo(startSec, true);
+            ytPlayerRef.current.playVideo();
+          } catch (e) {}
+        }
+      } else {
+        try {
+          ytPlayerRef.current.loadVideoById({ videoId: ytId, startSeconds: startSec });
+          ytLoadedVideoIdRef.current = ytId;
+          shouldAutoPlayNextRef.current = false;
+        } catch (e) {
+          cleanupPlayer();
+        }
+      }
+      return;
+    }
+
+    cleanupPlayer();
+    var hostDiv = document.createElement("div");
+    hostDiv.style.width = "100%";
+    hostDiv.style.height = "100%";
+    ytContainerRef.current.appendChild(hostDiv);
+
+    var shouldAutoStart = !!(shouldAutoPlayNextRef.current || isPlaylistModeRef.current || (mediaStartSeconds !== null && mediaStartSeconds >= 0));
+    shouldAutoPlayNextRef.current = false;
+    ytLoadedVideoIdRef.current = ytId;
+
+    try {
+      ytPlayerRef.current = new window.YT.Player(hostDiv, {
+        width: "100%",
+        height: "100%",
+        videoId: ytId,
+        playerVars: {
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          enablejsapi: 1,
+          autoplay: shouldAutoStart ? 1 : 0,
+          start: startSec > 0 ? startSec : undefined
+        },
+        events: {
+          onStateChange: function(ev) {
+            if (ev && ev.data === 0 && isPlaylistModeRef.current) {
+              var nextLec = nextPlayableLectureRef.current;
+              if (nextLec && onSelectLectureRef.current) {
+                shouldAutoPlayNextRef.current = true;
+                onSelectLectureRef.current(nextLec);
+              }
+            }
+          }
+        }
+      });
+    } catch (e) {
+      cleanupPlayer();
+      setYtFallbackMode(true);
+    }
+  }, [activeSubTab, ytId, ytApiReady, ytFallbackMode, mediaStartSeconds]);
+
+  React.useEffect(function() {
+    return function() {
+      if (ytPlayerRef.current) {
+        try { ytPlayerRef.current.destroy(); } catch (e) {}
+        ytPlayerRef.current = null;
+      }
+      ytLoadedVideoIdRef.current = "";
+    };
+  }, []);
 
   React.useEffect(function() {
     setIsDisclaimerDismissed(false);
@@ -1391,20 +1577,110 @@ window.LectureViewerModal = function(props) {
           React.createElement(
             "div",
             { className: "w-full rounded-2xl overflow-hidden bg-slate-950 aspect-video md:aspect-[21/9] flex items-center justify-center relative shadow-inner" },
-            React.createElement("iframe", {
-              key: "media-player-" + (mediaStartSeconds !== null ? mediaStartSeconds : "default"),
-              src: (function() {
-                var baseEmbed = utils.getMediaEmbedUrl(activeLecture.mediaUrl);
-                if (mediaStartSeconds !== null && mediaStartSeconds >= 0) {
-                  var sep = baseEmbed.indexOf("?") >= 0 ? "&" : "?";
-                  return baseEmbed + sep + "start=" + mediaStartSeconds + "&autoplay=1";
-                }
-                return baseEmbed;
-              })(),
-              className: "w-full h-full border-0",
-              allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
-              allowFullScreen: true
-            })
+            (ytId && ytApiReady && !ytFallbackMode)
+              ? React.createElement("div", { ref: ytContainerRef, className: "w-full h-full" })
+              : React.createElement("iframe", {
+                  key: "media-player-" + activeLecture.id + "-" + (mediaStartSeconds !== null ? mediaStartSeconds : "default"),
+                  src: (function() {
+                    var baseEmbed = utils.getMediaEmbedUrl(activeLecture.mediaUrl);
+                    if (mediaStartSeconds !== null && mediaStartSeconds >= 0) {
+                      var sep = baseEmbed.indexOf("?") >= 0 ? "&" : "?";
+                      return baseEmbed + sep + "start=" + mediaStartSeconds + "&autoplay=1";
+                    }
+                    return baseEmbed;
+                  })(),
+                  className: "w-full h-full border-0",
+                  allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+                  allowFullScreen: true
+                })
+          ),
+          // شريط التشغيل المتتالي وقائمة محاضرات المادة
+          playableQueue.length > 0 && React.createElement(
+            "div",
+            { className: "p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/80 space-y-2.5" },
+            React.createElement(
+              "div",
+              { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2" },
+              React.createElement(
+                "div",
+                { className: "flex items-center gap-2 flex-wrap" },
+                playlistTitle && React.createElement(
+                  "span",
+                  { className: "px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 text-[11px] font-black" },
+                  "📚 " + playlistTitle
+                ),
+                currentPlayableIdx >= 0 && React.createElement(
+                  "span",
+                  { className: "text-[11px] font-bold text-slate-600 dark:text-slate-300" },
+                  "المحاضرة " + (currentPlayableIdx + 1) + " من " + playableQueue.length
+                )
+              ),
+              React.createElement(
+                "div",
+                { className: "flex items-center gap-1.5 flex-wrap" },
+                playableQueue.length > 1 && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() { handleSetPlaylistMode(!isPlaylistMode); },
+                    className: "px-3 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 transition-all cursor-pointer border " +
+                      (isPlaylistMode
+                        ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800")
+                  },
+                  React.createElement("span", null, "🔁"),
+                  React.createElement("span", null, isPlaylistMode ? "التشغيل التلقائي مفعّل" : "تشغيل وراء بعض تلقائياً")
+                ),
+                prevPlayableLecture && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() { handleSelectFromQueue(prevPlayableLecture); },
+                    className: "px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                  },
+                  "◀ السابقة"
+                ),
+                nextPlayableLecture && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() { handleSelectFromQueue(nextPlayableLecture); },
+                    className: "px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-emerald-700 text-white text-[11px] font-bold hover:opacity-90 cursor-pointer"
+                  },
+                  "التالية ▶"
+                )
+              )
+            ),
+            playableQueue.length > 1 && React.createElement(
+              "div",
+              { className: "flex items-center gap-2 overflow-x-auto pb-1" },
+              playableQueue.map(function(qLec, qIdx) {
+                var isNow = activeLecture && qLec.id === activeLecture.id;
+                var isQueueDone = completedIdsProp.indexOf(qLec.id) !== -1;
+                return React.createElement(
+                  "button",
+                  {
+                    key: qLec.id,
+                    type: "button",
+                    onClick: function() { handleSelectFromQueue(qLec); },
+                    className: "shrink-0 max-w-[220px] px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1.5 cursor-pointer " +
+                      (isNow
+                        ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                        : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400")
+                  },
+                  React.createElement("span", { className: "font-mono opacity-80" }, (qIdx + 1) + "."),
+                  React.createElement("span", { className: "truncate" }, qLec.title),
+                  isNow
+                    ? React.createElement("span", { className: "shrink-0 text-[10px]" }, "▶")
+                    : (isQueueDone ? React.createElement("span", { className: "shrink-0 text-emerald-500 text-[10px]" }, "✓") : null)
+                );
+              })
+            ),
+            (!ytId && isPlaylistMode && playableQueue.length > 1) && React.createElement(
+              "p",
+              { className: "text-[10px] text-amber-700 dark:text-amber-300 font-medium" },
+              "💡 هذا التسجيل مرفوع خارج يوتيوب؛ عند انتهائه اضغط «التالية ▶» للانتقال للمحاضرة التالية."
+            )
           )
         ) : (function() {
           return React.createElement(

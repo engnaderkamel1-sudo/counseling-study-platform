@@ -27,6 +27,34 @@ window.LecturesPage = function(props) {
   var [showAddModal, setShowAddModal] = React.useState(false);
   var [showFilterModal, setShowFilterModal] = React.useState(false);
 
+  // وضع العرض المزدوج (عرض الجدول الزمني مقابل عرض المواد الدراسية) والتشغيل المتتالي
+  var [viewMode, setViewMode] = React.useState(function() {
+    return utils.getLocal("counsel_lectures_view_mode", "schedule") === "subjects" ? "subjects" : "schedule";
+  });
+  var [activeSubjectGroup, setActiveSubjectGroup] = React.useState(null);
+  var [playlistAutoPlay, setPlaylistAutoPlay] = React.useState(function() {
+    return utils.getLocal("counsel_lectures_autoplay", false) === true;
+  });
+
+  var normalizeSubjectName = function(subj) {
+    var s = String(subj || "").trim().replace(/\s+/g, " ");
+    return s || "عام";
+  };
+
+  var handleChangeViewMode = function(nextMode) {
+    setViewMode(nextMode);
+    utils.setLocal("counsel_lectures_view_mode", nextMode);
+    if (nextMode === "subjects") {
+      setActiveSubjectGroup(null);
+    }
+  };
+
+  var handleTogglePlaylistAutoPlay = function(val) {
+    var next = typeof val === "function" ? val(playlistAutoPlay) : !!val;
+    setPlaylistAutoPlay(next);
+    utils.setLocal("counsel_lectures_autoplay", next);
+  };
+
   // حقول الفلترة والبحث
   var [searchQuery, setSearchQuery] = React.useState("");
   var [selectedSubject, setSelectedSubject] = React.useState("الكل");
@@ -219,7 +247,8 @@ window.LecturesPage = function(props) {
   var speakersList = ["الكل"];
   var datesList = ["الكل"];
   lectures.forEach(function(l) {
-    if (l.subject && subjectsList.indexOf(l.subject) === -1) subjectsList.push(l.subject);
+    var normSubj = normalizeSubjectName(l.subject);
+    if (l.subject && subjectsList.indexOf(normSubj) === -1) subjectsList.push(normSubj);
     if (l.speaker && speakersList.indexOf(l.speaker) === -1) speakersList.push(l.speaker);
     if (l.date && datesList.indexOf(l.date) === -1) datesList.push(l.date);
   });
@@ -275,7 +304,7 @@ window.LecturesPage = function(props) {
 
   var filteredLectures = lectures.filter(function(lec) {
     var matchQuery = (lec.title + " " + (lec.subject || "") + " " + (lec.speaker || "") + " " + (lec.notes || "")).toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1;
-    var matchSubject = selectedSubject === "الكل" || lec.subject === selectedSubject;
+    var matchSubject = selectedSubject === "الكل" || normalizeSubjectName(lec.subject) === selectedSubject;
     var matchSpeaker = selectedSpeaker === "الكل" || lec.speaker === selectedSpeaker;
     var matchDate = selectedDate === "الكل" || lec.date === selectedDate;
     return matchQuery && matchSubject && matchSpeaker && matchDate;
@@ -305,6 +334,97 @@ window.LecturesPage = function(props) {
     setSelectedSpeaker("الكل");
     setSelectedDate("الكل");
     setSortByDate("asc");
+  };
+
+  // تجميع وتوحيد المواد الدراسية بناءً على أسماء المواد المسجلة في الجدول الفعلي
+  var getSubjectVisual = function(name) {
+    var n = String(name || "");
+    if (n.indexOf("النفس") !== -1 && n.indexOf("الشخصية") === -1) return { icon: "🧠", accent: "emerald" };
+    if (n.indexOf("الشخصية") !== -1 || n.indexOf("الأنماط") !== -1) return { icon: "👤", accent: "indigo" };
+    if (n.indexOf("الجسد") !== -1) return { icon: "📖", accent: "sky" };
+    if (n.indexOf("المشورة (أ)") !== -1) return { icon: "🕊️", accent: "amber" };
+    if (n.indexOf("المشورة (ب)") !== -1 || n.indexOf("أساسيات") !== -1 || n.indexOf("العلاقة") !== -1) return { icon: "🤝", accent: "teal" };
+    if (n.indexOf("آبائية") !== -1 || n.indexOf("الاعتراف") !== -1) return { icon: "⛪", accent: "violet" };
+    if (n.indexOf("الحيل") !== -1) return { icon: "🛡️", accent: "rose" };
+    if (n.indexOf("امتحان") !== -1 || n.indexOf("تقييم") !== -1 || n.indexOf("التخرج") !== -1) return { icon: "📝", accent: "purple" };
+    return { icon: "📚", accent: "slate" };
+  };
+
+  var subjectGroups = React.useMemo(function() {
+    var map = {};
+    var orderKeys = [];
+    filteredLectures.forEach(function(lec) {
+      var name = normalizeSubjectName(lec.subject);
+      if (!map[name]) {
+        map[name] = {
+          name: name,
+          lectures: [],
+          speakers: []
+        };
+        orderKeys.push(name);
+      }
+      map[name].lectures.push(lec);
+      if (lec.speaker && map[name].speakers.indexOf(lec.speaker) === -1) {
+        map[name].speakers.push(lec.speaker);
+      }
+    });
+
+    var groups = orderKeys.map(function(key) {
+      var g = map[key];
+      var chrono = g.lectures.slice().sort(function(a, b) {
+        var dateA = new Date(a.date).getTime() || 0;
+        var dateB = new Date(b.date).getTime() || 0;
+        if (dateA !== dateB) return dateA - dateB;
+        return (a.sessionOrder || 1) - (b.sessionOrder || 1);
+      });
+      var playable = chrono.filter(function(l) {
+        return !!(l.mediaUrl && l.mediaUrl.trim());
+      });
+      var examOnly = g.lectures.every(function(l) { return isItemExam(l); });
+      var pool = playable.length > 0 ? playable : chrono;
+      var doneCount = pool.filter(function(l) { return completedIds.indexOf(l.id) !== -1; }).length;
+      var firstDate = chrono[0] && chrono[0].date ? (new Date(chrono[0].date).getTime() || 0) : 0;
+      return {
+        name: g.name,
+        lectures: g.lectures,
+        chronologicalLectures: chrono,
+        playableLectures: playable,
+        speakers: g.speakers,
+        isExamOnly: examOnly,
+        doneCount: doneCount,
+        targetCount: pool.length,
+        firstDate: firstDate,
+        visual: getSubjectVisual(g.name)
+      };
+    });
+
+    groups.sort(function(a, b) {
+      if (a.isExamOnly !== b.isExamOnly) return a.isExamOnly ? 1 : -1;
+      if (b.playableLectures.length !== a.playableLectures.length) {
+        return b.playableLectures.length - a.playableLectures.length;
+      }
+      if (b.lectures.length !== a.lectures.length) {
+        return b.lectures.length - a.lectures.length;
+      }
+      return a.firstDate - b.firstDate;
+    });
+
+    return groups;
+  }, [filteredLectures, completedIds]);
+
+  var currentSubjectGroupObj = React.useMemo(function() {
+    if (!activeSubjectGroup) return null;
+    return subjectGroups.find(function(g) { return g.name === activeSubjectGroup; }) || null;
+  }, [activeSubjectGroup, subjectGroups]);
+
+  var handlePlaySubjectPlaylist = function(group, startLec) {
+    if (!group) return;
+    var queue = group.playableLectures || [];
+    var target = startLec || queue[0] || (group.chronologicalLectures && group.chronologicalLectures[0]) || null;
+    if (!target) return;
+    setActiveSubjectGroup(group.name);
+    handleTogglePlaylistAutoPlay(true);
+    setActiveLecture(target);
   };
 
   var processSelectedFile = function(file) {
@@ -1302,8 +1422,61 @@ window.LecturesPage = function(props) {
       )
     ),
 
-    // دليل ألوان جدول المحاضرات (الجمعة مقابل السبت، النهار مقابل المساء، والامتحانات)
-    !isLoadingLectures && filteredLectures.length > 0 && React.createElement(
+    // مبدّل العرض المزدوج: عرض الجدول الزمني مقابل عرض المواد الدراسية
+    !isLoadingLectures && lectures.length > 0 && React.createElement(
+      "div",
+      { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-2.5 sm:px-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs" },
+      React.createElement(
+        "div",
+        { className: "inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 w-full sm:w-auto" },
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { handleChangeViewMode("schedule"); },
+            className: "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer " +
+              (viewMode === "schedule"
+                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs border border-slate-200/70 dark:border-slate-700"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white")
+          },
+          React.createElement("span", null, "📅"),
+          React.createElement("span", null, "عرض الجدول الزمني")
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { handleChangeViewMode("subjects"); },
+            className: "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer " +
+              (viewMode === "subjects"
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white")
+          },
+          React.createElement("span", null, "📚"),
+          React.createElement("span", null, "عرض بالمواد"),
+          React.createElement(
+            "span",
+            {
+              className: "px-1.5 py-0.5 rounded-full text-[10px] font-black " +
+                (viewMode === "subjects"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300")
+            },
+            subjectGroups.length
+          )
+        )
+      ),
+      React.createElement(
+        "p",
+        { className: "text-[11px] font-medium text-slate-500 dark:text-slate-400 px-1" },
+        viewMode === "subjects"
+          ? "اختر أي مادة لعرض محاضراتها مجمّعة وتشغيلها وراء بعض تلقائياً"
+          : "جميع المحاضرات مرتبة حسب جدول الترم وأيام الجمعة والسبت"
+      )
+    ),
+
+    // دليل ألوان جدول المحاضرات (الجمعة مقابل السبت، النهار مقابل المساء، والامتحانات) - يظهر في عرض الجدول أو داخل تفاصيل المادة
+    !isLoadingLectures && filteredLectures.length > 0 && (viewMode === "schedule" || currentSubjectGroupObj) && React.createElement(
       "div",
       { className: "flex items-center flex-wrap gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-bold shadow-2xs" },
       React.createElement("span", { className: "text-slate-500 dark:text-slate-400 ml-1" }, "دليل الألوان:"),
@@ -1315,43 +1488,279 @@ window.LecturesPage = function(props) {
       React.createElement("span", { className: "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-200 border border-purple-300 dark:border-purple-700" }, "📝 امتحان (بدون ساعة)")
     ),
 
-    // قائمة أسطر المحاضرات المدمجة والواضحة
+    // قائمة أسطر المحاضرات أو عرض المواد الدراسية المجمّعة
     isLoadingLectures ? React.createElement(
       "div",
       { className: "p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3 animate-pulse" },
       React.createElement("div", { className: "text-3xl animate-spin inline-block" }, "⏳"),
       React.createElement("h3", { className: "text-base font-bold text-slate-900 dark:text-white" }, "في انتظار تحميل المحاضرات..."),
       React.createElement("p", { className: "text-xs text-slate-500 max-w-sm mx-auto" }, "جاري الاتصال بقاعدة البيانات ومزامنة أحدث المحاضرات والملفات الدراسية.")
-    ) : (filteredLectures.length > 0 ? React.createElement(
-      "div",
-      { className: "space-y-2" },
-      filteredLectures.map(function(lec) {
-        var seq = itemSeqInfo[lec.id] || { isExam: isItemExam(lec), num: 1, titleBadge: "#1", fullLabel: "المحاضرة" };
-        var st = getLectureStatus(lec);
-        var isCurrent = activeLecture && activeLecture.id === lec.id;
-        var isDone = completedIds.indexOf(lec.id) !== -1;
+    ) : (filteredLectures.length > 0 ? (
+      viewMode === "subjects" ? (
+        currentSubjectGroupObj ? (function() {
+          var g = currentSubjectGroupObj;
+          var pct = g.targetCount > 0 ? Math.min(100, Math.round((g.doneCount / g.targetCount) * 100)) : 0;
+          return React.createElement(
+            "div",
+            { className: "space-y-3" },
+            // بطاقة رأس المادة مع زر الرجوع وزر التشغيل المتتالي
+            React.createElement(
+              "div",
+              { className: "bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-emerald-200/80 dark:border-emerald-800/60 shadow-sm space-y-3" },
+              React.createElement(
+                "div",
+                { className: "flex flex-col md:flex-row md:items-center justify-between gap-3" },
+                React.createElement(
+                  "div",
+                  { className: "flex items-start sm:items-center gap-3 min-w-0" },
+                  React.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: function() { setActiveSubjectGroup(null); },
+                      className: "px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
+                    },
+                    React.createElement("span", null, "➡"),
+                    React.createElement("span", null, "كل المواد")
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "min-w-0" },
+                    React.createElement(
+                      "div",
+                      { className: "flex items-center gap-2 flex-wrap" },
+                      React.createElement("span", { className: "text-xl" }, g.visual.icon),
+                      React.createElement("h3", { className: "text-base sm:text-lg font-black text-slate-900 dark:text-white" }, g.name),
+                      React.createElement(
+                        "span",
+                        { className: "px-2.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold" },
+                        g.playableLectures.length + " متاحة من " + g.lectures.length
+                      )
+                    ),
+                    g.speakers.length > 0 && React.createElement(
+                      "p",
+                      { className: "text-xs text-slate-500 dark:text-slate-400 mt-1" },
+                      "المحاضرون: " + g.speakers.join(" • ")
+                    )
+                  )
+                ),
+                React.createElement(
+                  "div",
+                  { className: "flex items-center gap-2 flex-wrap shrink-0" },
+                  g.playableLectures.length > 0 && React.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: function() { handlePlaySubjectPlaylist(g); },
+                      className: "w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+                    },
+                    React.createElement("span", null, g.playableLectures.length > 1 ? "🔁" : "▶"),
+                    React.createElement("span", null, g.playableLectures.length > 1 ? ("تشغيل الـ " + g.playableLectures.length + " محاضرات وراء بعض") : "تشغيل المحاضرة المتاحة")
+                  )
+                )
+              ),
+              // شريط تقدم المادة
+              React.createElement(
+                "div",
+                { className: "flex items-center gap-3 pt-1" },
+                React.createElement(
+                  "div",
+                  { className: "flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden" },
+                  pct > 0 && React.createElement("div", {
+                    className: "h-full bg-emerald-500 rounded-full transition-all duration-500",
+                    style: { width: pct + "%" }
+                  })
+                ),
+                React.createElement(
+                  "span",
+                  { className: "text-[11px] font-bold text-slate-600 dark:text-slate-300 shrink-0 font-mono" },
+                  g.doneCount + "/" + g.targetCount + " (" + pct + "%)"
+                )
+              )
+            ),
+            // قائمة محاضرات المادة المختارة
+            React.createElement(
+              "div",
+              { className: "space-y-2" },
+              g.chronologicalLectures.map(function(lec) {
+                var seq = itemSeqInfo[lec.id] || { isExam: isItemExam(lec), num: 1, titleBadge: "#1", fullLabel: "المحاضرة" };
+                var st = getLectureStatus(lec);
+                var isCurrent = activeLecture && activeLecture.id === lec.id;
+                var isDone = completedIds.indexOf(lec.id) !== -1;
+                var hasMultiSessions = (dateSessionsCount[(lec.date || "").trim()] || 0) > 1;
 
-        var hasMultiSessions = (dateSessionsCount[(lec.date || "").trim()] || 0) > 1;
+                return React.createElement(window.LectureRow, {
+                  key: lec.id,
+                  lec: lec,
+                  seq: seq,
+                  st: st,
+                  isCurrent: isCurrent,
+                  isCompleted: isDone,
+                  hasMultipleSessions: hasMultiSessions,
+                  onToggleCompleted: handleToggleCompleted,
+                  currentUser: currentUser,
+                  utils: utils,
+                  onSelect: function(item) { setActiveLecture(item); },
+                  onEdit: function(item) { openEditModal(item); },
+                  onDelete: function(item) { handleDeleteLecture(item); },
+                  onClearZoom: function(item) { handleClearZoomLink(item); },
+                  onAddSession: handleAddSessionForLecture,
+                  onAddNextPart: handleAddNextPartForLecture
+                });
+              })
+            )
+          );
+        })() : React.createElement(
+          "div",
+          { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" },
+          subjectGroups.map(function(g) {
+            var pct = g.targetCount > 0 ? Math.min(100, Math.round((g.doneCount / g.targetCount) * 100)) : 0;
+            var hasPlayable = g.playableLectures.length > 0;
+            return React.createElement(
+              "div",
+              {
+                key: g.name,
+                onClick: function() { setActiveSubjectGroup(g.name); },
+                className: "group bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600 p-4 sm:p-5 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4"
+              },
+              React.createElement(
+                "div",
+                { className: "space-y-3" },
+                // رأس البطاقة
+                React.createElement(
+                  "div",
+                  { className: "flex items-start justify-between gap-2.5" },
+                  React.createElement(
+                    "div",
+                    { className: "flex items-center gap-2.5 min-w-0" },
+                    React.createElement(
+                      "div",
+                      { className: "w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-xl shrink-0" },
+                      g.visual.icon
+                    ),
+                    React.createElement(
+                      "div",
+                      { className: "min-w-0" },
+                      React.createElement("h3", { className: "text-sm sm:text-base font-black text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug" }, g.name),
+                      g.speakers.length > 0 && React.createElement("p", { className: "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5" }, g.speakers.join(" • "))
+                    )
+                  ),
+                  React.createElement(
+                    "span",
+                    {
+                      className: "px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 border " +
+                        (hasPlayable
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                          : "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700")
+                    },
+                    g.lectures.length + " محاضرة"
+                  )
+                ),
+                // شريط التقدم وحالة التوافر
+                React.createElement(
+                  "div",
+                  { className: "space-y-1.5" },
+                  React.createElement(
+                    "div",
+                    { className: "flex items-center justify-between text-[11px] font-bold" },
+                    React.createElement("span", { className: hasPlayable ? "text-emerald-600 dark:text-emerald-400" : "text-slate-400" },
+                      hasPlayable ? ("🎬 متاح للتشغيل: " + g.playableLectures.length + " من " + g.lectures.length) : "⏳ لم تُرفع التسجيلات بعد"
+                    ),
+                    React.createElement("span", { className: "font-mono text-slate-500 dark:text-slate-400" }, pct + "%")
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden" },
+                    pct > 0 && React.createElement("div", {
+                      className: "h-full bg-emerald-500 rounded-full transition-all duration-500",
+                      style: { width: pct + "%" }
+                    })
+                  )
+                ),
+                // معاينة سريعة لأول ٣ محاضرات في المادة
+                React.createElement(
+                  "div",
+                  { className: "space-y-1 bg-slate-50/80 dark:bg-slate-800/40 rounded-2xl p-2.5 border border-slate-100 dark:border-slate-800/80" },
+                  g.chronologicalLectures.slice(0, 3).map(function(item, idx) {
+                    var hasVid = !!(item.mediaUrl && item.mediaUrl.trim());
+                    return React.createElement(
+                      "div",
+                      { key: item.id, className: "flex items-center justify-between gap-2 text-[11px]" },
+                      React.createElement("span", { className: "truncate text-slate-700 dark:text-slate-300 font-medium" }, (idx + 1) + ". " + item.title),
+                      React.createElement("span", { className: "shrink-0 text-[10px]" }, hasVid ? "✅" : "⏳")
+                    );
+                  }),
+                  g.chronologicalLectures.length > 3 && React.createElement(
+                    "div",
+                    { className: "text-[10px] font-bold text-emerald-600 dark:text-emerald-400 pt-0.5" },
+                    "+ " + (g.chronologicalLectures.length - 3) + " محاضرات أخرى..."
+                  )
+                )
+              ),
+              // أزرار البطاقة
+              React.createElement(
+                "div",
+                { className: "flex items-center gap-2 pt-1" },
+                React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function(e) {
+                      e.stopPropagation();
+                      setActiveSubjectGroup(g.name);
+                    },
+                    className: "flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer"
+                  },
+                  "📂 عرض المحاضرات"
+                ),
+                hasPlayable && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function(e) {
+                      e.stopPropagation();
+                      handlePlaySubjectPlaylist(g);
+                    },
+                    className: "py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1 shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+                  },
+                  React.createElement("span", null, g.playableLectures.length > 1 ? "🔁" : "▶"),
+                  React.createElement("span", null, g.playableLectures.length > 1 ? "تشغيل متتالي" : "تشغيل")
+                )
+              )
+            );
+          })
+        )
+      ) : React.createElement(
+        "div",
+        { className: "space-y-2" },
+        filteredLectures.map(function(lec) {
+          var seq = itemSeqInfo[lec.id] || { isExam: isItemExam(lec), num: 1, titleBadge: "#1", fullLabel: "المحاضرة" };
+          var st = getLectureStatus(lec);
+          var isCurrent = activeLecture && activeLecture.id === lec.id;
+          var isDone = completedIds.indexOf(lec.id) !== -1;
 
-        return React.createElement(window.LectureRow, {
-          key: lec.id,
-          lec: lec,
-          seq: seq,
-          st: st,
-          isCurrent: isCurrent,
-          isCompleted: isDone,
-          hasMultipleSessions: hasMultiSessions,
-          onToggleCompleted: handleToggleCompleted,
-          currentUser: currentUser,
-          utils: utils,
-          onSelect: function(item) { setActiveLecture(item); },
-          onEdit: function(item) { openEditModal(item); },
-          onDelete: function(item) { handleDeleteLecture(item); },
-          onClearZoom: function(item) { handleClearZoomLink(item); },
-          onAddSession: handleAddSessionForLecture,
-          onAddNextPart: handleAddNextPartForLecture
-        });
-      })
+          var hasMultiSessions = (dateSessionsCount[(lec.date || "").trim()] || 0) > 1;
+
+          return React.createElement(window.LectureRow, {
+            key: lec.id,
+            lec: lec,
+            seq: seq,
+            st: st,
+            isCurrent: isCurrent,
+            isCompleted: isDone,
+            hasMultipleSessions: hasMultiSessions,
+            onToggleCompleted: handleToggleCompleted,
+            currentUser: currentUser,
+            utils: utils,
+            onSelect: function(item) { setActiveLecture(item); },
+            onEdit: function(item) { openEditModal(item); },
+            onDelete: function(item) { handleDeleteLecture(item); },
+            onClearZoom: function(item) { handleClearZoomLink(item); },
+            onAddSession: handleAddSessionForLecture,
+            onAddNextPart: handleAddNextPartForLecture
+          });
+        })
+      )
     ) : React.createElement(
       "div",
       { className: "p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 space-y-3" },
@@ -1381,7 +1790,14 @@ window.LecturesPage = function(props) {
       handleDeleteLecture: handleDeleteLecture,
       handleClearZoom: handleClearZoomLink,
       handleSavePosition: handleSavePosition,
-      filteredLectures: filteredLectures,
+      filteredLectures: (viewMode === "subjects" && currentSubjectGroupObj) ? currentSubjectGroupObj.chronologicalLectures : filteredLectures,
+      playlistLectures: (viewMode === "subjects" && currentSubjectGroupObj) ? currentSubjectGroupObj.chronologicalLectures : filteredLectures,
+      playlistTitle: (viewMode === "subjects" && currentSubjectGroupObj)
+        ? ("مادة: " + currentSubjectGroupObj.name)
+        : (selectedSubject !== "الكل" ? ("مادة: " + selectedSubject) : "قائمة المحاضرات"),
+      isPlaylistMode: playlistAutoPlay,
+      onTogglePlaylistMode: handleTogglePlaylistAutoPlay,
+      completedIds: completedIds,
       onSelectLecture: function(item) {
         setActiveLecture(item);
         setLectures(function(prev) {
