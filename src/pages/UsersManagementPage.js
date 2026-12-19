@@ -672,7 +672,7 @@ window.UsersManagementPage = function(props) {
   var approvedUsers = users.filter(function(u) { return u.status === "approved" && u.role !== "admin"; });
   var rejectedUsers = users.filter(function(u) { return u.status === "rejected"; });
 
-  // حساب الدارسين النشطين والمتواجدين الآن (خلال آخر 5 دقائق)
+  // حساب الدارسين النشطين والمتواجدين الآن (خلال آخر 7 دقائق لتوافق نبض الـ 5 دقائق)
   var onlineUsers = approvedUsers.filter(function(u) {
     var parseDate = window.APP_UTILS && window.APP_UTILS.parseTimestampDate;
     var lastActiveDate = parseDate
@@ -680,7 +680,7 @@ window.UsersManagementPage = function(props) {
       : null;
     if (!lastActiveDate) return false;
     var diffMs = Date.now() - lastActiveDate.getTime();
-    return diffMs <= 5 * 60 * 1000; // نشط خلال الـ 5 دقائق الماضية
+    return diffMs <= 7 * 60 * 1000;
   });
 
   // فحص اشتراك المستخدم في الإشعارات الفورية على الهاتف (على الدارسين المعتمدين فقط لتطابق الأرقام)
@@ -1594,7 +1594,7 @@ window.UsersManagementPage = function(props) {
               var diffHours = Math.floor(diffMins / 60);
               var diffDays = Math.floor(diffHours / 24);
 
-              if (diffMins < 5) {
+              if (diffMins < 7) {
                 isOnlineNow = true;
                 statusText = "متواجد الآن 🟢";
               } else if (diffMins < 60) {

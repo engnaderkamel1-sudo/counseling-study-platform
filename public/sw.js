@@ -1,7 +1,8 @@
 // Service Worker for Counseling Study Platform PWA
-const CACHE_NAME = 'counseling-pwa-v1797692493';
+const CACHE_NAME = 'counseling-pwa-v1797699872';
 const DATA_CACHE_NAME = 'counseling-data-v1';
-const PRESERVED_CACHES = [CACHE_NAME, DATA_CACHE_NAME, 'counsel-zoom-cache'];
+const STATIC_CACHE_NAME = 'counseling-static-v1';
+const PRESERVED_CACHES = [CACHE_NAME, DATA_CACHE_NAME, STATIC_CACHE_NAME, 'counsel-zoom-cache'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -87,8 +88,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // استراتيجية Cache-First للصور والأيقونات الثابتة لمنع سحبها في كل فتح للتطبيق
+  if (/\.(png|jpg|jpeg|webp|svg|ico)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.open(STATIC_CACHE_NAME).then(async (cache) => {
+        const cachedImg = await cache.match(req);
+        if (cachedImg) return cachedImg;
+        try {
+          const netRes = await fetch(req);
+          if (netRes && netRes.status === 200) {
+            cache.put(req, netRes.clone()).catch(() => {});
+          }
+          return netRes;
+        } catch (err) {
+          return new Response('', { status: 503, statusText: 'Offline' });
+        }
+      })
+    );
+    return;
+  }
+
   // لطلبات صفحات التطبيق وموارده الأساسية: الأولوية دائماً للإنترنت أولاً
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('.js') || url.pathname.endsWith('.png')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('.js')) {
     event.respondWith(
       fetch(req)
         .then((networkResponse) => {

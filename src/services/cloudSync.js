@@ -1609,15 +1609,25 @@ window.CloudSyncService = {
     }
   },
 
-  // إرسال نبض التواجد السحابي (Heartbeat) وتحديث مدة المذاكرة بدقة وخفة تامة
+  // إرسال نبض التواجد السحابي (Heartbeat) وتحديث مدة المذاكرة بأقل استهلاك لفايربيز (كل 5 دقائق عند النشاط فقط)
   sendPresenceHeartbeat: async function(currentUser) {
     if (!currentUser || !currentUser.id || !window.db) return;
     try {
-      // حماية من الإرسال المفرط المتتالي (بحد أقصى مرة كل دقيقتين ونصف)
+      var isAudioPlaying = false;
+      try {
+        if (window.__ACTIVE_PLAYING_AUDIO) isAudioPlaying = true;
+        else if (document.querySelector("audio:not([paused])")) isAudioPlaying = true;
+      } catch (eAud) {}
+      var isTabVisible = (typeof document.visibilityState === "undefined" || document.visibilityState !== "hidden");
+      if (!isTabVisible && !isAudioPlaying) {
+        return;
+      }
+
+      // حماية من الإرسال المفرط المتتالي (بحد أقصى مرة كل 4.7 دقيقة)
       var key = "last_presence_beat_" + currentUser.id;
       var lastBeat = parseInt(sessionStorage.getItem(key) || "0", 10);
       var now = Date.now();
-      var minIntervalMs = 140 * 1000; // 2.3 دقيقة
+      var minIntervalMs = 280 * 1000;
       if (lastBeat > 0 && (now - lastBeat < minIntervalMs)) {
         return;
       }
@@ -1631,22 +1641,11 @@ window.CloudSyncService = {
       // حساب وقت المكوث والمذاكرة الفعلي وتراكم الدقائق
       if (lastBeat > 0) {
         var elapsedMs = now - lastBeat;
-        // إذا كان الفارق بين دقيقتين و 10 دقائق (لتفادي حساب أوقات السكون الطويل)
-        if (elapsedMs >= 90 * 1000 && elapsedMs <= 10 * 60 * 1000) {
-          var isAudioPlaying = false;
-          try {
-            if (window.__ACTIVE_PLAYING_AUDIO) isAudioPlaying = true;
-            else if (document.querySelector("audio:not([paused])")) isAudioPlaying = true;
-          } catch (eAud) {}
-
-          var isTabVisible = (typeof document.visibilityState === "undefined" || document.visibilityState !== "hidden");
-          // احتساب الوقت إذا كان المستخدم نشطاً على الصفحة أو كان يستمع للمحاضرة/الكتاب في الخلفية
-          if (isTabVisible || isAudioPlaying) {
-            var elapsedMins = Math.round(elapsedMs / 60000);
-            if (elapsedMins > 0 && elapsedMins <= 10) {
-              updatePayload.totalMinutes = firebase.firestore.FieldValue.increment(elapsedMins);
-              updatePayload.lastSessionMinutes = firebase.firestore.FieldValue.increment(elapsedMins);
-            }
+        if (elapsedMs >= 90 * 1000 && elapsedMs <= 12 * 60 * 1000) {
+          var elapsedMins = Math.round(elapsedMs / 60000);
+          if (elapsedMins > 0 && elapsedMins <= 10) {
+            updatePayload.totalMinutes = firebase.firestore.FieldValue.increment(elapsedMins);
+            updatePayload.lastSessionMinutes = firebase.firestore.FieldValue.increment(elapsedMins);
           }
         }
       }

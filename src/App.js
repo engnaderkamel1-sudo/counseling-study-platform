@@ -340,42 +340,6 @@ function App() {
 
   var [hasUpdateAvailable, setHasUpdateAvailable] = React.useState(false);
 
-  // مراقبة توفر تحديث جديد للمنصة فوراً عند كل رفع
-  React.useEffect(function() {
-    var checkAppUpdate = async function() {
-      try {
-        var base = window.location.href.split("#")[0].split("?")[0];
-        var response = await fetch(base + "?_updateCheck=" + Date.now(), {
-          cache: "no-store",
-          headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
-        });
-        if (response.ok) {
-          var htmlText = await response.text();
-          var match = htmlText.match(/version:\s*"([^"]+)"/);
-          var bTimeMatch = htmlText.match(/buildTime:\s*"([^"]+)"/);
-          var isDifferentVersion = (match && match[1] && match[1] !== cfg.version);
-          var isDifferentTime = (bTimeMatch && bTimeMatch[1] && bTimeMatch[1] !== cfg.buildTime);
-          if (isDifferentVersion || isDifferentTime) {
-            setHasUpdateAvailable(true);
-          }
-        }
-      } catch (e) {}
-    };
-
-    var interval = setInterval(checkAppUpdate, 5000);
-    checkAppUpdate();
-
-    var onFocus = function() { checkAppUpdate(); };
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("visibilitychange", onFocus);
-
-    return function() {
-      clearInterval(interval);
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("visibilitychange", onFocus);
-    };
-  }, []);
-
   // التقاط حدث تثبيت التطبيق PWA
   React.useEffect(function() {
     var handleBeforeInstall = function(e) {
@@ -999,32 +963,41 @@ function App() {
           }
         } catch (eSnooze) {}
       }
+      var isSessionActiveForBeat = function() {
+        var isVisible = (typeof document.visibilityState === "undefined" || document.visibilityState !== "hidden");
+        var isAudioPlaying = false;
+        try {
+          if (window.__ACTIVE_PLAYING_AUDIO) isAudioPlaying = true;
+        } catch (eAud) {}
+        return isVisible || isAudioPlaying;
+      };
+
       if (window.CloudSyncService && typeof window.CloudSyncService.sendPresenceHeartbeat === "function") {
         window.CloudSyncService.sendPresenceHeartbeat(currentUser);
       }
 
-      // نبض دوري كل دقيقتين لتحديث حالة التواجد الحية
+      // نبض دوري كل 5 دقائق فقط عندما يكون التطبيق ظاهراً أو الصوت يعمل (لترشيد استهلاك فايربيز)
       var heartbeatInterval = setInterval(function() {
+        if (!isSessionActiveForBeat()) return;
         if (window.CloudSyncService && typeof window.CloudSyncService.sendPresenceHeartbeat === "function") {
           window.CloudSyncService.sendPresenceHeartbeat(currentUser);
         }
-      }, 2 * 60 * 1000);
+      }, 5 * 60 * 1000);
 
-      // تحديث النبض عند عودة المستخدم للتطبيق أو تفاعله معه
+      // تحديث النبض عند عودة المستخدم للتطبيق فقط
       var onUserAction = function() {
+        if (!isSessionActiveForBeat()) return;
         if (window.CloudSyncService && typeof window.CloudSyncService.sendPresenceHeartbeat === "function") {
           window.CloudSyncService.sendPresenceHeartbeat(currentUser);
         }
       };
       window.addEventListener("focus", onUserAction);
-      window.addEventListener("click", onUserAction);
       document.addEventListener("visibilitychange", onUserAction);
 
       return function() {
         if (notifRemindTimer) clearTimeout(notifRemindTimer);
         clearInterval(heartbeatInterval);
         window.removeEventListener("focus", onUserAction);
-        window.removeEventListener("click", onUserAction);
         document.removeEventListener("visibilitychange", onUserAction);
       };
     }
@@ -1323,7 +1296,11 @@ function App() {
                 try { localStorage.setItem("app_just_updated_at", Date.now().toString()); } catch (e) {}
                 if ("caches" in window) {
                   caches.keys().then(function(names) {
-                    for (var i = 0; i < names.length; i++) caches.delete(names[i]);
+                    for (var i = 0; i < names.length; i++) {
+                      if (names[i] !== "counseling-data-v1" && names[i] !== "counsel-zoom-cache" && names[i] !== "counseling-static-v1") {
+                        caches.delete(names[i]);
+                      }
+                    }
                   });
                 }
                 var cleanUrl = window.location.href.split("?")[0].split("#")[0] + "?v=" + Date.now() + (window.location.hash || "");
