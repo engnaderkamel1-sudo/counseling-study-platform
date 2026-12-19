@@ -1,0 +1,11 @@
+.backup_trash
+backup
+backup_subs
+__pycache__
+scratch
+scratch_*
+*.mp3
+*.ps1
+server
+extension
+*.pyc

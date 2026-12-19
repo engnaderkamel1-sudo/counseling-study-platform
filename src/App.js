@@ -79,6 +79,10 @@ function App() {
       try {
         var isSameSrc = audio.src && (audio.src === streamUrl || audio.src.endsWith(streamUrl));
         if (!isSameSrc) {
+          if (utils && utils.resetAudioFallback) {
+            var rawResumeUrl = record.chapterAudioUrl || (targetBook && (record.type === "track1" ? targetBook.audioTrack1Url : "")) || "";
+            if (rawResumeUrl) utils.resetAudioFallback(audio, rawResumeUrl);
+          }
           audio.src = streamUrl;
         }
         if (record.position && record.position > 0) {
@@ -725,17 +729,8 @@ function App() {
     };
 
     var zoomTimer = setInterval(checkZoomReminders, 30000);
-    // تشغيل فحص فوري عند التحميل
+    // تشغيل فحص محلي فوري عند التحميل (داخل المتصفح فقط بدون استهلاك خادم الاستضافة)
     checkZoomReminders();
-
-    // فحص سحابي دوري لانتهاء روابط زووم وإرسال التنبيهات السحابية
-    var triggerServerZoomCheck = function() {
-      try {
-        fetch("/api/check-zoom").catch(function() {});
-      } catch (eCheck) {}
-    };
-    triggerServerZoomCheck();
-    var serverZoomTimer = setInterval(triggerServerZoomCheck, 5 * 60 * 1000);
 
     // محاولة تفعيل المزامنة الدورية بالخلفية لـ PWA Android إن توفرت
     if ("serviceWorker" in navigator) {
@@ -750,17 +745,18 @@ function App() {
       }).catch(function() {});
     }
 
-    // تشغيل فحص فوري عند عودة المستخدم للتطبيق أو فتح الشاشة
+    // تشغيل فحص محلي عند عودة المستخدم للتطبيق أو فتح الشاشة
     var onWakeup = function() { checkZoomReminders(); };
-    window.addEventListener("focus", onWakeup);
-    document.addEventListener("visibilitychange", function() {
+    var onVisibilityWakeup = function() {
       if (!document.hidden) checkZoomReminders();
-    });
+    };
+    window.addEventListener("focus", onWakeup);
+    document.addEventListener("visibilitychange", onVisibilityWakeup);
 
     return function() {
       clearInterval(zoomTimer);
-      clearInterval(serverZoomTimer);
       window.removeEventListener("focus", onWakeup);
+      document.removeEventListener("visibilitychange", onVisibilityWakeup);
     };
   }, [appLectures]);
 

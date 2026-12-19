@@ -64,11 +64,13 @@
           navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
         }
 
-        // تفريغ ذاكرة الكاش بالكامل للمتصفح
+        // تفريغ ذاكرة الكاش لواجهة التطبيق مع الإبقاء على كاش البيانات الثابتة المفصولة
         if (window.caches && caches.keys) {
           caches.keys().then(function(keys) {
             return Promise.all(
-              keys.map(function(k) { return caches.delete(k); })
+              keys
+                .filter(function(k) { return k !== 'counseling-data-v1' && k !== 'counsel-zoom-cache'; })
+                .map(function(k) { return caches.delete(k); })
             );
           }).catch(function(e) {
             console.warn("[AutoUpdate] Cache clear error:", e);
@@ -95,76 +97,50 @@
       }
     };
 
-    // 3. التحقق من توفر تحديث عند الخادم
-    var checkForUpdate = function() {
-      if (updateAvailable || isUpdating) return;
+    // 3. التحقق الخفيف من توفر تحديث عبر ملف version.json فقط (حوالي 90 بايت بدلاً من سحب الصفحة الكاملة)
+    var lastCheckAtRef = React.useRef(0);
+    var checkInFlightRef = React.useRef(false);
+    var MIN_CHECK_COOLDOWN_MS = 5 * 60 * 1000; // 5 دقائق كحد أدنى بين الفحوصات المتتالية
+    var PERIODIC_CHECK_INTERVAL_MS = 10 * 60 * 1000; // فحص دوري كل 10 دقائق
 
-      var current = getLocalFingerprint();
-      var checkUrl = '/?_updateCheck=' + Date.now();
+    var checkForUpdate = function(force) {
+      if (updateAvailable || isUpdating || checkInFlightRef.current) return;
+      var now = Date.now();
+      if (!force && lastCheckAtRef.current > 0 && (now - lastCheckAtRef.current) < MIN_CHECK_COOLDOWN_MS) {
+        return;
+      }
 
-      fetch(checkUrl, {
+      checkInFlightRef.current = true;
+      lastCheckAtRef.current = now;
+
+      fetch('./version.json?_t=' + now, {
         cache: 'no-store',
         headers: {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache'
         }
       })
-      .then(function(res) {
-        if (!res.ok) throw new Error("Network response not ok");
-        return res.text();
+      .then(function(vRes) {
+        if (!vRes.ok) throw new Error("Network response not ok");
+        return vRes.json();
       })
-      .then(function(htmlText) {
-        if (!htmlText) return;
+      .then(function(vData) {
+        if (!vData) return;
+        var currentVer = (window.APP_CONFIG && window.APP_CONFIG.version) ? String(window.APP_CONFIG.version) : "";
+        var currentBuild = (window.APP_CONFIG && window.APP_CONFIG.buildTime) ? String(window.APP_CONFIG.buildTime) : "";
+        var remoteVer = vData.version ? String(vData.version) : "";
+        var remoteBuild = vData.buildTime ? String(vData.buildTime) : "";
 
-        var hasUpdate = false;
-
-        if (current.type === "assets") {
-          var jsMatch = htmlText.match(/<script[^>]+src=["']([^"']*assets\/[^"']+)["']/i);
-          var cssMatch = htmlText.match(/<link[^>]+href=["']([^"']*assets\/[^"']+)["']/i);
-          var remoteJs = jsMatch ? jsMatch[1] : "";
-          var remoteCss = cssMatch ? cssMatch[1] : "";
-          var remoteSrc = (remoteJs + "|" + remoteCss).trim();
-
-          if (remoteSrc && remoteSrc.indexOf("assets/") !== -1 && remoteSrc !== current.val) {
-            hasUpdate = true;
-          }
-        } else {
-          var verMatch = htmlText.match(/version:\s*["']([^"']+)["']/);
-          var remoteVer = verMatch ? verMatch[1] : "";
-          var buildTimeMatch = htmlText.match(/buildTime:\s*["']([^"']+)["']/);
-          var remoteBuildTime = buildTimeMatch ? buildTimeMatch[1] : "";
-          var remoteVal = (remoteVer + "|" + remoteBuildTime).trim();
-
-          if (remoteVal && remoteVal !== "|" && remoteVal !== current.val) {
-            hasUpdate = true;
-          }
-        }
-
-        // فحص مكمل لملف الإصدار
-        if (!hasUpdate) {
-          fetch('/version.json?_t=' + Date.now(), {
-            cache: 'no-store',
-            headers: { 'Cache-Control': 'no-cache' }
-          })
-          .then(function(vRes) {
-            if (vRes.ok) return vRes.json();
-            return null;
-          })
-          .then(function(vData) {
-            if (vData && vData.version) {
-              var currentVer = window.APP_CONFIG && window.APP_CONFIG.version ? window.APP_CONFIG.version : "";
-              if (currentVer && vData.version !== currentVer) {
-                handleUpdateFound();
-              }
-            }
-          })
-          .catch(function() {});
-        } else {
+        if ((remoteVer && currentVer && remoteVer !== currentVer) ||
+            (remoteBuild && currentBuild && remoteBuild !== currentBuild)) {
           handleUpdateFound();
         }
       })
       .catch(function(err) {
         console.debug("[AutoUpdate] Check skipped:", err);
+      })
+      .finally(function() {
+        checkInFlightRef.current = false;
       });
     };
 
@@ -240,30 +216,27 @@
         }
       } catch (e) {}
 
-      // جـ. جدولة فحوصات الخادم
-      // 1) فحص فوري بعد 500 مللي ثانية
+      // جـ. جدولة فحوصات الخادم الخفيفة (version.json فقط، بفترة تهدئة 5 دقائق)
+      // 1) فحص أولي خفيف بعد 2.5 ثانية من الفتح
       var t1 = setTimeout(function() {
-        checkForUpdate();
-      }, 500);
+        checkForUpdate(true);
+      }, 2500);
 
-      // 2) فحص متابعة بعد 30 ثانية
-      var t2 = setTimeout(function() {
-        checkForUpdate();
-      }, 30000);
-
-      // 3) فحص دوري كل 30 ثانية
+      // 2) فحص دوري كل 10 دقائق بدلاً من كل 30 ثانية
       var interval = setInterval(function() {
-        checkForUpdate();
-      }, 30000);
+        checkForUpdate(false);
+      }, PERIODIC_CHECK_INTERVAL_MS);
 
-      // 4) فحص فوري عند عودة المستخدم للتطبيق
+      // 3) فحص عند عودة المستخدم للتطبيق (يحترم فترة التهدئة 5 دقائق)
       var handleVisibilityChange = function() {
         if (document.visibilityState === 'visible') {
-          checkForUpdate();
+          checkForUpdate(false);
         }
       };
       var handleFocus = function() {
-        checkForUpdate();
+        if (!document.hidden) {
+          checkForUpdate(false);
+        }
       };
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -271,7 +244,6 @@
 
       return function() {
         clearTimeout(t1);
-        clearTimeout(t2);
         clearInterval(interval);
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         window.removeEventListener('focus', handleFocus);

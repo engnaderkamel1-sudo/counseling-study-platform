@@ -51,31 +51,87 @@ window.APP_UTILS.isExpiredAudioUrl = function(url) {
   return false;
 };
 
-// تحويل رابط جوجل درايف أو الملفات لرابط تشغيل صوتي مباشر بمشغل HTML5 Audio
+// تحويل رابط جوجل درايف أو الملفات لرابط تشغيل صوتي مباشر أولاً (بدون المرور على خادم الاستضافة)
 window.APP_UTILS.getAudioStreamUrl = function(url) {
   if (!url) return "";
   var driveId = window.APP_UTILS.extractDriveId(url);
   if (driveId) {
-    // استخدام بروكسي البث الصوتي المباشر النقي لتجاوز قيود CORP و CORS الصارمة في المتصفحات
-    return "/api/audio-proxy?id=" + driveId;
+    // البث المباشر من Google Drive لتجنب استنزاف حصة نقل البيانات من دوال الخادم
+    return "https://drive.usercontent.google.com/download?id=" + driveId + "&export=download&confirm=t";
   }
   if (window.APP_UTILS.isExpiredAudioUrl(url)) return "";
   return url;
 };
 
-// روابط بديلة للبث الصوتي من درايف في حال قيود المتصفحات
+// رابط الوسيط الاحتياطي عند تعذر التشغيل المباشر على بعض المتصفحات
+window.APP_UTILS.getAudioProxyUrl = function(url) {
+  if (!url) return "";
+  var driveId = window.APP_UTILS.extractDriveId(url);
+  if (driveId) {
+    return "/api/audio-proxy?id=" + driveId;
+  }
+  return url;
+};
+
+// قائمة الروابط البديلة بالترتيب: المباشر أولاً ثم الوسيط كآخر ملاذ
 window.APP_UTILS.getAudioStreamCandidates = function(url) {
   if (!url) return [];
   var driveId = window.APP_UTILS.extractDriveId(url);
   if (driveId) {
     return [
       "https://drive.usercontent.google.com/download?id=" + driveId + "&export=download&confirm=t",
-      "https://docs.google.com/uc?export=download&id=" + driveId,
-      "https://drive.google.com/uc?export=download&id=" + driveId,
-      "https://lh3.googleusercontent.com/d/" + driveId
+      "https://docs.google.com/uc?export=download&confirm=t&id=" + driveId,
+      "/api/audio-proxy?id=" + driveId
     ];
   }
   return [url];
+};
+
+// تصفير عداد الروابط البديلة عند اختيار مقطع صوتي جديد
+window.APP_UTILS.resetAudioFallback = function(audioEl, rawUrl) {
+  if (!audioEl) return;
+  audioEl.__rawAudioSourceUrl = rawUrl || "";
+  audioEl.__audioFallbackIdx = 0;
+};
+
+// الانتقال التلقائي للرابط البديل عند فشل التشغيل المباشر (ينتهي بالوسيط عند الحاجة فقط)
+window.APP_UTILS.tryNextAudioFallback = function(audioEl, rawUrl, shouldAutoPlay) {
+  if (!audioEl) return false;
+  var sourceUrl = rawUrl || audioEl.__rawAudioSourceUrl || audioEl.src || "";
+  var candidates = window.APP_UTILS.getAudioStreamCandidates(sourceUrl);
+  if (!Array.isArray(candidates) || candidates.length <= 1) return false;
+
+  var nextIdx = (typeof audioEl.__audioFallbackIdx === "number" ? audioEl.__audioFallbackIdx : 0) + 1;
+  if (nextIdx >= candidates.length) return false;
+
+  audioEl.__rawAudioSourceUrl = sourceUrl;
+  audioEl.__audioFallbackIdx = nextIdx;
+  var nextSrc = candidates[nextIdx];
+  if (!nextSrc) return false;
+
+  try {
+    var wasPlaying = shouldAutoPlay !== undefined ? Boolean(shouldAutoPlay) : (!audioEl.paused || audioEl.autoplay);
+    var savedTime = (audioEl.currentTime && audioEl.currentTime > 0) ? audioEl.currentTime : 0;
+    audioEl.src = nextSrc;
+    if (savedTime > 0) {
+      var restoreOnce = function() {
+        audioEl.removeEventListener("loadedmetadata", restoreOnce);
+        try {
+          if (audioEl.duration && savedTime < audioEl.duration) {
+            audioEl.currentTime = savedTime;
+          }
+        } catch (eTime) {}
+      };
+      audioEl.addEventListener("loadedmetadata", restoreOnce);
+    }
+    if (wasPlaying) {
+      var p = audioEl.play();
+      if (p && typeof p.catch === "function") p.catch(function() {});
+    }
+    return true;
+  } catch (eFb) {
+    return false;
+  }
 };
 
 // عنصر صوتي دائم وغير قابل للتلف لضمان التشغيل الفوري والاحتفاظ بتصريح المتصفح للصوت

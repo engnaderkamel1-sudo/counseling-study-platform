@@ -169,10 +169,13 @@ function parseLectureSchedule(dateStr, timeStr, notesStr) {
   };
 }
 
-async function fetchAllCollectionDocs(collectionName, pageSize = 100) {
+async function fetchAllCollectionDocs(collectionName, pageSize = 100, fieldPaths = []) {
   const allDocs = [];
   let pageToken = null;
-  const baseUrl = `${FIRESTORE_BASE}/${collectionName}?pageSize=${pageSize}`;
+  const maskQuery = Array.isArray(fieldPaths) && fieldPaths.length > 0
+    ? '&' + fieldPaths.map(fp => `mask.fieldPaths=${encodeURIComponent(fp)}`).join('&')
+    : '';
+  const baseUrl = `${FIRESTORE_BASE}/${collectionName}?pageSize=${pageSize}${maskQuery}`;
 
   while (true) {
     const url = pageToken ? `${baseUrl}&pageToken=${encodeURIComponent(pageToken)}` : baseUrl;
@@ -196,7 +199,7 @@ async function fetchSubscribedDevices() {
   const userRecords = [];
 
   try {
-    const docs = await fetchAllCollectionDocs('users', 200);
+    const docs = await fetchAllCollectionDocs('users', 200, ['status', 'pushSubscription', 'pushSubscriptions']);
     for (const doc of docs) {
       const fields = doc.fields || {};
       const status = fields.status && fields.status.stringValue;
@@ -418,7 +421,21 @@ module.exports = async function handler(req, res) {
   };
 
   try {
-    const docs = await fetchAllCollectionDocs('lectures', 100);
+    const docs = await fetchAllCollectionDocs('lectures', 100, [
+      'title',
+      'date',
+      'startTime',
+      'zoomTimeStr',
+      'notes',
+      'zoomUrl',
+      'meetingId',
+      'passcode',
+      'updatedAt',
+      'zoomReminder1dSent',
+      'zoomReminder1hSent',
+      'zoomReminderSoonSent',
+      'zoomReminderOpenSent'
+    ]);
     stats.totalLecturesScanned = docs.length;
 
     let subBundleCache = null;

@@ -1,5 +1,7 @@
 // Service Worker for Counseling Study Platform PWA
-const CACHE_NAME = 'counseling-pwa-v1797505818';
+const CACHE_NAME = 'counseling-pwa-v1797691611';
+const DATA_CACHE_NAME = 'counseling-data-v1';
+const PRESERVED_CACHES = [CACHE_NAME, DATA_CACHE_NAME, 'counsel-zoom-cache'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -9,7 +11,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => PRESERVED_CACHES.indexOf(key) === -1).map((key) => caches.delete(key))
       );
     }).then(() => self.clients.claim())
   );
@@ -33,7 +35,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // استثناء طلبات فحص التحديثات وكسر الكاش وملف الإصدار لتمر إلى الشبكة فوراً دون أي تخزين
-  if (url.searchParams.has('_updateCheck') || url.searchParams.has('_v') || url.pathname === '/version.json') {
+  if (url.searchParams.has('_updateCheck') || url.searchParams.has('_v') || url.pathname === '/version.json' || url.pathname.endsWith('/version.json')) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(async () => {
         if (req.mode === 'navigate') {
@@ -50,6 +52,36 @@ self.addEventListener('fetch', (event) => {
           );
         }
         return new Response('', { status: 503, statusText: 'Network error' });
+      })
+    );
+    return;
+  }
+
+  // استراتيجية Cache-First لملفات البيانات المفصولة ذات بصمة الإصدار (?v=...) لمنع إعادة سحب 6+ ميجابايت عند كل تحديث
+  if (url.pathname.indexOf('/data/') !== -1 && url.searchParams.has('v')) {
+    event.respondWith(
+      caches.open(DATA_CACHE_NAME).then(async (cache) => {
+        const cachedExact = await cache.match(req);
+        if (cachedExact) return cachedExact;
+        try {
+          const networkResponse = await fetch(req);
+          if (networkResponse && networkResponse.status === 200) {
+            try {
+              const existingReqs = await cache.keys();
+              await Promise.all(
+                existingReqs
+                  .filter((r) => new URL(r.url).pathname === url.pathname)
+                  .map((r) => cache.delete(r))
+              );
+              await cache.put(req, networkResponse.clone());
+            } catch (cacheErr) {}
+          }
+          return networkResponse;
+        } catch (netErr) {
+          const offlineFallback = await cache.match(req, { ignoreSearch: true });
+          if (offlineFallback) return offlineFallback;
+          return new Response('Network offline', { status: 503, statusText: 'Offline' });
+        }
       })
     );
     return;

@@ -296,6 +296,7 @@ window.AudioChaptersView = function(props) {
         dur = await new Promise(function(resolve) {
           var probe = new Audio();
           probe.preload = "metadata";
+          if (utils.resetAudioFallback) utils.resetAudioFallback(probe, targetChap.audioUrl);
           probe.src = utils.getAudioStreamUrl(targetChap.audioUrl);
           var timer = setTimeout(function() { resolve(0); }, 6000);
           probe.onloadedmetadata = function() {
@@ -303,6 +304,9 @@ window.AudioChaptersView = function(props) {
             resolve(probe.duration || 0);
           };
           probe.onerror = function() {
+            if (utils.tryNextAudioFallback && utils.tryNextAudioFallback(probe, targetChap.audioUrl, false)) {
+              return;
+            }
             clearTimeout(timer);
             resolve(0);
           };
@@ -376,6 +380,7 @@ window.AudioChaptersView = function(props) {
           dur = await new Promise(function(resolve) {
             var probe = new Audio();
             probe.preload = "metadata";
+            if (utils.resetAudioFallback) utils.resetAudioFallback(probe, curChap.audioUrl);
             probe.src = utils.getAudioStreamUrl(curChap.audioUrl);
             var timer = setTimeout(function() { resolve(0); }, 6000);
             probe.onloadedmetadata = function() {
@@ -383,6 +388,9 @@ window.AudioChaptersView = function(props) {
               resolve(probe.duration || 0);
             };
             probe.onerror = function() {
+              if (utils.tryNextAudioFallback && utils.tryNextAudioFallback(probe, curChap.audioUrl, false)) {
+                return;
+              }
               clearTimeout(timer);
               resolve(0);
             };
@@ -621,6 +629,7 @@ window.AudioChaptersView = function(props) {
         var targetSrc = utils.getAudioStreamUrl(activeChap.audioUrl);
         var isSame = audio.src && (audio.src === targetSrc || audio.src.endsWith(targetSrc));
         if (!isSame) {
+          if (utils.resetAudioFallback) utils.resetAudioFallback(audio, activeChap.audioUrl);
           audio.src = targetSrc;
           restoreSavedPosition(audio, playingChapterId);
           var p = audio.play();
@@ -781,6 +790,10 @@ window.AudioChaptersView = function(props) {
     var onError = function() {
       var mediaError = audio.error;
       if (!mediaError || mediaError.code === 1) return;
+      var activeChapErr = chaps.find(function(c) { return c.id === playingChapterId; });
+      if (activeChapErr && activeChapErr.audioUrl && utils.tryNextAudioFallback && utils.tryNextAudioFallback(audio, activeChapErr.audioUrl, true)) {
+        return;
+      }
       console.error("Audio playback error:", mediaError);
       setAudioHasError(true);
     };

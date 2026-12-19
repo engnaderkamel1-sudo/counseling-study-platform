@@ -641,6 +641,9 @@ window.ChapterTextViewerModal = function(props) {
         if (sUrl) {
           var isSame = audio.src && (audio.src === sUrl || audio.src.endsWith(sUrl));
           if (!isSame) {
+            if (window.APP_UTILS.resetAudioFallback) {
+              window.APP_UTILS.resetAudioFallback(audio, viewingChapterText.audioUrl);
+            }
             audio.src = sUrl;
           }
           var p0 = audio.play();

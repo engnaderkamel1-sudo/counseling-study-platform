@@ -543,7 +543,7 @@ window.CloudSyncService = {
     return await utils._postDriveJson(endpoint, payload, 180000);
   },
 
-  // جلب حزمة المحاضرة الكاملة من Google Drive مع كاش فوري للجلسة
+  // جلب حزمة المحاضرة الكاملة من Google Drive مع كاش فوري للجلسة (مباشرة عبر Apps Script أولاً لتوفير استهلاك الخادم)
   fetchLectureBundleFromDrive: async function(lectureOrFileId) {
     var utils = window.APP_UTILS || {};
     var fileId = typeof lectureOrFileId === "string"
@@ -553,25 +553,10 @@ window.CloudSyncService = {
     if (!fileId) return null;
     if (this._driveBundleCache[fileId]) return this._driveBundleCache[fileId];
 
-    // 1. المحاولة السريعة عبر وسيط المنصة إن كان الملف متاحاً للعامة
-    try {
-      var proxyRes = await fetch("/api/audio-proxy?id=" + encodeURIComponent(fileId), { cache: "no-store" });
-      if (proxyRes.ok) {
-        var cType = (proxyRes.headers.get("content-type") || "").toLowerCase();
-        if (cType.indexOf("html") === -1) {
-          var parsedProxy = await proxyRes.json();
-          if (parsedProxy && (parsedProxy.id || parsedProxy.summaryData || parsedProxy.transcript)) {
-            this._driveBundleCache[fileId] = parsedProxy;
-            return parsedProxy;
-          }
-        }
-      }
-    } catch (eProxy) {}
-
-    // 2. البوابة الرسمية عبر Google Apps Script (تقرأ ملفات الدرايف بـ CORS رسمي كامل)
+    // 1. البوابة الرسمية عبر Google Apps Script أولاً (تقرأ ملفات الدرايف مباشرة بدون المرور على خادم الاستضافة)
     try {
       var scriptUrl = this._driveReadScriptUrl + "?action=getFile&fileId=" + encodeURIComponent(fileId);
-      var scriptRes = await fetch(scriptUrl, { cache: "no-store" });
+      var scriptRes = await fetch(scriptUrl);
       if (scriptRes.ok) {
         var scriptJson = await scriptRes.json();
         if (scriptJson && scriptJson.status === "success" && scriptJson.base64) {
@@ -584,8 +569,23 @@ window.CloudSyncService = {
         }
       }
     } catch (eGas) {
-      console.warn("fetchLectureBundleFromDrive GAS fallback error:", eGas);
+      console.warn("fetchLectureBundleFromDrive GAS error, trying fallback:", eGas);
     }
+
+    // 2. بديل احتياطي عبر وسيط المنصة فقط عند تعذر البوابة المباشرة (مع السماح بالتخزين المؤقت)
+    try {
+      var proxyRes = await fetch("/api/audio-proxy?id=" + encodeURIComponent(fileId));
+      if (proxyRes.ok) {
+        var cType = (proxyRes.headers.get("content-type") || "").toLowerCase();
+        if (cType.indexOf("html") === -1) {
+          var parsedProxy = await proxyRes.json();
+          if (parsedProxy && (parsedProxy.id || parsedProxy.summaryData || parsedProxy.transcript)) {
+            this._driveBundleCache[fileId] = parsedProxy;
+            return parsedProxy;
+          }
+        }
+      }
+    } catch (eProxy) {}
     return null;
   },
 

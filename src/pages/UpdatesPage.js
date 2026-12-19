@@ -87,21 +87,18 @@ window.UpdatesPage = function(props) {
     return res.full + (res.relative ? (" (" + res.relative + ")") : "");
   };
 
-  // فحص السيرفر ومقارنة الإصدار النشط
+  // فحص السيرفر ومقارنة الإصدار النشط عبر ملف version.json الخفيف
   var handleCheckServer = async function() {
     setIsChecking(true);
     try {
-      var base = window.location.href.split("#")[0].split("?")[0];
-      var resp = await fetch(base + "?t=" + Date.now(), {
+      var resp = await fetch("./version.json?t=" + Date.now(), {
         cache: "no-store",
         headers: { "Cache-Control": "no-cache", "Pragma": "no-cache" }
       });
       if (resp.ok) {
-        var text = await resp.text();
-        var matchTime = text.match(/buildTime:\s*"([^"]+)"/);
-        var matchVer = text.match(/version:\s*"([^"]+)"/);
-        var sTime = matchTime ? matchTime[1] : null;
-        var sVer = matchVer ? matchVer[1] : null;
+        var vData = await resp.json();
+        var sTime = (vData && vData.buildTime) ? String(vData.buildTime) : null;
+        var sVer = (vData && vData.version) ? String(vData.version) : null;
         setServerBuildTime(sTime);
 
         if (sTime && sTime !== cfg.buildTime) {

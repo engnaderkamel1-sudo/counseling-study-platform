@@ -81,7 +81,7 @@ module.exports = async function handler(req, res) {
   const shouldQueryUsers = (target !== 'direct') && (!subscription || hasExplicitTarget);
 
   if (shouldQueryUsers) try {
-    const firestoreUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=300';
+    const firestoreUrl = 'https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users?pageSize=300&mask.fieldPaths=pushSubscription&mask.fieldPaths=pushSubscriptions&mask.fieldPaths=role&mask.fieldPaths=email&mask.fieldPaths=status&mask.fieldPaths=phone&mask.fieldPaths=whatsapp';
     const fsRes = await fetch(firestoreUrl);
     if (fsRes.ok) {
       const fsData = await fsRes.json();

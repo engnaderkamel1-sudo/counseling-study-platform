@@ -19,7 +19,6 @@ function Build-App {
     $modules = @(
         "config/appConfig.js",
         "config/versesBank.js",
-        "config/term1LecturesData.js",
         "config/curriculumData.js",
         "config/firebase.js",
         "services/cloudSync.js",
@@ -75,6 +74,35 @@ function Build-App {
         "pages/UpdatesPage.js",
         "App.js"
     )
+
+    # فصل ملف بيانات المحاضرات الضخم في ملف خارجي ثابت البصمة لتخفيف حجم الصفحة الرئيسية ومنع إعادة تحميله مع كل تحديث
+    $lecturesSrcPath = Join-Path $srcDir "config\term1LecturesData.js"
+    $lecturesExternalTag = ""
+    if (Test-Path $lecturesSrcPath) {
+        $lecturesBytes = [System.IO.File]::ReadAllBytes($lecturesSrcPath)
+        $sha256 = [System.Security.Cryptography.SHA256]::Create()
+        $hashBytes = $sha256.ComputeHash($lecturesBytes)
+        $sha256.Dispose()
+        $lecturesHash = ([BitConverter]::ToString($hashBytes) -replace "-", "").Substring(0, 10).ToLower()
+
+        $rootDataDir = Join-Path $appDir "data"
+        if (-not (Test-Path $rootDataDir)) { New-Item -ItemType Directory -Path $rootDataDir -Force | Out-Null }
+        [System.IO.File]::WriteAllBytes((Join-Path $rootDataDir "term1-lectures.js"), $lecturesBytes)
+
+        $pubDataDir = Join-Path $appDir "public\data"
+        if (Test-Path (Join-Path $appDir "public")) {
+            if (-not (Test-Path $pubDataDir)) { New-Item -ItemType Directory -Path $pubDataDir -Force | Out-Null }
+            [System.IO.File]::WriteAllBytes((Join-Path $pubDataDir "term1-lectures.js"), $lecturesBytes)
+        }
+
+        $lecturesExternalTag = '<script src="./data/term1-lectures.js?v=' + $lecturesHash + '"></script>'
+    }
+
+    if ($head.IndexOf("<!-- EXTERNAL_DATA_SCRIPTS -->") -ne -1) {
+        $head = $head.Replace("<!-- EXTERNAL_DATA_SCRIPTS -->", $lecturesExternalTag)
+    } elseif ($lecturesExternalTag) {
+        $head = $head + "`n  " + $lecturesExternalTag
+    }
 
     $bodyParts = [System.Collections.Generic.List[string]]::new()
     $bodyParts.Add($head)
