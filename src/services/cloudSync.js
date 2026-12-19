@@ -24,7 +24,23 @@ window.CloudSyncService = {
     }
   },
 
-  // مراقب مشترك وحيد لمستند الإصدار يخدم المحاضرات والكتب معاً بأقل استهلاك ممكن
+  // نشر رقم إصدار التطبيق الحالي في مستند sync_meta لإبلاغ كافة المتصفحات المفتوحة لحظياً عبر فايربيز
+  publishAppVersion: function(version, buildTime) {
+    if (!window.db || !version) return Promise.resolve();
+    try {
+      return window.db.collection("settings").doc("sync_meta").set({
+        appVersion: String(version),
+        appBuildTime: String(buildTime || ""),
+        appUpdatedAt: new Date().toISOString()
+      }, { merge: true }).catch(function(err) {
+        console.warn("publishAppVersion notice:", err);
+      });
+    } catch (e) {
+      return Promise.resolve();
+    }
+  },
+
+  // مراقب مشترك وحيد لمستند الإصدار يخدم المحاضرات والكتب وتحديثات التطبيق معاً بأقل استهلاك ممكن
   watchSyncMeta: function(callback) {
     var self = this;
     if (typeof callback !== "function") return function() {};
@@ -42,9 +58,11 @@ window.CloudSyncService = {
         var normalized = {
           lecturesVersion: Number(meta.lecturesVersion || 1),
           booksVersion: Number(meta.booksVersion || 1),
+          appVersion: String(meta.appVersion || ""),
+          appBuildTime: String(meta.appBuildTime || ""),
           fallback: !!meta.fallback
         };
-        var sig = normalized.lecturesVersion + "|" + normalized.booksVersion + "|" + (normalized.fallback ? "1" : "0");
+        var sig = normalized.lecturesVersion + "|" + normalized.booksVersion + "|" + normalized.appVersion + "|" + normalized.appBuildTime + "|" + (normalized.fallback ? "1" : "0");
         if (sig === lastSig && self._syncMetaLastData) return;
         lastSig = sig;
         self._syncMetaLastData = normalized;

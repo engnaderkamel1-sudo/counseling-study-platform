@@ -7,25 +7,6 @@
       "maxDuration": 60
     }
   },
-  "crons": [
-    { "path": "/api/check-zoom?slot=0600", "schedule": "0 6 * * *" },
-    { "path": "/api/check-zoom?slot=0700", "schedule": "0 7 * * *" },
-    { "path": "/api/check-zoom?slot=0800", "schedule": "0 8 * * *" },
-    { "path": "/api/check-zoom?slot=0900", "schedule": "0 9 * * *" },
-    { "path": "/api/check-zoom?slot=1000", "schedule": "0 10 * * *" },
-    { "path": "/api/check-zoom?slot=1100", "schedule": "0 11 * * *" },
-    { "path": "/api/check-zoom?slot=1200", "schedule": "0 12 * * *" },
-    { "path": "/api/check-zoom?slot=1300", "schedule": "0 13 * * *" },
-    { "path": "/api/check-zoom?slot=1400", "schedule": "0 14 * * *" },
-    { "path": "/api/check-zoom?slot=1500", "schedule": "0 15 * * *" },
-    { "path": "/api/check-zoom?slot=1600", "schedule": "0 16 * * *" },
-    { "path": "/api/check-zoom?slot=1700", "schedule": "0 17 * * *" },
-    { "path": "/api/check-zoom?slot=1730", "schedule": "30 17 * * *" },
-    { "path": "/api/check-zoom?slot=1800", "schedule": "0 18 * * *" },
-    { "path": "/api/check-zoom?slot=1830", "schedule": "30 18 * * *" },
-    { "path": "/api/check-zoom?slot=1900", "schedule": "0 19 * * *" },
-    { "path": "/api/check-zoom?slot=2000", "schedule": "0 20 * * *" }
-  ],
   "headers": [
     {
       "source": "/data/(.*)",

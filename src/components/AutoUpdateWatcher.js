@@ -97,23 +97,29 @@
       }
     };
 
-    // 3. التحقق الخفيف من توفر تحديث عبر ملف version.json فقط (حوالي 90 بايت بدلاً من سحب الصفحة الكاملة)
-    var lastCheckAtRef = React.useRef(0);
-    var checkInFlightRef = React.useRef(false);
-    var MIN_CHECK_COOLDOWN_MS = 5 * 60 * 1000; // 5 دقائق كحد أدنى بين الفحوصات المتتالية
-    var PERIODIC_CHECK_INTERVAL_MS = 10 * 60 * 1000; // فحص دوري كل 10 دقائق
-
-    var checkForUpdate = function(force) {
-      if (updateAvailable || isUpdating || checkInFlightRef.current) return;
-      var now = Date.now();
-      if (!force && lastCheckAtRef.current > 0 && (now - lastCheckAtRef.current) < MIN_CHECK_COOLDOWN_MS) {
-        return;
+    // 3. استخراج الطابع الزمني للإصدار للمقارنة الدقيقة (أحدث فقط)
+    var parseVersionTs = function(verStr, buildStr) {
+      if (verStr) {
+        var m = String(verStr).match(/\.(\d{9,})$/);
+        if (m && m[1]) return parseInt(m[1], 10) || 0;
       }
+      if (buildStr) {
+        var s = String(buildStr).trim();
+        if (s && s.indexOf("Z") === -1 && s.indexOf("+") === -1) s += "Z";
+        var ms = Date.parse(s);
+        if (!isNaN(ms) && ms > 0) return Math.floor(ms / 1000);
+      }
+      return 0;
+    };
 
+    var checkInFlightRef = React.useRef(false);
+
+    // فحص وحيد خفيف عند فتح التطبيق فقط (90 بايت، بدون أي مؤقت دوري أو فحص عند التبديل)
+    var checkOnceOnOpen = function() {
+      if (updateAvailable || isUpdating || checkInFlightRef.current) return;
       checkInFlightRef.current = true;
-      lastCheckAtRef.current = now;
 
-      fetch('./version.json?_t=' + now, {
+      fetch('./version.json?_t=' + Date.now(), {
         cache: 'no-store',
         headers: {
           'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -128,11 +134,10 @@
         if (!vData) return;
         var currentVer = (window.APP_CONFIG && window.APP_CONFIG.version) ? String(window.APP_CONFIG.version) : "";
         var currentBuild = (window.APP_CONFIG && window.APP_CONFIG.buildTime) ? String(window.APP_CONFIG.buildTime) : "";
-        var remoteVer = vData.version ? String(vData.version) : "";
-        var remoteBuild = vData.buildTime ? String(vData.buildTime) : "";
+        var localTs = parseVersionTs(currentVer, currentBuild);
+        var remoteTs = parseVersionTs(vData.version, vData.buildTime);
 
-        if ((remoteVer && currentVer && remoteVer !== currentVer) ||
-            (remoteBuild && currentBuild && remoteBuild !== currentBuild)) {
+        if (remoteTs > localTs && localTs > 0) {
           handleUpdateFound();
         }
       })
@@ -216,37 +221,41 @@
         }
       } catch (e) {}
 
-      // جـ. جدولة فحوصات الخادم الخفيفة (version.json فقط، بفترة تهدئة 5 دقائق)
-      // 1) فحص أولي خفيف بعد 2.5 ثانية من الفتح
+      // جـ. الاستماع اللحظي لتحديثات التطبيق عبر وثيقة sync_meta في فايربيز (صفر طلبات دورية للخادم)
+      var hasPublishedSelf = false;
+      var unsubSyncMeta = null;
+      if (window.CloudSyncService && typeof window.CloudSyncService.watchSyncMeta === 'function') {
+        unsubSyncMeta = window.CloudSyncService.watchSyncMeta(function(meta) {
+          if (!meta || meta.fallback) return;
+          var currentVer = (window.APP_CONFIG && window.APP_CONFIG.version) ? String(window.APP_CONFIG.version) : "";
+          var currentBuild = (window.APP_CONFIG && window.APP_CONFIG.buildTime) ? String(window.APP_CONFIG.buildTime) : "";
+          var localTs = parseVersionTs(currentVer, currentBuild);
+          var remoteTs = parseVersionTs(meta.appVersion, meta.appBuildTime);
+
+          if (remoteTs > localTs && localTs > 0) {
+            handleUpdateFound();
+          } else if (!hasPublishedSelf && localTs > remoteTs && localTs > 0) {
+            // إذا كان المشرف نفسه فتح نسخة أحدث، يعتمدها تلقائياً في فايربيز لإبلاغ كافة الطلاب المفتوح عندهم التطبيق
+            try {
+              var rawUser = localStorage.getItem('counsel_current_user');
+              var uObj = rawUser ? JSON.parse(rawUser) : null;
+              if (uObj && uObj.role === 'admin' && typeof window.CloudSyncService.publishAppVersion === 'function') {
+                hasPublishedSelf = true;
+                window.CloudSyncService.publishAppVersion(currentVer, currentBuild);
+              }
+            } catch (eAdmin) {}
+          }
+        });
+      }
+
+      // فحص وحيد خفيف عند فتح التطبيق فقط (بدون مؤقت دوري أو استهلاك في الخلفية)
       var t1 = setTimeout(function() {
-        checkForUpdate(true);
+        checkOnceOnOpen();
       }, 2500);
-
-      // 2) فحص دوري كل 10 دقائق بدلاً من كل 30 ثانية
-      var interval = setInterval(function() {
-        checkForUpdate(false);
-      }, PERIODIC_CHECK_INTERVAL_MS);
-
-      // 3) فحص عند عودة المستخدم للتطبيق (يحترم فترة التهدئة 5 دقائق)
-      var handleVisibilityChange = function() {
-        if (document.visibilityState === 'visible') {
-          checkForUpdate(false);
-        }
-      };
-      var handleFocus = function() {
-        if (!document.hidden) {
-          checkForUpdate(false);
-        }
-      };
-
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-      window.addEventListener('focus', handleFocus);
 
       return function() {
         clearTimeout(t1);
-        clearInterval(interval);
-        document.removeEventListener('visibilitychange', handleVisibilityChange);
-        window.removeEventListener('focus', handleFocus);
+        if (typeof unsubSyncMeta === 'function') unsubSyncMeta();
       };
     }, []);
 
