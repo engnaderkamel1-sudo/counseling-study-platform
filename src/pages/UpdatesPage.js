@@ -119,13 +119,13 @@ window.UpdatesPage = function(props) {
 
   // إفراغ الكاش وإعادة التحميل الفوري
   var handleHardRefresh = function() {
-    if ("caches" in window) {
-      caches.keys().then(function(names) {
-        for (var i = 0; i < names.length; i++) caches.delete(names[i]);
-      });
-    }
     var cleanUrl = window.location.href.split("?")[0].split("#")[0] + "?v=" + Date.now() + (window.location.hash || "");
-    window.location.href = cleanUrl;
+    var goReload = function() { window.location.href = cleanUrl; };
+    if (window.APP_UTILS && typeof window.APP_UTILS.clearUiCachesOnly === "function") {
+      window.APP_UTILS.clearUiCachesOnly().then(goReload, goReload);
+    } else {
+      goReload();
+    }
   };
 
   var filteredList = historyList.filter(function(item) {

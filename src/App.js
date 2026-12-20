@@ -1294,17 +1294,13 @@ function App() {
                   return;
                 }
                 try { localStorage.setItem("app_just_updated_at", Date.now().toString()); } catch (e) {}
-                if ("caches" in window) {
-                  caches.keys().then(function(names) {
-                    for (var i = 0; i < names.length; i++) {
-                      if (names[i] !== "counseling-data-v1" && names[i] !== "counsel-zoom-cache" && names[i] !== "counseling-static-v1") {
-                        caches.delete(names[i]);
-                      }
-                    }
-                  });
-                }
                 var cleanUrl = window.location.href.split("?")[0].split("#")[0] + "?v=" + Date.now() + (window.location.hash || "");
-                window.location.href = cleanUrl;
+                var goReload = function() { window.location.href = cleanUrl; };
+                if (utils && typeof utils.clearUiCachesOnly === "function") {
+                  utils.clearUiCachesOnly().then(goReload, goReload);
+                } else {
+                  goReload();
+                }
               },
               className: "bg-white text-orange-600 hover:text-orange-700 px-3.5 py-1.5 rounded-xl text-xs font-black hover:bg-orange-50 shadow-md transition-all active:scale-95 whitespace-nowrap shrink-0 border border-orange-200"
             },

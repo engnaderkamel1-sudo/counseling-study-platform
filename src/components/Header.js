@@ -134,11 +134,6 @@ window.Header = function(props) {
                   navigator.serviceWorker.controller.postMessage({ type: "SKIP_WAITING" });
                 }
               } catch (e) {}
-              if ("caches" in window) {
-                caches.keys().then(function(names) {
-                  for (var i = 0; i < names.length; i++) caches.delete(names[i]);
-                });
-              }
               try {
                 localStorage.removeItem("counsel_books_data");
                 localStorage.removeItem("counsel_book_data_book-1791651887196");
@@ -149,7 +144,14 @@ window.Header = function(props) {
                   }
                 });
               } catch (e) {}
-              window.location.reload(true);
+              var finishReload = function() {
+                window.location.reload(true);
+              };
+              if (window.APP_UTILS && typeof window.APP_UTILS.clearUiCachesOnly === "function") {
+                window.APP_UTILS.clearUiCachesOnly().then(finishReload, finishReload);
+              } else {
+                finishReload();
+              }
             },
             title: props.hasUpdateAvailable ? "يتوفر تحديث جديد للمنصة! اضغط الآن للتحديث" : "تحديث فوري وإفراغ الذاكرة المؤقتة",
             className: "relative w-8 h-8 sm:w-auto flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl transition-all text-xs font-bold border active:scale-95 shrink-0 " +

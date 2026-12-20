@@ -9,3 +9,7 @@ scratch_*
 server
 extension
 *.pyc
+tailwindcss.exe
+src
+curriculum/curriculum
+drive_page.html

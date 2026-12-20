@@ -64,19 +64,19 @@
           navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
         }
 
-        // تفريغ ذاكرة الكاش لواجهة التطبيق مع الإبقاء على كاش البيانات الثابتة المفصولة
-        if (window.caches && caches.keys) {
+        // تفريغ ذاكرة الكاش لواجهة التطبيق مع الإبقاء على كاش البيانات والصور الثابتة
+        if (window.APP_UTILS && typeof window.APP_UTILS.clearUiCachesOnly === "function") {
+          window.APP_UTILS.clearUiCachesOnly().then(proceedRedirect, proceedRedirect);
+        } else if (window.caches && caches.keys) {
           caches.keys().then(function(keys) {
             return Promise.all(
               keys
-                .filter(function(k) { return k !== 'counseling-data-v1' && k !== 'counsel-zoom-cache'; })
+                .filter(function(k) { return k !== 'counseling-data-v1' && k !== 'counseling-static-v1' && k !== 'counsel-zoom-cache'; })
                 .map(function(k) { return caches.delete(k); })
             );
           }).catch(function(e) {
             console.warn("[AutoUpdate] Cache clear error:", e);
-          }).finally(function() {
-            proceedRedirect();
-          });
+          }).then(proceedRedirect, proceedRedirect);
         } else {
           proceedRedirect();
         }

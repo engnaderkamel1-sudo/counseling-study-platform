@@ -2097,5 +2097,23 @@ window.LectureAuditHelper = {
         };
       })
     };
+  },
+
+  // مخازن عامل الخدمة المحفوظة عبر التحديثات لمنع إعادة تنزيل البيانات والصور الثابتة
+  PRESERVED_SW_CACHES: ["counseling-data-v1", "counseling-static-v1", "counsel-zoom-cache"],
+
+  // مسح مخازن واجهة التطبيق المؤقتة فقط مع الحفاظ على مخازن البيانات والصور وتذكيرات الزوم
+  clearUiCachesOnly: function() {
+    if (typeof window === "undefined" || !("caches" in window) || !caches.keys) {
+      return Promise.resolve();
+    }
+    var preserved = this.PRESERVED_SW_CACHES;
+    return caches.keys().then(function(keys) {
+      return Promise.all(
+        keys
+          .filter(function(k) { return preserved.indexOf(k) === -1; })
+          .map(function(k) { return caches.delete(k); })
+      );
+    }).catch(function() {});
   }
 };
