@@ -22,7 +22,7 @@ window.LectureViewerModal = function(props) {
   var completedIdsProp = Array.isArray(props.completedIds) ? props.completedIds : [];
   var onSelectLecture = props.onSelectLecture;
 
-  var [activeSubTab, setActiveSubTab] = React.useState("media"); // 'media', 'summary', 'transcript', 'slides', 'mindmap', 'quiz', 'handout', 'notes'
+  var [activeSubTab, setActiveSubTab] = React.useState("hub"); // 'hub', 'media', 'summary', 'transcript', 'quiz', 'handout', 'notes'
   var [isDisclaimerDismissed, setIsDisclaimerDismissed] = React.useState(false);
   var [mediaStartSeconds, setMediaStartSeconds] = React.useState(null);
   var [activeJumpTimestamp, setActiveJumpTimestamp] = React.useState("");
@@ -184,6 +184,7 @@ window.LectureViewerModal = function(props) {
               var nextLec = nextPlayableLectureRef.current;
               if (nextLec && onSelectLectureRef.current) {
                 shouldAutoPlayNextRef.current = true;
+                setActiveSubTab("media");
                 onSelectLectureRef.current(nextLec);
               }
             }
@@ -210,6 +211,14 @@ window.LectureViewerModal = function(props) {
     setIsDisclaimerDismissed(false);
     setMediaStartSeconds(null);
     setActiveJumpTimestamp("");
+    if (shouldAutoPlayNextRef.current) {
+      setActiveSubTab("media");
+      if (!ytId || ytFallbackMode) {
+        shouldAutoPlayNextRef.current = false;
+      }
+    } else {
+      setActiveSubTab("hub");
+    }
   }, [activeLecture ? activeLecture.id : null]);
   var [showPackageModal, setShowPackageModal] = React.useState(false);
   var [showPublishModal, setShowPublishModal] = React.useState(false);
@@ -1464,56 +1473,201 @@ window.LectureViewerModal = function(props) {
         );
       })(),
 
-      // الألسنة الداخلية الخمسة بتصميم نظيف
-      React.createElement(
-        "div",
-        { className: "flex border-b border-slate-200 dark:border-slate-800 gap-4 sm:gap-6 overflow-x-auto scrollbar-thin pb-0.5" },
-        [
-          { id: "media", label: "📺 مشاهدة المحاضرة" },
-          { id: "transcript", label: "📜 تفريغ المحاضرة من الفيديو", isDraft: getIsDraft("transcript"), hasData: Boolean((activeLecture.transcript && activeLecture.transcript.trim()) || (activeLecture.transcriptText && activeLecture.transcriptText.trim())) },
-          { id: "summary", label: "📄 الدليل الدراسي المصور", isDraft: getIsDraft("summary"), hasData: Boolean((activeLecture.writtenSummary && activeLecture.writtenSummary.trim()) || (activeLecture.summaryData && Object.keys(activeLecture.summaryData).length > 0) || (activeLecture.summaryDataJson && activeLecture.summaryDataJson.trim().length > 10)) },
-          { id: "quiz", label: "📝 الاختبار التفاعلي", isDraft: getIsDraft("quiz"), hasData: Boolean(Array.isArray(activeLecture.quizQuestions) && activeLecture.quizQuestions.length > 0) },
-          { id: "handout", label: "📁 المرفقات والملفات" },
-          { id: "notes", label: "✍️ الملاحظات" }
-        ].filter(function(tab) {
+      // شاشة الأيقونات الرئيسية عند فتح المحاضرة، أو الشريط العلوي للتنقل المباشر بعد الدخول لأي قسم
+      (function() {
+        var lectureHandoutsList = [];
+        if (Array.isArray(activeLecture.handouts) && activeLecture.handouts.length > 0) {
+          lectureHandoutsList = activeLecture.handouts.filter(function(h) { return h && (h.url || h.name); });
+        } else if (activeLecture.handoutUrl) {
+          lectureHandoutsList = [{
+            id: "legacy",
+            name: activeLecture.handoutName || "ملف الهاند آوت للمحاضرة",
+            url: activeLecture.handoutUrl
+          }];
+        }
+
+        var hasMediaData = Boolean(activeLecture.mediaUrl && activeLecture.mediaUrl.trim());
+        var hasTranscriptData = Boolean((activeLecture.transcript && activeLecture.transcript.trim()) || (activeLecture.transcriptText && activeLecture.transcriptText.trim()));
+        var hasSummaryData = Boolean((activeLecture.writtenSummary && activeLecture.writtenSummary.trim()) || (activeLecture.summaryData && Object.keys(activeLecture.summaryData).length > 0) || (activeLecture.summaryDataJson && activeLecture.summaryDataJson.trim().length > 10));
+        var quizCountVal = Array.isArray(activeLecture.quizQuestions) ? activeLecture.quizQuestions.length : 0;
+        var hasQuizData = quizCountVal > 0;
+        var hasHandoutData = lectureHandoutsList.length > 0;
+
+        var allSectionTabs = [
+          {
+            id: "media",
+            icon: "📺",
+            title: "الفيديو",
+            label: "📺 الفيديو",
+            desc: "مشاهدة شرح المحاضرة",
+            iconBg: "bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-300",
+            cardHover: "hover:border-rose-300 dark:hover:border-rose-700 hover:bg-rose-50/40 dark:hover:bg-rose-950/20",
+            hasData: hasMediaData
+          },
+          {
+            id: "transcript",
+            icon: "📜",
+            title: "التفريغ النصي",
+            label: "📜 التفريغ النصي",
+            desc: "نص كلام المحاضر كاملاً",
+            iconBg: "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200",
+            cardHover: "hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/60",
+            isDraft: getIsDraft("transcript"),
+            hasData: hasTranscriptData
+          },
+          {
+            id: "summary",
+            icon: "📄",
+            title: "الملخص",
+            label: "📄 الملخص",
+            desc: "الأفكار الرئيسية والنقاط الهامة",
+            iconBg: "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300",
+            cardHover: "hover:border-emerald-300 dark:hover:border-emerald-700 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20",
+            isDraft: getIsDraft("summary"),
+            hasData: hasSummaryData
+          },
+          {
+            id: "quiz",
+            icon: "📝",
+            title: "الامتحان",
+            label: "📝 الامتحان",
+            desc: quizCountVal > 0 ? (quizCountVal + " سؤال تفاعلي") : "اختبار تفاعلي على المحاضرة",
+            iconBg: "bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300",
+            cardHover: "hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20",
+            isDraft: getIsDraft("quiz"),
+            hasData: hasQuizData
+          },
+          {
+            id: "handout",
+            icon: "📁",
+            title: "المرفقات",
+            label: "📁 المرفقات",
+            desc: hasHandoutData ? (lectureHandoutsList.length + " ملف مرفق") : "لا توجد ملفات مرفقة",
+            iconBg: "bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-300",
+            cardHover: "hover:border-amber-300 dark:hover:border-amber-700 hover:bg-amber-50/40 dark:hover:bg-amber-950/20",
+            hasData: hasHandoutData
+          },
+          {
+            id: "notes",
+            icon: "✍️",
+            title: "الملاحظات",
+            label: "✍️ الملاحظات",
+            desc: lectureNotesList.length > 0 ? (lectureNotesList.length + " ملاحظة محفوظة") : "دوّن ملاحظاتك الشخصية",
+            iconBg: "bg-teal-100 dark:bg-teal-900/50 text-teal-600 dark:text-teal-300",
+            cardHover: "hover:border-teal-300 dark:hover:border-teal-700 hover:bg-teal-50/40 dark:hover:bg-teal-950/20",
+            hasData: true
+          }
+        ];
+
+        var visibleSectionTabs = allSectionTabs.filter(function(tab) {
           if (currentUser.role === "admin") return true;
-          if (tab.id === "media" || tab.id === "handout" || tab.id === "notes") return true;
+          if (tab.id === "notes") return true;
+          if (tab.id === "media" || tab.id === "handout") return tab.hasData;
           return tab.hasData && !tab.isDraft;
-        }).map(function(tab) {
-          var isCurrent = activeSubTab === tab.id;
+        });
+
+        var renderAdminBadge = function(tab) {
+          if (currentUser.role !== "admin" || tab.id === "notes") return null;
+          if (!tab.hasData) {
+            return React.createElement(
+              "span",
+              {
+                className: "px-1.5 py-0.5 rounded-md text-[10px] font-black transition-all bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700"
+              },
+              "غير متوفر"
+            );
+          }
+          if (tab.isDraft === undefined) {
+            return React.createElement(
+              "span",
+              {
+                className: "px-1.5 py-0.5 rounded-md text-[10px] font-black transition-all bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/60"
+              },
+              "متوفر"
+            );
+          }
           return React.createElement(
+            "span",
+            {
+              className: "px-1.5 py-0.5 rounded-md text-[10px] font-black transition-all " +
+                (tab.isDraft
+                  ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300/60"
+                  : "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/60")
+            },
+            tab.isDraft ? "🔒 مسودة" : "✓ منشور"
+          );
+        };
+
+        if (activeSubTab === "hub") {
+          return React.createElement(
+            "div",
+            { className: "space-y-4 py-2 animate-in fade-in duration-200" },
+            React.createElement(
+              "div",
+              { className: "text-center sm:text-right space-y-1" },
+              React.createElement("h4", { className: "text-sm sm:text-base font-black text-slate-900 dark:text-white" }, "أقسام المحاضرة"),
+              React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400" }, "اختر القسم الذي تريد فتحه الآن")
+            ),
+            React.createElement(
+              "div",
+              { className: "grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4" },
+              visibleSectionTabs.map(function(tab) {
+                return React.createElement(
+                  "button",
+                  {
+                    key: tab.id,
+                    type: "button",
+                    onClick: function() { setActiveSubTab(tab.id); },
+                    className: "group p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition-all active:scale-95 flex flex-col items-center text-center gap-2.5 cursor-pointer " + tab.cardHover
+                  },
+                  React.createElement(
+                    "div",
+                    { className: "w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shadow-2xs transition-transform group-hover:scale-105 " + tab.iconBg },
+                    tab.icon
+                  ),
+                  React.createElement(
+                    "div",
+                    { className: "space-y-0.5" },
+                    React.createElement("div", { className: "text-sm sm:text-base font-black text-slate-900 dark:text-white" }, tab.title),
+                    React.createElement("div", { className: "text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-snug" }, tab.desc)
+                  ),
+                  renderAdminBadge(tab)
+                );
+              })
+            )
+          );
+        }
+
+        return React.createElement(
+          "div",
+          { className: "flex items-center border-b border-slate-200 dark:border-slate-800 gap-3 sm:gap-5 overflow-x-auto scrollbar-thin pb-0.5" },
+          React.createElement(
             "button",
             {
-              key: tab.id,
-              onClick: function() { setActiveSubTab(tab.id); },
-              className: "pb-2.5 text-xs sm:text-sm font-bold transition-all border-b-2 whitespace-nowrap flex items-center gap-1.5 cursor-pointer " +
-                (isCurrent ? "border-emerald-600 dark:border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300")
+              type: "button",
+              onClick: function() { setActiveSubTab("hub"); },
+              className: "mb-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold whitespace-nowrap flex items-center gap-1 shrink-0 transition-all cursor-pointer"
             },
-            React.createElement("span", null, tab.label),
-            currentUser.role === "admin" && tab.isDraft !== undefined && (function() {
-              if (!tab.hasData) {
-                return React.createElement(
-                  "span",
-                  {
-                    className: "px-1.5 py-0.2 rounded-md text-[10px] font-black transition-all bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300/60 dark:border-slate-700"
-                  },
-                  "غير متوفر"
-                );
-              }
-              return React.createElement(
-                "span",
-                {
-                  className: "px-1.5 py-0.2 rounded-md text-[10px] font-black transition-all " +
-                    (tab.isDraft
-                      ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300/60"
-                      : "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/60")
-                },
-                tab.isDraft ? "🔒 مسودة" : "✓ منشور"
-              );
-            })()
-          );
-        })
-      ),
+            React.createElement("span", null, "⊞"),
+            React.createElement("span", null, "الأقسام")
+          ),
+          visibleSectionTabs.map(function(tab) {
+            var isCurrent = activeSubTab === tab.id;
+            return React.createElement(
+              "button",
+              {
+                key: tab.id,
+                type: "button",
+                onClick: function() { setActiveSubTab(tab.id); },
+                className: "pb-2.5 text-xs sm:text-sm font-bold transition-all border-b-2 whitespace-nowrap flex items-center gap-1.5 cursor-pointer shrink-0 " +
+                  (isCurrent ? "border-emerald-600 dark:border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-300")
+              },
+              React.createElement("span", null, tab.label),
+              renderAdminBadge(tab)
+            );
+          })
+        );
+      })(),
 
       // شريط التنبيه وإخلاء المسؤولية للحزمة الذكية (الملخص الموسع، شرائح العرض، الخريطة الذهنية، الاختبار التفاعلي)
       (activeSubTab === "summary" || activeSubTab === "quiz") && !isDisclaimerDismissed && React.createElement(
