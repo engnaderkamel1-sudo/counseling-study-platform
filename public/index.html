@@ -764,13 +764,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"},{"hash":"ac0ab55","date":"2026-12-01 10:58","message":"feat(lectures): add Body 4 Part 2 lecture and transcript"}];
+window.APP_UPDATES_HISTORY = [{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"},{"hash":"7d1f79d","date":"2026-12-02 10:36","message":"استكمال ونشر ملخصات ورسومات وكويزات 10 محاضرات على مرحلتين"},{"hash":"3599450","date":"2026-12-01 12:45","message":"feat(lectures): add transcript for lec-20261024-8"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1797748611",
-  buildTime: "2026-12-20T06:36:51",
+  version: "1.2.1797838434",
+  buildTime: "2026-12-21T07:33:54",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -21485,6 +21485,7 @@ window.InteractiveQuizViewer = function(props) {
   var [showFinalScore, setShowFinalScore] = React.useState(false);
   var [showHelp, setShowHelp] = React.useState(false);
   var [showAllQuestionsView, setShowAllQuestionsView] = React.useState(false);
+  var [expandedHelpMap, setExpandedHelpMap] = React.useState({});
   var [showQuizAuditModal, setShowQuizAuditModal] = React.useState(false);
 
   // حالة نافذة إضافة وتعديل السؤال يدوياً للمشرف
@@ -22003,11 +22004,23 @@ window.InteractiveQuizViewer = function(props) {
     return score;
   };
 
-  var handleSelectOption = function(optIndex) {
-    if (userAnswers[currentIndex] !== undefined) return;
+  var handleSelectOptionFor = function(qIdx, optIndex) {
+    if (userAnswers[qIdx] !== undefined) return;
     setUserAnswers(function(prev) {
       var next = Object.assign({}, prev);
-      next[currentIndex] = optIndex;
+      next[qIdx] = optIndex;
+      return next;
+    });
+  };
+
+  var handleSelectOption = function(optIndex) {
+    handleSelectOptionFor(currentIndex, optIndex);
+  };
+
+  var handleToggleHelpFor = function(qIdx) {
+    setExpandedHelpMap(function(prev) {
+      var next = Object.assign({}, prev);
+      next[qIdx] = !prev[qIdx];
       return next;
     });
   };
@@ -22016,6 +22029,7 @@ window.InteractiveQuizViewer = function(props) {
     setUserAnswers({});
     setCurrentIndex(0);
     setShowFinalScore(false);
+    setExpandedHelpMap({});
   };
 
   var currentQuestion = questions[currentIndex] || {};
@@ -22125,6 +22139,21 @@ window.InteractiveQuizViewer = function(props) {
           "تم حل: " + totalAnswered + " من " + total
         ),
 
+        // زر التبديل بين وضع سؤال واحد وعرض جميع الأسئلة (متاح للطالب والمشرف)
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { setShowAllQuestionsView(function(v) { return !v; }); },
+            className: "px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-100/90 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-xs font-bold hover:bg-indigo-200 flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+          },
+          React.createElement("span", null,
+            isAdmin
+              ? (showAllQuestionsView ? "🎯 وضع الاختبار الفردي" : "📋 إدارة ومراجعة كافة الأسئلة")
+              : (showAllQuestionsView ? "🎯 وضع سؤال واحد" : "📋 عرض جميع الأسئلة")
+          )
+        ),
+
         // أزرار المسؤول
         isAdmin && React.createElement(
           "div",
@@ -22172,15 +22201,6 @@ window.InteractiveQuizViewer = function(props) {
             "button",
             {
               type: "button",
-              onClick: function() { setShowAllQuestionsView(function(v) { return !v; }); },
-              className: "px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-100/90 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-xs font-bold hover:bg-indigo-200 flex items-center gap-1.5 shadow-2xs"
-            },
-            React.createElement("span", null, showAllQuestionsView ? "🎯 وضع الاختبار الفردي" : "📋 إدارة ومراجعة كافة الأسئلة")
-          ),
-          isAdmin && React.createElement(
-            "button",
-            {
-              type: "button",
               onClick: handleOpenAddQuestion,
               className: "px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 flex items-center gap-1 transition-all"
             },
@@ -22211,8 +22231,8 @@ window.InteractiveQuizViewer = function(props) {
       })
     ),
 
-    // مؤشر التنقل السريع بين الأسئلة (نقاط ملونة للأجهزة والموبايل)
-    React.createElement(
+    // مؤشر التنقل السريع بين الأسئلة (نقاط ملونة للأجهزة والموبايل - يظهر في وضع السؤال الواحد فقط)
+    !showAllQuestionsView && React.createElement(
       "div",
       { className: "flex items-center gap-1.5 overflow-x-auto p-1 scrollbar-none" },
       questions.map(function(q, qIdx) {
@@ -22246,8 +22266,8 @@ window.InteractiveQuizViewer = function(props) {
       })
     ),
 
-    // التحويل بين: قائمة إدارة كافة الأسئلة دفعة واحدة / أو بطاقة السؤال الفردي
-    showAllQuestionsView ? React.createElement(
+    // التحويل بين: عرض كافة الأسئلة (إدارة للمشرف / حل تفاعلي بدون كشف الإجابات للطالب) / أو بطاقة السؤال الفردي
+    showAllQuestionsView ? (isAdmin ? React.createElement(
       "div",
       { className: "space-y-4 animate-in fade-in duration-200" },
       // رأس شاشة الإدارة المجمعة
@@ -22378,6 +22398,159 @@ window.InteractiveQuizViewer = function(props) {
         );
       })
     ) : React.createElement(
+      "div",
+      { className: "space-y-4 animate-in fade-in duration-200" },
+      // رأس شاشة عرض جميع الأسئلة للطالب (تفاعلية بدون كشف الإجابات مسبقاً)
+      React.createElement(
+        "div",
+        { className: "p-4 sm:p-5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between flex-wrap gap-3" },
+        React.createElement(
+          "div",
+          null,
+          React.createElement("h4", { className: "text-sm sm:text-base font-black text-indigo-950 dark:text-indigo-100 flex items-center gap-2" },
+            React.createElement("span", null, "📋"),
+            React.createElement("span", null, "عرض جميع الأسئلة (" + total + " سؤال)")
+          ),
+          React.createElement("p", { className: "text-xs text-indigo-700/80 dark:text-indigo-300/80 mt-0.5" },
+            "يمكنك حل الأسئلة بالترتيب الذي يناسبك مع التصحيح الفوري بعد اختيار الإجابة، أو العودة لوضع سؤال واحد للتركيز."
+          )
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { setShowAllQuestionsView(false); },
+            className: "px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 flex items-center gap-1 cursor-pointer"
+          },
+          React.createElement("span", null, "🎯"),
+          React.createElement("span", null, "العودة لوضع سؤال واحد")
+        )
+      ),
+
+      // قائمة الأسئلة التفاعلية للطالب
+      questions.map(function(q, qIdx) {
+        var qAns = userAnswers[qIdx];
+        var isQAnswered = qAns !== undefined;
+        var isQRight = isQAnswered && qAns === q.correctAnswerIndex;
+        var isHelpShown = !!expandedHelpMap[qIdx];
+
+        return React.createElement(
+          "div",
+          {
+            key: q.id || qIdx,
+            className: "p-4 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"
+          },
+          React.createElement(
+            "div",
+            { className: "flex items-start gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3" },
+            React.createElement("span", {
+              className: "w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 " +
+                (isQAnswered
+                  ? (isQRight ? "bg-emerald-500 text-white" : "bg-rose-500 text-white")
+                  : "bg-indigo-600 text-white")
+            }, qIdx + 1),
+            React.createElement("h5", { className: "text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 leading-snug flex-1" }, q.question)
+          ),
+          React.createElement(
+            "div",
+            { className: "space-y-2" },
+            Array.isArray(q.options) && q.options.map(function(optText, optIdx) {
+              var isChosen = qAns === optIdx;
+              var isCorrectAnswer = optIdx === q.correctAnswerIndex;
+              var optClasses = "flex items-center justify-between p-3.5 rounded-2xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ";
+
+              if (!isQAnswered) {
+                optClasses += "bg-slate-50/70 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 hover:border-indigo-400 active:scale-99";
+              } else if (isCorrectAnswer) {
+                optClasses += "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold shadow-xs";
+              } else if (isChosen && !isCorrectAnswer) {
+                optClasses += "bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-800 dark:text-rose-200 font-bold";
+              } else {
+                optClasses += "bg-slate-50/40 dark:bg-slate-800/20 border-slate-200/40 dark:border-slate-800 text-slate-400 opacity-60";
+              }
+
+              return React.createElement(
+                "div",
+                {
+                  key: optIdx,
+                  onClick: function() { handleSelectOptionFor(qIdx, optIdx); },
+                  className: optClasses
+                },
+                React.createElement(
+                  "div",
+                  { className: "flex items-center gap-2.5" },
+                  React.createElement("span", {
+                    className: "w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border " +
+                      (isQAnswered && isCorrectAnswer
+                        ? "bg-emerald-500 text-white border-emerald-500"
+                        : (isQAnswered && isChosen
+                          ? "bg-rose-500 text-white border-rose-500"
+                          : "bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"))
+                  }, String.fromCharCode(65 + optIdx)),
+                  React.createElement("span", null, optText)
+                ),
+                isQAnswered && React.createElement(
+                  "span",
+                  { className: "text-xs sm:text-sm font-bold shrink-0" },
+                  isCorrectAnswer ? "✓ صحيحة" : (isChosen ? "✕ غير صحيحة" : "")
+                )
+              );
+            })
+          ),
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-2 flex-wrap" },
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { handleToggleHelpFor(qIdx); },
+                className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition-all cursor-pointer"
+              },
+              React.createElement("span", null, "💡"),
+              React.createElement("span", null, isHelpShown ? "إخفاء المساعدة" : "مساعدة: أين وردت هذه النقطة في المحاضرة؟")
+            )
+          ),
+          isHelpShown && React.createElement(
+            "div",
+            { className: "p-3.5 rounded-2xl bg-amber-50/95 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 text-xs text-amber-950 dark:text-amber-200 space-y-2 animate-in fade-in duration-200" },
+            React.createElement(
+              "div",
+              { className: "flex items-center justify-between flex-wrap gap-2" },
+              React.createElement("span", { className: "font-black text-amber-900 dark:text-amber-300" }, "📖 مقتطف صريح من كلام المحاضر:"),
+              q.timestamp && React.createElement(
+                "div",
+                { className: "flex items-center gap-1.5" },
+                React.createElement("span", { className: "font-mono font-black px-2 py-0.5 rounded-lg bg-amber-200/80 dark:bg-amber-900/80 text-amber-950 dark:text-amber-100 text-[11px]" }, "⏱️ " + q.timestamp),
+                onJumpToTimestamp && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() { onJumpToTimestamp(q.timestamp); },
+                    className: "px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer"
+                  },
+                  "🎬 استمع في المشغل"
+                )
+              )
+            ),
+            React.createElement("p", { className: "leading-relaxed italic bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl border border-amber-200/60 dark:border-amber-900/40" },
+              q.sourceQuote || q.hint || q.explanation || "يرجى مراجعة الشرح الوارد في تفريغ هذه المحاضرة."
+            ),
+            (q.hint && q.sourceQuote) && React.createElement(
+              "p",
+              { className: "text-[11px] text-amber-800 dark:text-amber-300 font-medium" },
+              "💡 إرشاد: " + q.hint
+            )
+          ),
+          (isQAnswered && q.explanation) && React.createElement(
+            "div",
+            { className: "p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 text-xs text-indigo-950 dark:text-indigo-200 space-y-1 animate-in fade-in duration-200" },
+            React.createElement("div", { className: "font-bold text-indigo-700 dark:text-indigo-300" }, "💡 التفسير والشرح التعليمي:"),
+            React.createElement("p", { className: "leading-relaxed" }, q.explanation)
+          )
+        );
+      })
+    )) : React.createElement(
       "div",
       { className: "p-5 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5 relative" },
 
@@ -22578,7 +22751,28 @@ window.InteractiveQuizViewer = function(props) {
     ),
 
     // شريط أزرار التنقل السفلية
-    React.createElement(
+    showAllQuestionsView ? React.createElement(
+      "div",
+      { className: "flex items-center justify-between gap-3 pt-2 flex-wrap" },
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setShowAllQuestionsView(false); },
+          className: "px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-all flex items-center gap-2 cursor-pointer"
+        },
+        "🎯 العودة لوضع سؤال واحد"
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setShowFinalScore(true); },
+          className: "px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2 active:scale-98 cursor-pointer"
+        },
+        "🏆 عرض النتيجة النهائية (" + totalAnswered + "/" + total + ")"
+      )
+    ) : React.createElement(
       "div",
       { className: "flex items-center justify-between gap-3 pt-2" },
       React.createElement(
@@ -25674,6 +25868,7 @@ window.LectureViewerModal = function(props) {
         window.InteractiveQuizViewer ? React.createElement(
           window.InteractiveQuizViewer,
           {
+            key: (activeLecture && activeLecture.id) ? activeLecture.id : "quiz",
             lecture: activeLecture,
             quiz: activeLecture.quizQuestions,
             isDraft: getIsDraft("quiz"),
@@ -25707,22 +25902,24 @@ window.LectureViewerModal = function(props) {
               setActiveSubTab("media");
             }
           }
-        ) : 
-        currentUser.role === "admin" && React.createElement(
+        ) : React.createElement(
           "div",
-          { className: "flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800" },
-          React.createElement("span", { className: "text-xs font-bold text-slate-600 dark:text-slate-300" }, "إدارة أسئلة الكويز الذاتي"),
-          React.createElement(
-            "button",
-            {
-              onClick: function() { if (openEditModal) openEditModal(activeLecture, "quiz"); },
-              className: "px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-100 flex items-center gap-1"
-            },
-            React.createElement("span", null, "📝"),
-            React.createElement("span", null, (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? "تعديل أسئلة الكويز" : "إضافة أسئلة كويز")
-          )
-        ),
-        (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? React.createElement(
+          { className: "space-y-4" },
+          currentUser.role === "admin" && React.createElement(
+            "div",
+            { className: "flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800" },
+            React.createElement("span", { className: "text-xs font-bold text-slate-600 dark:text-slate-300" }, "إدارة أسئلة الكويز الذاتي"),
+            React.createElement(
+              "button",
+              {
+                onClick: function() { if (openEditModal) openEditModal(activeLecture, "quiz"); },
+                className: "px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-100 flex items-center gap-1"
+              },
+              React.createElement("span", null, "📝"),
+              React.createElement("span", null, (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? "تعديل أسئلة الكويز" : "إضافة أسئلة كويز")
+            )
+          ),
+          (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? React.createElement(
           "div",
           { className: "space-y-4" },
           activeLecture.quizQuestions.map(function(q, qIdx) {
@@ -25834,6 +26031,7 @@ window.LectureViewerModal = function(props) {
             },
             "📝 إعداد أسئلة الكويز الآن"
           )
+        )
         )
       ),
 

@@ -20,6 +20,7 @@ window.InteractiveQuizViewer = function(props) {
   var [showFinalScore, setShowFinalScore] = React.useState(false);
   var [showHelp, setShowHelp] = React.useState(false);
   var [showAllQuestionsView, setShowAllQuestionsView] = React.useState(false);
+  var [expandedHelpMap, setExpandedHelpMap] = React.useState({});
   var [showQuizAuditModal, setShowQuizAuditModal] = React.useState(false);
 
   // حالة نافذة إضافة وتعديل السؤال يدوياً للمشرف
@@ -538,11 +539,23 @@ window.InteractiveQuizViewer = function(props) {
     return score;
   };
 
-  var handleSelectOption = function(optIndex) {
-    if (userAnswers[currentIndex] !== undefined) return;
+  var handleSelectOptionFor = function(qIdx, optIndex) {
+    if (userAnswers[qIdx] !== undefined) return;
     setUserAnswers(function(prev) {
       var next = Object.assign({}, prev);
-      next[currentIndex] = optIndex;
+      next[qIdx] = optIndex;
+      return next;
+    });
+  };
+
+  var handleSelectOption = function(optIndex) {
+    handleSelectOptionFor(currentIndex, optIndex);
+  };
+
+  var handleToggleHelpFor = function(qIdx) {
+    setExpandedHelpMap(function(prev) {
+      var next = Object.assign({}, prev);
+      next[qIdx] = !prev[qIdx];
       return next;
     });
   };
@@ -551,6 +564,7 @@ window.InteractiveQuizViewer = function(props) {
     setUserAnswers({});
     setCurrentIndex(0);
     setShowFinalScore(false);
+    setExpandedHelpMap({});
   };
 
   var currentQuestion = questions[currentIndex] || {};
@@ -660,6 +674,21 @@ window.InteractiveQuizViewer = function(props) {
           "تم حل: " + totalAnswered + " من " + total
         ),
 
+        // زر التبديل بين وضع سؤال واحد وعرض جميع الأسئلة (متاح للطالب والمشرف)
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { setShowAllQuestionsView(function(v) { return !v; }); },
+            className: "px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-100/90 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-xs font-bold hover:bg-indigo-200 flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+          },
+          React.createElement("span", null,
+            isAdmin
+              ? (showAllQuestionsView ? "🎯 وضع الاختبار الفردي" : "📋 إدارة ومراجعة كافة الأسئلة")
+              : (showAllQuestionsView ? "🎯 وضع سؤال واحد" : "📋 عرض جميع الأسئلة")
+          )
+        ),
+
         // أزرار المسؤول
         isAdmin && React.createElement(
           "div",
@@ -707,15 +736,6 @@ window.InteractiveQuizViewer = function(props) {
             "button",
             {
               type: "button",
-              onClick: function() { setShowAllQuestionsView(function(v) { return !v; }); },
-              className: "px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-100/90 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-200 text-xs font-bold hover:bg-indigo-200 flex items-center gap-1.5 shadow-2xs"
-            },
-            React.createElement("span", null, showAllQuestionsView ? "🎯 وضع الاختبار الفردي" : "📋 إدارة ومراجعة كافة الأسئلة")
-          ),
-          isAdmin && React.createElement(
-            "button",
-            {
-              type: "button",
               onClick: handleOpenAddQuestion,
               className: "px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 flex items-center gap-1 transition-all"
             },
@@ -746,8 +766,8 @@ window.InteractiveQuizViewer = function(props) {
       })
     ),
 
-    // مؤشر التنقل السريع بين الأسئلة (نقاط ملونة للأجهزة والموبايل)
-    React.createElement(
+    // مؤشر التنقل السريع بين الأسئلة (نقاط ملونة للأجهزة والموبايل - يظهر في وضع السؤال الواحد فقط)
+    !showAllQuestionsView && React.createElement(
       "div",
       { className: "flex items-center gap-1.5 overflow-x-auto p-1 scrollbar-none" },
       questions.map(function(q, qIdx) {
@@ -781,8 +801,8 @@ window.InteractiveQuizViewer = function(props) {
       })
     ),
 
-    // التحويل بين: قائمة إدارة كافة الأسئلة دفعة واحدة / أو بطاقة السؤال الفردي
-    showAllQuestionsView ? React.createElement(
+    // التحويل بين: عرض كافة الأسئلة (إدارة للمشرف / حل تفاعلي بدون كشف الإجابات للطالب) / أو بطاقة السؤال الفردي
+    showAllQuestionsView ? (isAdmin ? React.createElement(
       "div",
       { className: "space-y-4 animate-in fade-in duration-200" },
       // رأس شاشة الإدارة المجمعة
@@ -913,6 +933,159 @@ window.InteractiveQuizViewer = function(props) {
         );
       })
     ) : React.createElement(
+      "div",
+      { className: "space-y-4 animate-in fade-in duration-200" },
+      // رأس شاشة عرض جميع الأسئلة للطالب (تفاعلية بدون كشف الإجابات مسبقاً)
+      React.createElement(
+        "div",
+        { className: "p-4 sm:p-5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between flex-wrap gap-3" },
+        React.createElement(
+          "div",
+          null,
+          React.createElement("h4", { className: "text-sm sm:text-base font-black text-indigo-950 dark:text-indigo-100 flex items-center gap-2" },
+            React.createElement("span", null, "📋"),
+            React.createElement("span", null, "عرض جميع الأسئلة (" + total + " سؤال)")
+          ),
+          React.createElement("p", { className: "text-xs text-indigo-700/80 dark:text-indigo-300/80 mt-0.5" },
+            "يمكنك حل الأسئلة بالترتيب الذي يناسبك مع التصحيح الفوري بعد اختيار الإجابة، أو العودة لوضع سؤال واحد للتركيز."
+          )
+        ),
+        React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { setShowAllQuestionsView(false); },
+            className: "px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 flex items-center gap-1 cursor-pointer"
+          },
+          React.createElement("span", null, "🎯"),
+          React.createElement("span", null, "العودة لوضع سؤال واحد")
+        )
+      ),
+
+      // قائمة الأسئلة التفاعلية للطالب
+      questions.map(function(q, qIdx) {
+        var qAns = userAnswers[qIdx];
+        var isQAnswered = qAns !== undefined;
+        var isQRight = isQAnswered && qAns === q.correctAnswerIndex;
+        var isHelpShown = !!expandedHelpMap[qIdx];
+
+        return React.createElement(
+          "div",
+          {
+            key: q.id || qIdx,
+            className: "p-4 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4"
+          },
+          React.createElement(
+            "div",
+            { className: "flex items-start gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3" },
+            React.createElement("span", {
+              className: "w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center shrink-0 " +
+                (isQAnswered
+                  ? (isQRight ? "bg-emerald-500 text-white" : "bg-rose-500 text-white")
+                  : "bg-indigo-600 text-white")
+            }, qIdx + 1),
+            React.createElement("h5", { className: "text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 leading-snug flex-1" }, q.question)
+          ),
+          React.createElement(
+            "div",
+            { className: "space-y-2" },
+            Array.isArray(q.options) && q.options.map(function(optText, optIdx) {
+              var isChosen = qAns === optIdx;
+              var isCorrectAnswer = optIdx === q.correctAnswerIndex;
+              var optClasses = "flex items-center justify-between p-3.5 rounded-2xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ";
+
+              if (!isQAnswered) {
+                optClasses += "bg-slate-50/70 hover:bg-slate-100 dark:bg-slate-800/50 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 hover:border-indigo-400 active:scale-99";
+              } else if (isCorrectAnswer) {
+                optClasses += "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold shadow-xs";
+              } else if (isChosen && !isCorrectAnswer) {
+                optClasses += "bg-rose-50 dark:bg-rose-950/50 border-rose-500 text-rose-800 dark:text-rose-200 font-bold";
+              } else {
+                optClasses += "bg-slate-50/40 dark:bg-slate-800/20 border-slate-200/40 dark:border-slate-800 text-slate-400 opacity-60";
+              }
+
+              return React.createElement(
+                "div",
+                {
+                  key: optIdx,
+                  onClick: function() { handleSelectOptionFor(qIdx, optIdx); },
+                  className: optClasses
+                },
+                React.createElement(
+                  "div",
+                  { className: "flex items-center gap-2.5" },
+                  React.createElement("span", {
+                    className: "w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border " +
+                      (isQAnswered && isCorrectAnswer
+                        ? "bg-emerald-500 text-white border-emerald-500"
+                        : (isQAnswered && isChosen
+                          ? "bg-rose-500 text-white border-rose-500"
+                          : "bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"))
+                  }, String.fromCharCode(65 + optIdx)),
+                  React.createElement("span", null, optText)
+                ),
+                isQAnswered && React.createElement(
+                  "span",
+                  { className: "text-xs sm:text-sm font-bold shrink-0" },
+                  isCorrectAnswer ? "✓ صحيحة" : (isChosen ? "✕ غير صحيحة" : "")
+                )
+              );
+            })
+          ),
+          React.createElement(
+            "div",
+            { className: "flex items-center gap-2 flex-wrap" },
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { handleToggleHelpFor(qIdx); },
+                className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold transition-all cursor-pointer"
+              },
+              React.createElement("span", null, "💡"),
+              React.createElement("span", null, isHelpShown ? "إخفاء المساعدة" : "مساعدة: أين وردت هذه النقطة في المحاضرة؟")
+            )
+          ),
+          isHelpShown && React.createElement(
+            "div",
+            { className: "p-3.5 rounded-2xl bg-amber-50/95 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/80 text-xs text-amber-950 dark:text-amber-200 space-y-2 animate-in fade-in duration-200" },
+            React.createElement(
+              "div",
+              { className: "flex items-center justify-between flex-wrap gap-2" },
+              React.createElement("span", { className: "font-black text-amber-900 dark:text-amber-300" }, "📖 مقتطف صريح من كلام المحاضر:"),
+              q.timestamp && React.createElement(
+                "div",
+                { className: "flex items-center gap-1.5" },
+                React.createElement("span", { className: "font-mono font-black px-2 py-0.5 rounded-lg bg-amber-200/80 dark:bg-amber-900/80 text-amber-950 dark:text-amber-100 text-[11px]" }, "⏱️ " + q.timestamp),
+                onJumpToTimestamp && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() { onJumpToTimestamp(q.timestamp); },
+                    className: "px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer"
+                  },
+                  "🎬 استمع في المشغل"
+                )
+              )
+            ),
+            React.createElement("p", { className: "leading-relaxed italic bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl border border-amber-200/60 dark:border-amber-900/40" },
+              q.sourceQuote || q.hint || q.explanation || "يرجى مراجعة الشرح الوارد في تفريغ هذه المحاضرة."
+            ),
+            (q.hint && q.sourceQuote) && React.createElement(
+              "p",
+              { className: "text-[11px] text-amber-800 dark:text-amber-300 font-medium" },
+              "💡 إرشاد: " + q.hint
+            )
+          ),
+          (isQAnswered && q.explanation) && React.createElement(
+            "div",
+            { className: "p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 text-xs text-indigo-950 dark:text-indigo-200 space-y-1 animate-in fade-in duration-200" },
+            React.createElement("div", { className: "font-bold text-indigo-700 dark:text-indigo-300" }, "💡 التفسير والشرح التعليمي:"),
+            React.createElement("p", { className: "leading-relaxed" }, q.explanation)
+          )
+        );
+      })
+    )) : React.createElement(
       "div",
       { className: "p-5 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg space-y-5 relative" },
 
@@ -1113,7 +1286,28 @@ window.InteractiveQuizViewer = function(props) {
     ),
 
     // شريط أزرار التنقل السفلية
-    React.createElement(
+    showAllQuestionsView ? React.createElement(
+      "div",
+      { className: "flex items-center justify-between gap-3 pt-2 flex-wrap" },
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setShowAllQuestionsView(false); },
+          className: "px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 transition-all flex items-center gap-2 cursor-pointer"
+        },
+        "🎯 العودة لوضع سؤال واحد"
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setShowFinalScore(true); },
+          className: "px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2 active:scale-98 cursor-pointer"
+        },
+        "🏆 عرض النتيجة النهائية (" + totalAnswered + "/" + total + ")"
+      )
+    ) : React.createElement(
       "div",
       { className: "flex items-center justify-between gap-3 pt-2" },
       React.createElement(

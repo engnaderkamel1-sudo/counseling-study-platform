@@ -2356,6 +2356,7 @@ window.LectureViewerModal = function(props) {
         window.InteractiveQuizViewer ? React.createElement(
           window.InteractiveQuizViewer,
           {
+            key: (activeLecture && activeLecture.id) ? activeLecture.id : "quiz",
             lecture: activeLecture,
             quiz: activeLecture.quizQuestions,
             isDraft: getIsDraft("quiz"),
@@ -2389,22 +2390,24 @@ window.LectureViewerModal = function(props) {
               setActiveSubTab("media");
             }
           }
-        ) : 
-        currentUser.role === "admin" && React.createElement(
+        ) : React.createElement(
           "div",
-          { className: "flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800" },
-          React.createElement("span", { className: "text-xs font-bold text-slate-600 dark:text-slate-300" }, "إدارة أسئلة الكويز الذاتي"),
-          React.createElement(
-            "button",
-            {
-              onClick: function() { if (openEditModal) openEditModal(activeLecture, "quiz"); },
-              className: "px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-100 flex items-center gap-1"
-            },
-            React.createElement("span", null, "📝"),
-            React.createElement("span", null, (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? "تعديل أسئلة الكويز" : "إضافة أسئلة كويز")
-          )
-        ),
-        (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? React.createElement(
+          { className: "space-y-4" },
+          currentUser.role === "admin" && React.createElement(
+            "div",
+            { className: "flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800" },
+            React.createElement("span", { className: "text-xs font-bold text-slate-600 dark:text-slate-300" }, "إدارة أسئلة الكويز الذاتي"),
+            React.createElement(
+              "button",
+              {
+                onClick: function() { if (openEditModal) openEditModal(activeLecture, "quiz"); },
+                className: "px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-100 flex items-center gap-1"
+              },
+              React.createElement("span", null, "📝"),
+              React.createElement("span", null, (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? "تعديل أسئلة الكويز" : "إضافة أسئلة كويز")
+            )
+          ),
+          (activeLecture.quizQuestions && activeLecture.quizQuestions.length > 0) ? React.createElement(
           "div",
           { className: "space-y-4" },
           activeLecture.quizQuestions.map(function(q, qIdx) {
@@ -2516,6 +2519,7 @@ window.LectureViewerModal = function(props) {
             },
             "📝 إعداد أسئلة الكويز الآن"
           )
+        )
         )
       ),
 
