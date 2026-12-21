@@ -41,15 +41,24 @@ window.CurriculumPage = function(props) {
     return s.id === selectedSubjectId;
   }) || curriculumData.subjects[0];
 
-  var activePdfBaseUrl = curriculumData.pdfUrl || "./curriculum/oula_mashora_smart.pdf";
+  var fullCurriculumPdfUrl = curriculumData.pdfUrl || "./curriculum/oula_mashora_smart.pdf";
+  var fullCurriculumTotalPages = curriculumData.totalPages || pdfTotalPages || 104;
+
+  // عند اختيار محاضرة، يتم فتح ملف الـ PDF المستقل الخاص بتلك المحاضرة فقط
+  var isLectureSplitActive = !!(activeLectureForViewer && activeLectureForViewer.pdfUrl);
+  var activePdfBaseUrl = isLectureSplitActive ? activeLectureForViewer.pdfUrl : fullCurriculumPdfUrl;
+  var effectiveTotalPages = isLectureSplitActive
+    ? Math.max(1, (activeLectureForViewer.endPage && activeLectureForViewer.startPage) ? (activeLectureForViewer.endPage - activeLectureForViewer.startPage + 1) : 1)
+    : fullCurriculumTotalPages;
 
   // دالة بناء رابط الـ PDF المباشر مع إخفاء الشريط الجانبي للمعاينات وملء العرض
-  var buildPdfUrl = function(pageNum) {
+  var buildPdfUrl = function(pageNum, overrideBaseUrl) {
     var p = pageNum || pdfCurrentPage || 1;
+    var baseUrl = overrideBaseUrl || activePdfBaseUrl;
     // navpanes=0 تخفي شريط المعاينات الجانبي على اليسار
     // pagemode=none تلغي أي نوافذ منبثقة أو فهارس جانبية
     // view=FitH تجعل الصفحة تملأ العرض بالكامل لتكون واسعة ومريحة للقراءة
-    return activePdfBaseUrl + "#page=" + p + "&navpanes=0&pagemode=none&view=FitH";
+    return baseUrl + "#page=" + p + "&navpanes=0&pagemode=none&view=FitH";
   };
 
   // مراقبة حدث تبديل ملء الشاشة في المتصفح
@@ -69,9 +78,9 @@ window.CurriculumPage = function(props) {
   var handlePageChange = function(targetPage) {
     var p = parseInt(targetPage, 10);
     if (isNaN(p)) return;
-    var valid = Math.max(1, Math.min(p, pdfTotalPages));
+    var valid = Math.max(1, Math.min(p, effectiveTotalPages));
     setPdfCurrentPage(valid);
-    if (utils && utils.setLocal) {
+    if (!isLectureSplitActive && utils && utils.setLocal) {
       utils.setLocal("counsel_curriculum_page", valid);
     }
     if (iframeRef.current) {
@@ -79,14 +88,18 @@ window.CurriculumPage = function(props) {
     }
   };
 
-  // القفز إلى محاضرة معينة
+  // القفز إلى محاضرة معينة وفتح ملفها المستقل مباشرة
   var handleJumpToLecture = function(lec, subject) {
     if (!lec) return;
     setActiveLectureForViewer(lec);
     if (subject && subject.id !== selectedSubjectId) {
       setSelectedSubjectId(subject.id);
     }
-    handlePageChange(lec.startPage);
+    var targetPage = lec.pdfUrl ? 1 : (lec.startPage || 1);
+    setPdfCurrentPage(targetPage);
+    if (iframeRef.current) {
+      iframeRef.current.src = buildPdfUrl(targetPage, lec.pdfUrl || fullCurriculumPdfUrl);
+    }
 
     // تمرير الشاشة بلطف إلى العارض
     setTimeout(function() {
@@ -94,6 +107,17 @@ window.CurriculumPage = function(props) {
         pdfViewerContainerRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }, 150);
+  };
+
+  // العودة إلى عرض ملف المنهج الكامل
+  var handleShowFullCurriculumPdf = function() {
+    setActiveLectureForViewer(null);
+    var savedPage = (utils && utils.getLocal) ? utils.getLocal("counsel_curriculum_page", 1) : 1;
+    var validPage = Math.max(1, Math.min(parseInt(savedPage, 10) || 1, fullCurriculumTotalPages));
+    setPdfCurrentPage(validPage);
+    if (iframeRef.current) {
+      iframeRef.current.src = buildPdfUrl(validPage, fullCurriculumPdfUrl);
+    }
   };
 
   // تبديل وضع ملء الشاشة
@@ -111,62 +135,6 @@ window.CurriculumPage = function(props) {
         document.exitFullscreen();
       }
       setIsFullScreen(false);
-    }
-  };
-
-  // استدعاء الذكاء الاصطناعي لتلخيص المحاضرة
-  var handleAiSummarizeLecture = async function(lec, subj) {
-    setAiModalTitle("تلخيص ذكي للمحاضرة: " + lec.title);
-    setAiModalContent("");
-    setAiModalOpen(true);
-    setIsAiGenerating(true);
-    setCopySuccess(false);
-
-    try {
-      var prompt = "أنت مساعد دراسي خبير في علوم المشورة المسيحية. قم بإعداد تلخيص شامل ومكثف للمحاضرة التالية من المنهج المعتمد:\n" +
-        "- المادة: " + (subj ? subj.title : "") + " (" + (subj ? subj.code : "") + ")\n" +
-        "- عنوان المحاضرة: " + lec.title + "\n" +
-        "- نطاق الصفحات في المنهج: " + (lec.printedPages || "") + "\n" +
-        "- محاور المحاضرة: " + (lec.topics ? lec.topics.join("، ") : "") + "\n\n" +
-        "المطلوب إخراجه بنظام وبأعلى دقة:\n" +
-        "1. الفكرة الجوهرية والهدف التعليمي للمحاضرة.\n" +
-        "2. تلخيص المحاور الرئيسية في نقاط واضحة ومباشرة.\n" +
-        "3. المفاهيم والمصطلحات المشورية الأساسية ومعانيها.\n" +
-        "4. تطبيق عملي وتأمل مشوري واقعي يخدم المشير في الخدمة.";
-
-      var res = await ai.callGemini(prompt);
-      setAiModalContent(res);
-    } catch (err) {
-      setAiModalContent("تعذر إتمام التوليد: " + (err.message || String(err)));
-    } finally {
-      setIsAiGenerating(false);
-    }
-  };
-
-  // استدعاء الذكاء الاصطناعي لتوليد بنك أسئلة وتطبيقات
-  var handleAiQuestions = async function(lec, subj) {
-    setAiModalTitle("بنك أسئلة وحالات تطبيقية: " + lec.title);
-    setAiModalContent("");
-    setAiModalOpen(true);
-    setIsAiGenerating(true);
-    setCopySuccess(false);
-
-    try {
-      var prompt = "أنت أستاذ مشورة خبير يعد اختبارات وبنوك أسئلة استبصار متقدمة.\n" +
-        "- المادة: " + (subj ? subj.title : "") + "\n" +
-        "- المحاضرة: " + lec.title + "\n" +
-        "- محاورها: " + (lec.topics ? lec.topics.join("، ") : "") + "\n\n" +
-        "المطلوب إعداد بنك أسئلة مشورية شامل يشمل:\n" +
-        "1. ثلاثة أسئلة اختيار من متعدد مع بيان الإجابة الصحيحة وسببها العلمي.\n" +
-        "2. سؤالان مقاليان يقيسان الفهم العميق والقدرة على التمييز.\n" +
-        "3. حالة واقعية (دراسة حالة مشورية) مع توجيهات المشير للتعامل معها.";
-
-      var res = await ai.callGemini(prompt);
-      setAiModalContent(res);
-    } catch (err) {
-      setAiModalContent("تعذر إتمام التوليد: " + (err.message || String(err)));
-    } finally {
-      setIsAiGenerating(false);
     }
   };
 
@@ -272,15 +240,24 @@ window.CurriculumPage = function(props) {
     reader.readAsArrayBuffer(uploadedFile);
   };
 
-  // حساب اسم المحاضرة التي تحتوي الصفحة الحالية
+  // حساب اسم المحاضرة التي تحتوي الصفحة الحالية أو المحاضرة المفتوحة الآن
   var currentLectureMatch = null;
-  curriculumData.subjects.forEach(function(s) {
-    (s.lectures || []).forEach(function(l) {
-      if (pdfCurrentPage >= l.startPage && pdfCurrentPage <= l.endPage) {
-        currentLectureMatch = { lecture: l, subject: s };
+  if (activeLectureForViewer) {
+    curriculumData.subjects.forEach(function(s) {
+      var found = (s.lectures || []).find(function(l) { return l.id === activeLectureForViewer.id; });
+      if (found) {
+        currentLectureMatch = { lecture: found, subject: s };
       }
     });
-  });
+  } else {
+    curriculumData.subjects.forEach(function(s) {
+      (s.lectures || []).forEach(function(l) {
+        if (pdfCurrentPage >= l.startPage && pdfCurrentPage <= l.endPage) {
+          currentLectureMatch = { lecture: l, subject: s };
+        }
+      });
+    });
+  }
 
   return React.createElement(
     "div",
@@ -319,7 +296,7 @@ window.CurriculumPage = function(props) {
           React.createElement(
             "a",
             {
-              href: activePdfBaseUrl,
+              href: fullCurriculumPdfUrl,
               download: "منهج_المشورة_السنة_الأولى.pdf",
               className: "px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md shadow-indigo-600/20 flex items-center gap-2 active:scale-95 transition-all"
             },
@@ -471,11 +448,15 @@ window.CurriculumPage = function(props) {
           "div",
           { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
           (activeSubject.lectures || []).map(function(lec) {
+            var isReadingNow = activeLectureForViewer && activeLectureForViewer.id === lec.id;
             return React.createElement(
               "div",
               {
                 key: lec.id,
-                className: "p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all flex flex-col justify-between space-y-3"
+                className: "p-4 rounded-2xl border transition-all flex flex-col justify-between space-y-3 " +
+                  (isReadingNow
+                    ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30 shadow-md"
+                    : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 hover:border-indigo-300 dark:hover:border-indigo-700")
               },
               React.createElement(
                 "div",
@@ -503,40 +484,31 @@ window.CurriculumPage = function(props) {
               React.createElement(
                 "div",
                 { className: "flex items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800" },
-                // زر فتح وقراءة المحاضرة
+                // زر فتح وقراءة ملف المحاضرة المستقل
                 React.createElement(
                   "button",
                   {
                     type: "button",
                     onClick: function() { handleJumpToLecture(lec, activeSubject); },
-                    className: "flex-1 py-1.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
+                    className: "flex-1 py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all " +
+                      (isReadingNow
+                        ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                        : "bg-indigo-600 hover:bg-indigo-700 text-white")
                   },
                   React.createElement("span", null, "📖"),
-                  React.createElement("span", null, "قراءة المحاضرة")
+                  React.createElement("span", null, isReadingNow ? "مفتوحة الآن في العارض" : "قراءة المحاضرة")
                 ),
-                // زر تلخيص ذكي
-                React.createElement(
-                  "button",
+                // زر تحميل ملف المحاضرة المستقل
+                lec.pdfUrl && React.createElement(
+                  "a",
                   {
-                    type: "button",
-                    onClick: function() { handleAiSummarizeLecture(lec, activeSubject); },
-                    title: "تلخيص ذكي للمحاضرة بالذكاء الاصطناعي",
-                    className: "py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1 transition-all"
+                    href: lec.pdfUrl,
+                    download: lec.title + ".pdf",
+                    title: "تحميل ملف هذه المحاضرة فقط",
+                    className: "py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1 transition-all border border-slate-200 dark:border-slate-700"
                   },
-                  React.createElement("span", null, "✨"),
-                  React.createElement("span", { className: "hidden sm:inline" }, "تلخيص")
-                ),
-                // زر بنك أسئلة
-                React.createElement(
-                  "button",
-                  {
-                    type: "button",
-                    onClick: function() { handleAiQuestions(lec, activeSubject); },
-                    title: "توليد بنك أسئلة وحالات مشورية لهذه المحاضرة",
-                    className: "py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1 transition-all"
-                  },
-                  React.createElement("span", null, "❓"),
-                  React.createElement("span", { className: "hidden sm:inline" }, "أسئلة")
+                  React.createElement("span", null, "📥"),
+                  React.createElement("span", null, "تحميل")
                 )
               )
             );
@@ -570,15 +542,17 @@ window.CurriculumPage = function(props) {
             null,
             React.createElement("div", { className: "font-bold text-xs text-slate-100 flex items-center gap-2" },
               React.createElement("span", null, currentLectureMatch ? currentLectureMatch.lecture.title : (activeSubject ? activeSubject.title : "عارض المنهج الدراسي")),
-              React.createElement("span", { className: "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" }, "خطوط نقية 100%")
+              React.createElement("span", { className: "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" }, isLectureSplitActive ? "ملف المحاضرة المستقل" : "الكتاب الكامل")
             ),
             React.createElement("div", { className: "text-[10px] text-slate-400" },
-              currentLectureMatch ? ("مادة: " + currentLectureMatch.subject.title + " • " + currentLectureMatch.subject.code) : "منهج السنة الأولى"
+              currentLectureMatch
+                ? ("مادة: " + currentLectureMatch.subject.title + " • ص " + (currentLectureMatch.lecture.printedPages || currentLectureMatch.lecture.startPage) + " (" + effectiveTotalPages + " صفحات)")
+                : "منهج السنة الأولى (104 صفحات)"
             )
           )
         ),
 
-        // وسط: أزرار التنقل السريع بين المحاضرات
+        // وسط: أزرار التنقل السريع بين المحاضرات والعودة للكتاب الكامل
         React.createElement(
           "div",
           { className: "flex items-center gap-2" },
@@ -589,6 +563,10 @@ window.CurriculumPage = function(props) {
               value: currentLectureMatch && currentLectureMatch.lecture ? currentLectureMatch.lecture.id : "",
               onChange: function(e) {
                 var selectedId = e.target.value;
+                if (!selectedId) {
+                  handleShowFullCurriculumPdf();
+                  return;
+                }
                 curriculumData.subjects.forEach(function(s) {
                   var found = (s.lectures || []).find(function(l) { return l.id === selectedId; });
                   if (found) handleJumpToLecture(found, s);
@@ -596,7 +574,7 @@ window.CurriculumPage = function(props) {
               },
               className: "bg-slate-800 text-white text-xs font-bold rounded-xl px-2.5 py-1.5 border border-slate-700 focus:outline-none focus:border-indigo-500 max-w-[200px] truncate"
             },
-            React.createElement("option", { value: "" }, "اختر محاضرة للقفز..."),
+            React.createElement("option", { value: "" }, "الكتاب الكامل (104 صفحات)..."),
             curriculumData.subjects.map(function(s) {
               return React.createElement(
                 "optgroup",
@@ -606,6 +584,16 @@ window.CurriculumPage = function(props) {
                 })
               );
             })
+          ),
+          isLectureSplitActive && React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: handleShowFullCurriculumPdf,
+              title: "العودة لعرض كتاب المنهج كاملاً",
+              className: "px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-[11px] transition-all"
+            },
+            "📚 الكتاب الكامل"
           )
         ),
 
@@ -634,11 +622,11 @@ window.CurriculumPage = function(props) {
               value: pdfCurrentPage,
               onChange: function(e) { handlePageChange(e.target.value); },
               min: 1,
-              max: pdfTotalPages,
+              max: effectiveTotalPages,
               className: "w-10 bg-transparent text-center text-emerald-400 font-bold focus:outline-none"
             }),
             React.createElement("span", { className: "text-slate-500" }, "/"),
-            React.createElement("span", { className: "text-slate-300" }, pdfTotalPages)
+            React.createElement("span", { className: "text-slate-300" }, effectiveTotalPages)
           ),
           // التالي
           React.createElement(
@@ -646,7 +634,7 @@ window.CurriculumPage = function(props) {
             {
               type: "button",
               onClick: function() { handlePageChange(pdfCurrentPage + 1); },
-              disabled: pdfCurrentPage >= pdfTotalPages,
+              disabled: pdfCurrentPage >= effectiveTotalPages,
               className: "p-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 transition-all font-bold",
               title: "الصفحة التالية"
             },
@@ -690,7 +678,7 @@ window.CurriculumPage = function(props) {
         },
         React.createElement("iframe", {
           ref: iframeRef,
-          key: "curriculum-native-iframe-" + pdfCurrentPage + "-" + (isFullScreen ? "fs" : "norm"),
+          key: "curriculum-native-iframe-" + (activeLectureForViewer ? activeLectureForViewer.id : "full") + "-" + pdfCurrentPage + "-" + (isFullScreen ? "fs" : "norm"),
           src: buildPdfUrl(pdfCurrentPage),
           title: "عارض المنهج الأصلي",
           className: "w-full h-full border-none rounded-2xl bg-white",
