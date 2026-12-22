@@ -26,18 +26,50 @@ window.CloudSyncService = {
 
   // نشر رقم إصدار التطبيق الحالي في مستند sync_meta لإبلاغ كافة المتصفحات المفتوحة لحظياً عبر فايربيز
   publishAppVersion: function(version, buildTime) {
-    if (!window.db || !version) return Promise.resolve();
-    try {
-      return window.db.collection("settings").doc("sync_meta").set({
-        appVersion: String(version),
-        appBuildTime: String(buildTime || ""),
-        appUpdatedAt: new Date().toISOString()
-      }, { merge: true }).catch(function(err) {
-        console.warn("publishAppVersion notice:", err);
+    if (!version) return Promise.resolve(false);
+    var nowIso = new Date().toISOString();
+    var verStr = String(version);
+    var buildStr = String(buildTime || "");
+    var sendRestPatch = function() {
+      var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
+      var patchUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/sync_meta?key=" +
+        apiKey + "&updateMask.fieldPaths=appVersion&updateMask.fieldPaths=appBuildTime&updateMask.fieldPaths=appUpdatedAt";
+      return fetch(patchUrl, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            appVersion: { stringValue: verStr },
+            appBuildTime: { stringValue: buildStr },
+            appUpdatedAt: { stringValue: nowIso }
+          }
+        })
+      }).then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return true;
       });
-    } catch (e) {
-      return Promise.resolve();
+    };
+
+    if (window.db) {
+      try {
+        return window.db.collection("settings").doc("sync_meta").set({
+          appVersion: verStr,
+          appBuildTime: buildStr,
+          appUpdatedAt: nowIso
+        }, { merge: true }).then(function() {
+          return true;
+        }).catch(function(err) {
+          console.warn("publishAppVersion SDK notice, trying REST:", err);
+          return sendRestPatch();
+        });
+      } catch (e) {
+        return sendRestPatch().catch(function() { return false; });
+      }
     }
+    return sendRestPatch().catch(function(err) {
+      console.warn("publishAppVersion REST notice:", err);
+      return false;
+    });
   },
 
   // مراقب مشترك وحيد لمستند الإصدار يخدم المحاضرات والكتب وتحديثات التطبيق معاً بأقل استهلاك ممكن

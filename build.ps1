@@ -1,5 +1,7 @@
 ﻿param(
-    [switch]$Watch
+    [switch]$Watch,
+    [switch]$PublishVersionOnly,
+    [int]$PublishDelaySeconds = 0
 )
 
 $appDir = $PSScriptRoot
@@ -192,6 +194,52 @@ function Build-App {
     }
 
     Write-Host "[Build] App bundled successfully (HTML + Service Worker cache v$buildTimestamp)" -ForegroundColor Green
+}
+
+function Publish-AppVersionToFirestore {
+    param(
+        [int]$DelaySeconds = 0
+    )
+    if ($DelaySeconds -gt 0) {
+        Write-Host "[Sync] Waiting ${DelaySeconds}s for deployment to finish before notifying clients..." -ForegroundColor Cyan
+        Start-Sleep -Seconds $DelaySeconds
+    }
+    $verFile = Join-Path $appDir "public\version.json"
+    if (-not (Test-Path $verFile)) { $verFile = Join-Path $appDir "version.json" }
+    if (-not (Test-Path $verFile)) {
+        Write-Warning "[Sync] version.json not found; skipping Firestore app_version update."
+        return
+    }
+    $verData = Get-Content $verFile -Raw | ConvertFrom-Json
+    $verStr = [string]$verData.version
+    $buildStr = [string]$verData.buildTime
+    if (-not $verStr) {
+        Write-Warning "[Sync] Empty version in version.json; skipping Firestore update."
+        return
+    }
+    $nowIso = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+    $apiKey = ""
+    $firebaseJs = Join-Path $srcDir "config\firebase.js"
+    if (Test-Path $firebaseJs) {
+        $fbRaw = [System.IO.File]::ReadAllText($firebaseJs, $utf8)
+        $m = [regex]::Match($fbRaw, 'apiKey:\s*"([^"]+)"')
+        if ($m.Success) { $apiKey = $m.Groups[1].Value }
+    }
+    $patchUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/sync_meta?key=" + $apiKey + "&updateMask.fieldPaths=appVersion&updateMask.fieldPaths=appBuildTime&updateMask.fieldPaths=appUpdatedAt"
+    $payload = @{
+        fields = @{
+            appVersion   = @{ stringValue = $verStr }
+            appBuildTime = @{ stringValue = $buildStr }
+            appUpdatedAt = @{ stringValue = $nowIso }
+        }
+    } | ConvertTo-Json -Depth 5 -Compress
+    $res = Invoke-RestMethod -Uri $patchUrl -Method Patch -Body $payload -ContentType "application/json; charset=utf-8"
+    Write-Host "[Sync] Firestore settings/sync_meta updated to $verStr ($buildStr)" -ForegroundColor Green
+}
+
+if ($PublishVersionOnly) {
+    Publish-AppVersionToFirestore -DelaySeconds $PublishDelaySeconds
+    exit 0
 }
 
 Build-App

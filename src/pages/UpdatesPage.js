@@ -11,6 +11,8 @@ window.UpdatesPage = function(props) {
   var [isChecking, setIsChecking] = React.useState(false);
   var [serverBuildTime, setServerBuildTime] = React.useState(null);
   var [hasNewOnServer, setHasNewOnServer] = React.useState(false);
+  var [isBroadcasting, setIsBroadcasting] = React.useState(false);
+  var [broadcastNotice, setBroadcastNotice] = React.useState(null);
 
   // تنسيق التاريخ والوقت بصيغة 12 ساعة (ص / م) وحساب الوقت النسبي (منذ دقائق/ساعات)
   var formatUpdateDate = function(dateStr) {
@@ -117,6 +119,29 @@ window.UpdatesPage = function(props) {
     }
   };
 
+  // بث إشعار التحديث الحالي لحظياً لجميع المتصفحات المفتوحة عبر فايربيز (صفر استهلاك على الاستضافة)
+  var handleBroadcastUpdate = async function() {
+    if (!isAdmin) return;
+    if (!window.CloudSyncService || typeof window.CloudSyncService.publishAppVersion !== "function") {
+      setBroadcastNotice({ type: "error", text: "خدمة المزامنة السحابية غير جاهزة حالياً." });
+      return;
+    }
+    setIsBroadcasting(true);
+    setBroadcastNotice(null);
+    try {
+      var ok = await window.CloudSyncService.publishAppVersion(cfg.version || "", cfg.buildTime || "");
+      if (ok) {
+        setBroadcastNotice({ type: "success", text: "تم إرسال إشعار التحديث الفوري لجميع المتصفحات المفتوحة بنجاح." });
+      } else {
+        setBroadcastNotice({ type: "error", text: "تعذر إرسال إشعار التحديث. يرجى المحاولة مرة أخرى." });
+      }
+    } catch (err) {
+      setBroadcastNotice({ type: "error", text: "حدث خطأ أثناء إرسال الإشعار: " + (err && err.message ? err.message : err) });
+    } finally {
+      setIsBroadcasting(false);
+    }
+  };
+
   // إفراغ الكاش وإعادة التحميل الفوري
   var handleHardRefresh = function() {
     var cleanUrl = window.location.href.split("?")[0].split("#")[0] + "?v=" + Date.now() + (window.location.hash || "");
@@ -179,6 +204,16 @@ window.UpdatesPage = function(props) {
             React.createElement("span", { className: isChecking ? "animate-spin" : "" }, "📡"),
             React.createElement("span", null, isChecking ? "جاري الفحص..." : "فحص السيرفر الآن")
           ),
+          isAdmin && React.createElement(
+            "button",
+            {
+              onClick: handleBroadcastUpdate,
+              disabled: isBroadcasting,
+              className: "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all active:scale-95 disabled:opacity-50"
+            },
+            React.createElement("span", { className: isBroadcasting ? "animate-spin" : "" }, "📢"),
+            React.createElement("span", null, isBroadcasting ? "جاري الإرسال..." : "بث إشعار التحديث للجميع")
+          ),
           React.createElement(
             "button",
             {
@@ -216,6 +251,18 @@ window.UpdatesPage = function(props) {
             React.createElement("span", { className: "text-xs font-black text-emerald-800 dark:text-emerald-300" }, "النظام يعمل بأحدث كود")
           )
         )
+      ),
+
+      // رسالة تأكيد نتيجة بث إشعار التحديث للمشرف
+      broadcastNotice && React.createElement(
+        "div",
+        {
+          className: "mt-4 p-3 rounded-xl text-xs font-bold border " +
+            (broadcastNotice.type === "success"
+              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
+              : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300")
+        },
+        broadcastNotice.text
       ),
 
       // تنبيه إذا وجد تحديث على السيرفر

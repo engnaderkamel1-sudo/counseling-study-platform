@@ -764,13 +764,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"46036a8","date":"2026-12-22 08:25","message":"Add 2-step student activation guide modal and 3-step copyable WhatsApp guide image"},{"hash":"fd8f35e","date":"2026-12-21 14:52","message":"Split curriculum PDF into standalone per-lecture PDFs and remove AI summary/quiz buttons from lecture cards"},{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"}];
+window.APP_UPDATES_HISTORY = [{"hash":"2997261","date":"2026-12-22 08:32","message":"Add resend welcome message button to user cards and analytics list"},{"hash":"46036a8","date":"2026-12-22 08:25","message":"Add 2-step student activation guide modal and 3-step copyable WhatsApp guide image"},{"hash":"fd8f35e","date":"2026-12-21 14:52","message":"Split curriculum PDF into standalone per-lecture PDFs and remove AI summary/quiz buttons from lecture cards"},{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1797921131",
-  buildTime: "2026-12-22T06:32:11",
+  version: "1.2.1797921906",
+  buildTime: "2026-12-22T06:45:06",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -1332,18 +1332,50 @@ window.CloudSyncService = {
 
   // نشر رقم إصدار التطبيق الحالي في مستند sync_meta لإبلاغ كافة المتصفحات المفتوحة لحظياً عبر فايربيز
   publishAppVersion: function(version, buildTime) {
-    if (!window.db || !version) return Promise.resolve();
-    try {
-      return window.db.collection("settings").doc("sync_meta").set({
-        appVersion: String(version),
-        appBuildTime: String(buildTime || ""),
-        appUpdatedAt: new Date().toISOString()
-      }, { merge: true }).catch(function(err) {
-        console.warn("publishAppVersion notice:", err);
+    if (!version) return Promise.resolve(false);
+    var nowIso = new Date().toISOString();
+    var verStr = String(version);
+    var buildStr = String(buildTime || "");
+    var sendRestPatch = function() {
+      var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
+      var patchUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/sync_meta?key=" +
+        apiKey + "&updateMask.fieldPaths=appVersion&updateMask.fieldPaths=appBuildTime&updateMask.fieldPaths=appUpdatedAt";
+      return fetch(patchUrl, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            appVersion: { stringValue: verStr },
+            appBuildTime: { stringValue: buildStr },
+            appUpdatedAt: { stringValue: nowIso }
+          }
+        })
+      }).then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return true;
       });
-    } catch (e) {
-      return Promise.resolve();
+    };
+
+    if (window.db) {
+      try {
+        return window.db.collection("settings").doc("sync_meta").set({
+          appVersion: verStr,
+          appBuildTime: buildStr,
+          appUpdatedAt: nowIso
+        }, { merge: true }).then(function() {
+          return true;
+        }).catch(function(err) {
+          console.warn("publishAppVersion SDK notice, trying REST:", err);
+          return sendRestPatch();
+        });
+      } catch (e) {
+        return sendRestPatch().catch(function() { return false; });
+      }
     }
+    return sendRestPatch().catch(function(err) {
+      console.warn("publishAppVersion REST notice:", err);
+      return false;
+    });
   },
 
   // مراقب مشترك وحيد لمستند الإصدار يخدم المحاضرات والكتب وتحديثات التطبيق معاً بأقل استهلاك ممكن
@@ -41683,6 +41715,8 @@ window.UpdatesPage = function(props) {
   var [isChecking, setIsChecking] = React.useState(false);
   var [serverBuildTime, setServerBuildTime] = React.useState(null);
   var [hasNewOnServer, setHasNewOnServer] = React.useState(false);
+  var [isBroadcasting, setIsBroadcasting] = React.useState(false);
+  var [broadcastNotice, setBroadcastNotice] = React.useState(null);
 
   // تنسيق التاريخ والوقت بصيغة 12 ساعة (ص / م) وحساب الوقت النسبي (منذ دقائق/ساعات)
   var formatUpdateDate = function(dateStr) {
@@ -41789,6 +41823,29 @@ window.UpdatesPage = function(props) {
     }
   };
 
+  // بث إشعار التحديث الحالي لحظياً لجميع المتصفحات المفتوحة عبر فايربيز (صفر استهلاك على الاستضافة)
+  var handleBroadcastUpdate = async function() {
+    if (!isAdmin) return;
+    if (!window.CloudSyncService || typeof window.CloudSyncService.publishAppVersion !== "function") {
+      setBroadcastNotice({ type: "error", text: "خدمة المزامنة السحابية غير جاهزة حالياً." });
+      return;
+    }
+    setIsBroadcasting(true);
+    setBroadcastNotice(null);
+    try {
+      var ok = await window.CloudSyncService.publishAppVersion(cfg.version || "", cfg.buildTime || "");
+      if (ok) {
+        setBroadcastNotice({ type: "success", text: "تم إرسال إشعار التحديث الفوري لجميع المتصفحات المفتوحة بنجاح." });
+      } else {
+        setBroadcastNotice({ type: "error", text: "تعذر إرسال إشعار التحديث. يرجى المحاولة مرة أخرى." });
+      }
+    } catch (err) {
+      setBroadcastNotice({ type: "error", text: "حدث خطأ أثناء إرسال الإشعار: " + (err && err.message ? err.message : err) });
+    } finally {
+      setIsBroadcasting(false);
+    }
+  };
+
   // إفراغ الكاش وإعادة التحميل الفوري
   var handleHardRefresh = function() {
     var cleanUrl = window.location.href.split("?")[0].split("#")[0] + "?v=" + Date.now() + (window.location.hash || "");
@@ -41851,6 +41908,16 @@ window.UpdatesPage = function(props) {
             React.createElement("span", { className: isChecking ? "animate-spin" : "" }, "📡"),
             React.createElement("span", null, isChecking ? "جاري الفحص..." : "فحص السيرفر الآن")
           ),
+          isAdmin && React.createElement(
+            "button",
+            {
+              onClick: handleBroadcastUpdate,
+              disabled: isBroadcasting,
+              className: "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all active:scale-95 disabled:opacity-50"
+            },
+            React.createElement("span", { className: isBroadcasting ? "animate-spin" : "" }, "📢"),
+            React.createElement("span", null, isBroadcasting ? "جاري الإرسال..." : "بث إشعار التحديث للجميع")
+          ),
           React.createElement(
             "button",
             {
@@ -41888,6 +41955,18 @@ window.UpdatesPage = function(props) {
             React.createElement("span", { className: "text-xs font-black text-emerald-800 dark:text-emerald-300" }, "النظام يعمل بأحدث كود")
           )
         )
+      ),
+
+      // رسالة تأكيد نتيجة بث إشعار التحديث للمشرف
+      broadcastNotice && React.createElement(
+        "div",
+        {
+          className: "mt-4 p-3 rounded-xl text-xs font-bold border " +
+            (broadcastNotice.type === "success"
+              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
+              : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300")
+        },
+        broadcastNotice.text
       ),
 
       // تنبيه إذا وجد تحديث على السيرفر
