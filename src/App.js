@@ -876,11 +876,23 @@ function App() {
               utils.setLocal("counsel_current_user", merged);
               return merged;
             });
-          } else if (uData.status === "rejected" || uData.status === "pending") {
+          } else if (uData.status === "suspended" || (uData.status === "rejected" && uData.approvedAt)) {
+            alert("تنبيه: تم تعليق حسابك مؤقتاً من قِبل مشرف المنصة. يرجى التواصل مع المشرف لإعادة التفعيل.");
+            utils.removeLocal("counsel_current_user");
+            utils.removeLocal("counsel_preview_as_student");
+            setPreviewAsStudent(false);
+            setCurrentUser(null);
+          } else if (uData.status === "rejected") {
+            alert("تنبيه: تم رفض أو إلغاء اعتماد هذا الحساب من قِبل مشرف المنصة.");
+            utils.removeLocal("counsel_current_user");
+            utils.removeLocal("counsel_preview_as_student");
+            setPreviewAsStudent(false);
+            setCurrentUser(null);
+          } else if (uData.status === "pending") {
             alert("تنبيه: تم تعليق حسابك أو تعديل حالته من قِبل مشرف المنصة.");
             utils.removeLocal("counsel_current_user");
-      utils.removeLocal("counsel_preview_as_student");
-      setPreviewAsStudent(false);
+            utils.removeLocal("counsel_preview_as_student");
+            setPreviewAsStudent(false);
             setCurrentUser(null);
           }
         } else if (!isAdminAccount && (!doc.metadata || !doc.metadata.fromCache)) {

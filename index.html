@@ -764,13 +764,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"2997261","date":"2026-12-22 08:32","message":"Add resend welcome message button to user cards and analytics list"},{"hash":"46036a8","date":"2026-12-22 08:25","message":"Add 2-step student activation guide modal and 3-step copyable WhatsApp guide image"},{"hash":"fd8f35e","date":"2026-12-21 14:52","message":"Split curriculum PDF into standalone per-lecture PDFs and remove AI summary/quiz buttons from lecture cards"},{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"}];
+window.APP_UPDATES_HISTORY = [{"hash":"deedcd9","date":"2026-12-22 08:45","message":"feat: add manual update broadcast button and Firestore sync_meta publish helper"},{"hash":"2997261","date":"2026-12-22 08:32","message":"Add resend welcome message button to user cards and analytics list"},{"hash":"46036a8","date":"2026-12-22 08:25","message":"Add 2-step student activation guide modal and 3-step copyable WhatsApp guide image"},{"hash":"fd8f35e","date":"2026-12-21 14:52","message":"Split curriculum PDF into standalone per-lecture PDFs and remove AI summary/quiz buttons from lecture cards"},{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1797921906",
-  buildTime: "2026-12-22T06:45:06",
+  version: "1.2.1797922521",
+  buildTime: "2026-12-22T06:55:21",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -10873,8 +10873,12 @@ window.AuthModal = function(props) {
         userDoc.status = "approved";
       }
 
+      if (userDoc.status === "suspended" || (userDoc.status === "rejected" && userDoc.approvedAt)) {
+        throw new Error("عفواً، تم تعليق هذا الحساب مؤقتاً من قِبل مشرف المنصة. يرجى التواصل مع المشرف لإعادة التفعيل.");
+      }
+
       if (userDoc.status === "rejected") {
-        throw new Error("عفواً، تم تعليق أو رفض هذا الحساب من قِبل مشرف المنصة.");
+        throw new Error("عفواً، تم رفض طلب الانضمام لهذا الحساب من قِبل مشرف المنصة.");
       }
 
       if (userDoc.status === "pending" || userDoc.status !== "approved") {
@@ -38083,7 +38087,17 @@ window.UsersManagementPage = function(props) {
   var retryTimerRef = React.useRef(null);
   var isMountedRef = React.useRef(true);
   var [searchQuery, setSearchQuery] = React.useState("");
-  var [activeFilter, setActiveFilter] = React.useState("all"); // "pending", "approved", "rejected", "all"
+  var [activeFilter, setActiveFilter] = React.useState("all"); // "pending", "approved", "suspended", "rejected", "all"
+
+  // تمييز الحسابات المعلقة عن المرفوضة (مع تصنيف السجلات القديمة تلقائياً حسب وجود تاريخ اعتماد سابق)
+  var getEffectiveStatus = function(u) {
+    if (!u) return "pending";
+    if (u.status === "suspended") return "suspended";
+    if (u.status === "rejected") {
+      return u.approvedAt ? "suspended" : "rejected";
+    }
+    return u.status || "pending";
+  };
   var [approvalSortBy, setApprovalSortBy] = React.useState("recent"); // "recent", "oldest", "approved_recent"
 
   // نافذة إضافة دارس يدوياً ومعتمد فوراً
@@ -38155,7 +38169,7 @@ window.UsersManagementPage = function(props) {
     setEditChurch((u.church && u.church !== "غير محدد") ? u.church : "");
     setEditDiocese((u.diocese && u.diocese !== "غير محدد") ? u.diocese : "");
     setEditGov(u.governorate || "القاهرة");
-    setEditStatus(u.status || "approved");
+    setEditStatus(getEffectiveStatus(u));
     setEditErrorMsg("");
   };
 
@@ -38202,7 +38216,7 @@ window.UsersManagementPage = function(props) {
       if (editModalUser.role !== "admin" && editStatus === "approved" && !editModalUser.approvedAt) {
         validated.approvedAt = new Date().toISOString();
         validated.reviewedAt = new Date().toISOString();
-      } else if (editModalUser.role !== "admin" && editStatus !== editModalUser.status) {
+      } else if (editModalUser.role !== "admin" && editStatus !== getEffectiveStatus(editModalUser)) {
         validated.reviewedAt = new Date().toISOString();
       }
 
@@ -38738,9 +38752,10 @@ window.UsersManagementPage = function(props) {
     }
   };
 
-  var pendingUsers = users.filter(function(u) { return u.status === "pending"; });
-  var approvedUsers = users.filter(function(u) { return u.status === "approved" && u.role !== "admin"; });
-  var rejectedUsers = users.filter(function(u) { return u.status === "rejected"; });
+  var pendingUsers = users.filter(function(u) { return getEffectiveStatus(u) === "pending"; });
+  var approvedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "approved" && u.role !== "admin"; });
+  var suspendedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "suspended"; });
+  var rejectedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "rejected"; });
 
   // حساب الدارسين النشطين والمتواجدين الآن (خلال آخر 7 دقائق لتوافق نبض الـ 5 دقائق)
   var onlineUsers = approvedUsers.filter(function(u) {
@@ -38775,9 +38790,10 @@ window.UsersManagementPage = function(props) {
     if (activeFilter === "online") {
       return onlineUsers.some(function(ou) { return ou.id === u.id; });
     }
-    if (activeFilter === "pending" && u.status !== "pending") return false;
-    if (activeFilter === "approved" && (u.status !== "approved" || u.role === "admin")) return false;
-    if (activeFilter === "rejected" && u.status !== "rejected") return false;
+    if (activeFilter === "pending" && getEffectiveStatus(u) !== "pending") return false;
+    if (activeFilter === "approved" && (getEffectiveStatus(u) !== "approved" || u.role === "admin")) return false;
+    if (activeFilter === "suspended" && getEffectiveStatus(u) !== "suspended") return false;
+    if (activeFilter === "rejected" && getEffectiveStatus(u) !== "rejected") return false;
     
     if (searchQuery.trim()) {
       var q = searchQuery.trim().toLowerCase();
@@ -38941,7 +38957,7 @@ window.UsersManagementPage = function(props) {
       // إحصائيات سريعة للطلبات والتواجد الحي
       React.createElement(
         "div",
-        { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" },
+        { className: "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" },
         // بطاقة النشطين الآن
         React.createElement(
           "button",
@@ -38985,13 +39001,25 @@ window.UsersManagementPage = function(props) {
         React.createElement(
           "button",
           {
+            onClick: function() { setActiveFilter("suspended"); },
+            className: "p-4 rounded-2xl border text-right transition-all " +
+              (activeFilter === "suspended"
+                ? "bg-orange-500/10 border-orange-500/30 text-orange-700 dark:text-orange-300 ring-2 ring-orange-500/20"
+                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-orange-300")
+          },
+          React.createElement("span", { className: "text-xs text-slate-500 block font-semibold" }, "معلق مؤقتاً ⏸"),
+          React.createElement("span", { className: "text-2xl font-black text-orange-600 block mt-1" }, suspendedUsers.length)
+        ),
+        React.createElement(
+          "button",
+          {
             onClick: function() { setActiveFilter("rejected"); },
             className: "p-4 rounded-2xl border text-right transition-all " +
               (activeFilter === "rejected"
                 ? "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300 ring-2 ring-rose-500/20"
                 : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-rose-300")
           },
-          React.createElement("span", { className: "text-xs text-slate-500 block font-semibold" }, "المرفوض / المعلق"),
+          React.createElement("span", { className: "text-xs text-slate-500 block font-semibold" }, "المرفوضون ✕"),
           React.createElement("span", { className: "text-2xl font-black text-rose-600 block mt-1" }, rejectedUsers.length)
         ),
         React.createElement(
@@ -39114,9 +39142,11 @@ window.UsersManagementPage = function(props) {
         "div",
         { className: "space-y-3" },
         filteredUsers.map(function(u) {
-          var isPending = u.status === "pending";
-          var isApproved = u.status === "approved";
-          var isRejected = u.status === "rejected";
+          var effectiveStatus = getEffectiveStatus(u);
+          var isPending = effectiveStatus === "pending";
+          var isApproved = effectiveStatus === "approved";
+          var isSuspended = effectiveStatus === "suspended";
+          var isRejected = effectiveStatus === "rejected";
           var membership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
             ? window.APP_UTILS.getUserMembershipDates(u)
             : { registeredText: "", approvedText: "", tenureText: "", registeredTimestampMs: 0 };
@@ -39133,7 +39163,9 @@ window.UsersManagementPage = function(props) {
                   ? "border-amber-300 dark:border-amber-500/40 bg-amber-50/20 dark:bg-amber-950/10"
                   : isApproved
                     ? "border-slate-200 dark:border-slate-800"
-                    : "border-rose-200 dark:border-rose-900/40 opacity-75")
+                    : isSuspended
+                      ? "border-orange-200 dark:border-orange-900/40 bg-orange-50/20 dark:bg-orange-950/10"
+                      : "border-rose-200 dark:border-rose-900/40 opacity-75")
             },
             React.createElement(
               "div",
@@ -39149,8 +39181,10 @@ window.UsersManagementPage = function(props) {
                         ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 animate-pulse"
                         : isApproved
                           ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-                          : "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300")
-                  }, isPending ? "⏳ بانتظار الاعتماد" : isApproved ? "✓ معتمد ونشط" : "✕ معلق / مرفوض"),
+                          : isSuspended
+                            ? "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300"
+                            : "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300")
+                  }, isPending ? "⏳ بانتظار الاعتماد" : isApproved ? "✓ معتمد ونشط" : isSuspended ? "⏸ معلق مؤقتاً" : "✕ مرفوض"),
                   isPending && membership.tenureText && React.createElement(
                     "span",
                     {
@@ -39231,7 +39265,7 @@ window.UsersManagementPage = function(props) {
               React.createElement(
                 "div",
                 { className: "flex flex-wrap items-center justify-end sm:justify-start gap-2 w-full sm:w-auto" },
-                isPending && React.createElement(
+                (isPending || isRejected) && React.createElement(
                   "button",
                   {
                     onClick: function() { handleApproveAndNotify(u); },
@@ -39254,14 +39288,14 @@ window.UsersManagementPage = function(props) {
                   {
                     onClick: function() {
                       if (confirm("هل تريد تعليق حساب الدارس '" + u.fullName + "' ومنعه من الدخول؟")) {
-                        handleUpdateStatus(u.id, "rejected");
+                        handleUpdateStatus(u.id, "suspended");
                       }
                     },
-                    className: "text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-lg font-semibold transition-colors"
+                    className: "text-xs text-orange-600 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/40 px-2.5 py-1.5 rounded-lg font-semibold transition-colors"
                   },
                   "تعليق الحساب ⏸"
                 ),
-                isRejected && React.createElement(
+                isSuspended && React.createElement(
                   "button",
                   {
                     onClick: function() { handleUpdateStatus(u.id, "approved"); },
@@ -40286,7 +40320,8 @@ window.UsersManagementPage = function(props) {
             },
               React.createElement("option", { value: "approved" }, "✓ معتمد ونشط"),
               React.createElement("option", { value: "pending" }, "⏳ بانتظار الاعتماد"),
-              React.createElement("option", { value: "rejected" }, "✕ معلق / مرفوض")
+              React.createElement("option", { value: "suspended" }, "⏸ معلق مؤقتاً"),
+              React.createElement("option", { value: "rejected" }, "✕ مرفوض")
             )
           ),
           React.createElement("div", { className: "grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800" },
@@ -42980,11 +43015,23 @@ function App() {
               utils.setLocal("counsel_current_user", merged);
               return merged;
             });
-          } else if (uData.status === "rejected" || uData.status === "pending") {
+          } else if (uData.status === "suspended" || (uData.status === "rejected" && uData.approvedAt)) {
+            alert("تنبيه: تم تعليق حسابك مؤقتاً من قِبل مشرف المنصة. يرجى التواصل مع المشرف لإعادة التفعيل.");
+            utils.removeLocal("counsel_current_user");
+            utils.removeLocal("counsel_preview_as_student");
+            setPreviewAsStudent(false);
+            setCurrentUser(null);
+          } else if (uData.status === "rejected") {
+            alert("تنبيه: تم رفض أو إلغاء اعتماد هذا الحساب من قِبل مشرف المنصة.");
+            utils.removeLocal("counsel_current_user");
+            utils.removeLocal("counsel_preview_as_student");
+            setPreviewAsStudent(false);
+            setCurrentUser(null);
+          } else if (uData.status === "pending") {
             alert("تنبيه: تم تعليق حسابك أو تعديل حالته من قِبل مشرف المنصة.");
             utils.removeLocal("counsel_current_user");
-      utils.removeLocal("counsel_preview_as_student");
-      setPreviewAsStudent(false);
+            utils.removeLocal("counsel_preview_as_student");
+            setPreviewAsStudent(false);
             setCurrentUser(null);
           }
         } else if (!isAdminAccount && (!doc.metadata || !doc.metadata.fromCache)) {

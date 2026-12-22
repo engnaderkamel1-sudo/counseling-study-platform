@@ -405,8 +405,12 @@ window.AuthModal = function(props) {
         userDoc.status = "approved";
       }
 
+      if (userDoc.status === "suspended" || (userDoc.status === "rejected" && userDoc.approvedAt)) {
+        throw new Error("عفواً، تم تعليق هذا الحساب مؤقتاً من قِبل مشرف المنصة. يرجى التواصل مع المشرف لإعادة التفعيل.");
+      }
+
       if (userDoc.status === "rejected") {
-        throw new Error("عفواً، تم تعليق أو رفض هذا الحساب من قِبل مشرف المنصة.");
+        throw new Error("عفواً، تم رفض طلب الانضمام لهذا الحساب من قِبل مشرف المنصة.");
       }
 
       if (userDoc.status === "pending" || userDoc.status !== "approved") {

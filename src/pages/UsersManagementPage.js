@@ -27,7 +27,17 @@ window.UsersManagementPage = function(props) {
   var retryTimerRef = React.useRef(null);
   var isMountedRef = React.useRef(true);
   var [searchQuery, setSearchQuery] = React.useState("");
-  var [activeFilter, setActiveFilter] = React.useState("all"); // "pending", "approved", "rejected", "all"
+  var [activeFilter, setActiveFilter] = React.useState("all"); // "pending", "approved", "suspended", "rejected", "all"
+
+  // تمييز الحسابات المعلقة عن المرفوضة (مع تصنيف السجلات القديمة تلقائياً حسب وجود تاريخ اعتماد سابق)
+  var getEffectiveStatus = function(u) {
+    if (!u) return "pending";
+    if (u.status === "suspended") return "suspended";
+    if (u.status === "rejected") {
+      return u.approvedAt ? "suspended" : "rejected";
+    }
+    return u.status || "pending";
+  };
   var [approvalSortBy, setApprovalSortBy] = React.useState("recent"); // "recent", "oldest", "approved_recent"
 
   // نافذة إضافة دارس يدوياً ومعتمد فوراً
@@ -99,7 +109,7 @@ window.UsersManagementPage = function(props) {
     setEditChurch((u.church && u.church !== "غير محدد") ? u.church : "");
     setEditDiocese((u.diocese && u.diocese !== "غير محدد") ? u.diocese : "");
     setEditGov(u.governorate || "القاهرة");
-    setEditStatus(u.status || "approved");
+    setEditStatus(getEffectiveStatus(u));
     setEditErrorMsg("");
   };
 
@@ -146,7 +156,7 @@ window.UsersManagementPage = function(props) {
       if (editModalUser.role !== "admin" && editStatus === "approved" && !editModalUser.approvedAt) {
         validated.approvedAt = new Date().toISOString();
         validated.reviewedAt = new Date().toISOString();
-      } else if (editModalUser.role !== "admin" && editStatus !== editModalUser.status) {
+      } else if (editModalUser.role !== "admin" && editStatus !== getEffectiveStatus(editModalUser)) {
         validated.reviewedAt = new Date().toISOString();
       }
 
@@ -682,9 +692,10 @@ window.UsersManagementPage = function(props) {
     }
   };
 
-  var pendingUsers = users.filter(function(u) { return u.status === "pending"; });
-  var approvedUsers = users.filter(function(u) { return u.status === "approved" && u.role !== "admin"; });
-  var rejectedUsers = users.filter(function(u) { return u.status === "rejected"; });
+  var pendingUsers = users.filter(function(u) { return getEffectiveStatus(u) === "pending"; });
+  var approvedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "approved" && u.role !== "admin"; });
+  var suspendedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "suspended"; });
+  var rejectedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "rejected"; });
 
   // حساب الدارسين النشطين والمتواجدين الآن (خلال آخر 7 دقائق لتوافق نبض الـ 5 دقائق)
   var onlineUsers = approvedUsers.filter(function(u) {
@@ -719,9 +730,10 @@ window.UsersManagementPage = function(props) {
     if (activeFilter === "online") {
       return onlineUsers.some(function(ou) { return ou.id === u.id; });
     }
-    if (activeFilter === "pending" && u.status !== "pending") return false;
-    if (activeFilter === "approved" && (u.status !== "approved" || u.role === "admin")) return false;
-    if (activeFilter === "rejected" && u.status !== "rejected") return false;
+    if (activeFilter === "pending" && getEffectiveStatus(u) !== "pending") return false;
+    if (activeFilter === "approved" && (getEffectiveStatus(u) !== "approved" || u.role === "admin")) return false;
+    if (activeFilter === "suspended" && getEffectiveStatus(u) !== "suspended") return false;
+    if (activeFilter === "rejected" && getEffectiveStatus(u) !== "rejected") return false;
     
     if (searchQuery.trim()) {
       var q = searchQuery.trim().toLowerCase();
@@ -885,7 +897,7 @@ window.UsersManagementPage = function(props) {
       // إحصائيات سريعة للطلبات والتواجد الحي
       React.createElement(
         "div",
-        { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" },
+        { className: "grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" },
         // بطاقة النشطين الآن
         React.createElement(
           "button",
@@ -929,13 +941,25 @@ window.UsersManagementPage = function(props) {
         React.createElement(
           "button",
           {
+            onClick: function() { setActiveFilter("suspended"); },
+            className: "p-4 rounded-2xl border text-right transition-all " +
+              (activeFilter === "suspended"
+                ? "bg-orange-500/10 border-orange-500/30 text-orange-700 dark:text-orange-300 ring-2 ring-orange-500/20"
+                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-orange-300")
+          },
+          React.createElement("span", { className: "text-xs text-slate-500 block font-semibold" }, "معلق مؤقتاً ⏸"),
+          React.createElement("span", { className: "text-2xl font-black text-orange-600 block mt-1" }, suspendedUsers.length)
+        ),
+        React.createElement(
+          "button",
+          {
             onClick: function() { setActiveFilter("rejected"); },
             className: "p-4 rounded-2xl border text-right transition-all " +
               (activeFilter === "rejected"
                 ? "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300 ring-2 ring-rose-500/20"
                 : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-rose-300")
           },
-          React.createElement("span", { className: "text-xs text-slate-500 block font-semibold" }, "المرفوض / المعلق"),
+          React.createElement("span", { className: "text-xs text-slate-500 block font-semibold" }, "المرفوضون ✕"),
           React.createElement("span", { className: "text-2xl font-black text-rose-600 block mt-1" }, rejectedUsers.length)
         ),
         React.createElement(
@@ -1058,9 +1082,11 @@ window.UsersManagementPage = function(props) {
         "div",
         { className: "space-y-3" },
         filteredUsers.map(function(u) {
-          var isPending = u.status === "pending";
-          var isApproved = u.status === "approved";
-          var isRejected = u.status === "rejected";
+          var effectiveStatus = getEffectiveStatus(u);
+          var isPending = effectiveStatus === "pending";
+          var isApproved = effectiveStatus === "approved";
+          var isSuspended = effectiveStatus === "suspended";
+          var isRejected = effectiveStatus === "rejected";
           var membership = window.APP_UTILS && window.APP_UTILS.getUserMembershipDates
             ? window.APP_UTILS.getUserMembershipDates(u)
             : { registeredText: "", approvedText: "", tenureText: "", registeredTimestampMs: 0 };
@@ -1077,7 +1103,9 @@ window.UsersManagementPage = function(props) {
                   ? "border-amber-300 dark:border-amber-500/40 bg-amber-50/20 dark:bg-amber-950/10"
                   : isApproved
                     ? "border-slate-200 dark:border-slate-800"
-                    : "border-rose-200 dark:border-rose-900/40 opacity-75")
+                    : isSuspended
+                      ? "border-orange-200 dark:border-orange-900/40 bg-orange-50/20 dark:bg-orange-950/10"
+                      : "border-rose-200 dark:border-rose-900/40 opacity-75")
             },
             React.createElement(
               "div",
@@ -1093,8 +1121,10 @@ window.UsersManagementPage = function(props) {
                         ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 animate-pulse"
                         : isApproved
                           ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"
-                          : "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300")
-                  }, isPending ? "⏳ بانتظار الاعتماد" : isApproved ? "✓ معتمد ونشط" : "✕ معلق / مرفوض"),
+                          : isSuspended
+                            ? "bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300"
+                            : "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300")
+                  }, isPending ? "⏳ بانتظار الاعتماد" : isApproved ? "✓ معتمد ونشط" : isSuspended ? "⏸ معلق مؤقتاً" : "✕ مرفوض"),
                   isPending && membership.tenureText && React.createElement(
                     "span",
                     {
@@ -1175,7 +1205,7 @@ window.UsersManagementPage = function(props) {
               React.createElement(
                 "div",
                 { className: "flex flex-wrap items-center justify-end sm:justify-start gap-2 w-full sm:w-auto" },
-                isPending && React.createElement(
+                (isPending || isRejected) && React.createElement(
                   "button",
                   {
                     onClick: function() { handleApproveAndNotify(u); },
@@ -1198,14 +1228,14 @@ window.UsersManagementPage = function(props) {
                   {
                     onClick: function() {
                       if (confirm("هل تريد تعليق حساب الدارس '" + u.fullName + "' ومنعه من الدخول؟")) {
-                        handleUpdateStatus(u.id, "rejected");
+                        handleUpdateStatus(u.id, "suspended");
                       }
                     },
-                    className: "text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2.5 py-1.5 rounded-lg font-semibold transition-colors"
+                    className: "text-xs text-orange-600 hover:text-orange-700 hover:bg-orange-50 dark:hover:bg-orange-950/40 px-2.5 py-1.5 rounded-lg font-semibold transition-colors"
                   },
                   "تعليق الحساب ⏸"
                 ),
-                isRejected && React.createElement(
+                isSuspended && React.createElement(
                   "button",
                   {
                     onClick: function() { handleUpdateStatus(u.id, "approved"); },
@@ -2230,7 +2260,8 @@ window.UsersManagementPage = function(props) {
             },
               React.createElement("option", { value: "approved" }, "✓ معتمد ونشط"),
               React.createElement("option", { value: "pending" }, "⏳ بانتظار الاعتماد"),
-              React.createElement("option", { value: "rejected" }, "✕ معلق / مرفوض")
+              React.createElement("option", { value: "suspended" }, "⏸ معلق مؤقتاً"),
+              React.createElement("option", { value: "rejected" }, "✕ مرفوض")
             )
           ),
           React.createElement("div", { className: "grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800" },
