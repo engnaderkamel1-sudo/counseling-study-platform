@@ -400,6 +400,9 @@ window.UsersManagementPage = function(props) {
 
   var buildApprovalWhatsappData = function(user) {
     if (!user) return null;
+    if (typeof window.buildApprovalWhatsappPayload === "function") {
+      return window.buildApprovalWhatsappPayload(user, formatWhatsappNumber);
+    }
     var phone = formatWhatsappNumber(user.whatsapp || user.phone, user.governorate);
     var appUrl = window.location.origin + window.location.pathname;
     var pwdText = user.password ? user.password : "التي قمت بإنشائها أثناء التسجيل";
@@ -410,7 +413,10 @@ window.UsersManagementPage = function(props) {
       "📧 البريد الإلكتروني: " + (user.email || "") + "\n" +
       "🔑 كلمة المرور: " + pwdText + "\n\n" +
       "رابط المنصة:\n" + appUrl + "\n\n" +
-      "برجاء تثبيت التطبيق على الهاتف وتفعيل التنبيهات فور الدخول، حتى تصلك المحاضرات والإشعارات أولاً بأول.";
+      "⚠️ ضروري جداً تنفيذ الخطوات التالية بالترتيب علشان التطبيق ينزل عندك على التليفون وتوصلك التنبيهات والمحاضرات:\n" +
+      "1️⃣ الخطوة الأولى: اضغط على علامة القائمة (☰ القائمة) لفتح القائمة الجانبية.\n" +
+      "2️⃣ الخطوة الثانية: اضغط على «تثبيت التطبيق».\n" +
+      "3️⃣ الخطوة الثالثة: بعد التثبيت، افتح التطبيق واضغط على «تفعيل الإشعارات».";
     var url = phone ? ("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg)) : "";
     return {
       user: user,
@@ -773,6 +779,21 @@ window.UsersManagementPage = function(props) {
       React.createElement(
         "div",
         { className: "flex items-center gap-2 flex-wrap" },
+        React.createElement("button", {
+          onClick: function() {
+            setApprovalSuccessData(buildApprovalWhatsappData({
+              fullName: "دارس تجريبي",
+              email: "student@example.com",
+              phone: "01012345678",
+              password: "Hope@2026"
+            }));
+          },
+          title: "معاينة رسالة التفعيل والصورة الإرشادية بدون تعديل أي حساب",
+          className: "text-xs px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold transition-all flex items-center gap-1.5"
+        },
+          React.createElement("span", null, "🖼️"),
+          React.createElement("span", null, "معاينة رسالة التفعيل")
+        ),
         React.createElement("button", {
           onClick: function() { setShowManualAddModal(true); },
           className: "text-xs px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white font-bold hover:bg-slate-800 transition-all flex items-center gap-1.5 shadow-xs"
@@ -2527,86 +2548,9 @@ window.UsersManagementPage = function(props) {
     ),
 
     // نافذة تأكيد الاعتماد وإرسال رسالة الواتساب التلقائية للدارس
-    approvalSuccessData && React.createElement(
-      "div",
-      {
-        className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto",
-        onClick: function(e) { if (e.target === e.currentTarget) setApprovalSuccessData(null); }
-      },
-      React.createElement(
-        "div",
-        { className: "bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 my-auto" },
-        React.createElement(
-          "div",
-          { className: "flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3" },
-          React.createElement(
-            "div",
-            null,
-            React.createElement("h3", { className: "text-base font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2" },
-              React.createElement("span", null, "✅"),
-              React.createElement("span", null, "تم اعتماد وتفعيل الحساب بنجاح")
-            ),
-            React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5" },
-              (approvalSuccessData.user.fullName || "") + " • " + (approvalSuccessData.rawPhone || "بدون رقم مسجل")
-            )
-          ),
-          React.createElement("button", {
-            type: "button",
-            onClick: function() { setApprovalSuccessData(null); },
-            className: "text-slate-400 hover:text-slate-600 text-sm p-1"
-          }, "✕")
-        ),
-        React.createElement(
-          "div",
-          { className: "p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs" },
-          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
-            React.createElement("strong", null, "البريد الإلكتروني: "),
-            React.createElement("span", { dir: "ltr", className: "font-mono" }, approvalSuccessData.user.email || "—")
-          ),
-          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
-            React.createElement("strong", null, "كلمة المرور: "),
-            React.createElement("span", { dir: "ltr", className: "font-mono font-bold" }, approvalSuccessData.passwordText)
-          )
-        ),
-        approvalSuccessData.url ? React.createElement(
-          "a",
-          {
-            href: approvalSuccessData.url,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            className: "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
-          },
-          React.createElement("span", null, "💬"),
-          React.createElement("span", null, "فتح محادثة واتساب وإرسال رسالة التفعيل")
-        ) : React.createElement(
-          "div",
-          { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-800" },
-          "⚠️ لا يوجد رقم واتساب مسجل لهذا الحساب. يمكنك نسخ نص الرسالة بالأسفل."
-        ),
-        React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: function() {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(approvalSuccessData.message);
-                alert("تم نسخ نص رسالة التفعيل إلى الحافظة! ✓");
-              }
-            },
-            className: "w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
-          },
-          "📋 نسخ نص رسالة التفعيل"
-        ),
-        React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: function() { setApprovalSuccessData(null); },
-            className: "w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold"
-          },
-          "إغلاق"
-        )
-      )
-    )
+    approvalSuccessData && (window.ApprovalWhatsappModal ? React.createElement(window.ApprovalWhatsappModal, {
+      data: approvalSuccessData,
+      onClose: function() { setApprovalSuccessData(null); }
+    }) : null)
   );
 };

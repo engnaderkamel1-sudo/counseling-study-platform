@@ -44,6 +44,7 @@ function Build-App {
         "components/AppRatingWidget.js",
         "components/InstallPromptModal.js",
         "components/NotificationPromptModal.js",
+        "components/ActivationGuideModal.js",
         "components/NotificationCenterModal.js",
         "components/RecycleBinModal.js",
         "components/books/AddBookModal.js",

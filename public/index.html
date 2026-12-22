@@ -764,13 +764,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"},{"hash":"f795caf","date":"2026-12-02 10:57","message":"إصلاح وتطوير المحاضرات السبع القديمة وتوحيد رسوماتها وتوثيق كويزاتها"}];
+window.APP_UPDATES_HISTORY = [{"hash":"fd8f35e","date":"2026-12-21 14:52","message":"Split curriculum PDF into standalone per-lecture PDFs and remove AI summary/quiz buttons from lecture cards"},{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws \u0026 schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 \u0026 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"},{"hash":"5323407","date":"2026-12-05 14:37","message":"Show post-splash updated toast and highlight header refresh button on updates"},{"hash":"873655f","date":"2026-12-05 14:31","message":"Fix dynamic top bar spacing, session-only notification banner, and Firestore users REST URL"},{"hash":"301c9f5","date":"2026-12-05 14:20","message":"Add illustrated NotificationPromptModal with platform-specific unblock steps and Android SW fix"},{"hash":"8e74b59","date":"2026-12-05 14:14","message":"Fix UsersManagementPage mobile loading cache/retry and align push counters to approved students"},{"hash":"1296ace","date":"2026-12-05 14:12","message":"Improve PWA install banner and illustrated steps for iOS, Android, and desktop"},{"hash":"297b803","date":"2026-12-03 11:17","message":"Auto-sync readable video doc and PDFs to lecture Drive folder on save"},{"hash":"42bd909","date":"2026-12-03 11:14","message":"Organize 17 lectures into structured Google Drive folders with PDFs and video links"},{"hash":"21375ae","date":"2026-12-03 09:50","message":"تطبيق النظام الهجين: حفظ وقراءة حزم المحاضرات من جوجل درايف وتخفيف استهلاك فايربيز"},{"hash":"d5d67ac","date":"2026-12-02 11:41","message":"إصلاح بطء وظهور الكاش القديم عند البدء وإعادة بناء حزمة التطبيق الكاملة"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1797857534",
-  buildTime: "2026-12-21T12:52:14",
+  version: "1.2.1797920661",
+  buildTime: "2026-12-22T06:24:21",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -14744,6 +14744,819 @@ window.NotificationPromptModal = function(props) {
     )
   );
 };
+
+// Module: components/ActivationGuideModal.js
+// مكون دليل التفعيل السريع للطالب + نافذة مشاركة رسالة التفعيل والصورة الإرشادية للمشرف
+(function() {
+  // مساعد رسم مستطيل بحواف دائرية متوافق مع جميع المتصفحات
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    var radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  // رسم نص عربي ملتزم بالاتجاه من اليمين لليسار
+  function fillArabicText(ctx, text, x, y, align) {
+    ctx.save();
+    try { ctx.direction = "rtl"; } catch (e) {}
+    ctx.textAlign = align || "center";
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  // دالة بناء بيانات رسالة الواتساب التلقائية بعد اعتماد الحساب
+  window.buildApprovalWhatsappPayload = function(user, formatPhoneFn) {
+    if (!user) return null;
+    var rawPhone = user.whatsapp || user.phone || "";
+    var phone = "";
+    if (typeof formatPhoneFn === "function") {
+      phone = formatPhoneFn(rawPhone, user.governorate);
+    } else if (window.APP_UTILS && typeof window.APP_UTILS.formatWhatsappLinkNumber === "function") {
+      phone = window.APP_UTILS.formatWhatsappLinkNumber(rawPhone, user.governorate);
+    } else {
+      var digits = String(rawPhone).trim().replace(/[^0-9]/g, "");
+      if (digits.indexOf("00") === 0) digits = digits.substring(2);
+      else if (digits.indexOf("0") === 0) digits = "20" + digits.substring(1);
+      phone = digits;
+    }
+
+    var appUrl = window.location.origin + window.location.pathname;
+    var pwdText = user.password ? user.password : "التي قمت بإنشائها أثناء التسجيل";
+    var msg =
+      "سلام ونعمة، أهلاً بك معنا يا " + (user.fullName || "") + "،\n" +
+      "تمت الموافقة على طلب انضمامك وتفعيل حسابك بنجاح في منصة دراسة المشورة.\n\n" +
+      "بيانات الدخول الخاصة بك:\n" +
+      "📧 البريد الإلكتروني: " + (user.email || "") + "\n" +
+      "🔑 كلمة المرور: " + pwdText + "\n\n" +
+      "رابط المنصة:\n" + appUrl + "\n\n" +
+      "⚠️ ضروري جداً تنفيذ الخطوات التالية بالترتيب علشان التطبيق ينزل عندك على التليفون وتوصلك التنبيهات والمحاضرات:\n" +
+      "1️⃣ الخطوة الأولى: اضغط على علامة القائمة (☰ القائمة) لفتح القائمة الجانبية.\n" +
+      "2️⃣ الخطوة الثانية: اضغط على «تثبيت التطبيق».\n" +
+      "3️⃣ الخطوة الثالثة: بعد التثبيت، افتح التطبيق واضغط على «تفعيل الإشعارات».";
+
+    var url = phone ? ("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg)) : "";
+    return {
+      user: user,
+      phone: phone,
+      rawPhone: rawPhone,
+      passwordText: pwdText,
+      message: msg,
+      url: url
+    };
+  };
+
+  // توليد صورة إرشادية عالية الدقة للخطوتين بالترتيب لإرسالها أو نسخها في واتساب
+  window.generateActivationGuidePng = function() {
+    return new Promise(function(resolve) {
+      var finalize = function() {
+        try {
+          var w = 860;
+          var h = 1140;
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext("2d");
+
+          // خلفية البطاقة الكلية
+          var bgGrad = ctx.createLinearGradient(0, 0, w, h);
+          bgGrad.addColorStop(0, "#f8fafc");
+          bgGrad.addColorStop(1, "#ecfdf5");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // إطار أبيض رئيسي أنيق يحاكي القائمة الجانبية للمنصة
+          ctx.save();
+          ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+          ctx.shadowBlur = 28;
+          ctx.shadowOffsetY = 10;
+          drawRoundedRect(ctx, 44, 34, w - 88, h - 68, 32);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.restore();
+
+          drawRoundedRect(ctx, 44, 34, w - 88, h - 68, 32);
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // شريط العنوان العلوي
+          var headerGrad = ctx.createLinearGradient(44, 34, w - 44, 174);
+          headerGrad.addColorStop(0, "#0f172a");
+          headerGrad.addColorStop(1, "#065f46");
+          drawRoundedRect(ctx, 44, 34, w - 88, 142, 32);
+          ctx.fillStyle = headerGrad;
+          ctx.fill();
+          // تسوية الزوايا السفلية للعنوان
+          ctx.fillRect(44, 134, w - 88, 42);
+
+          ctx.fillStyle = "#6ee7b7";
+          ctx.font = "bold 22px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "منصة الرفيق الذكي • معهد المشورة", w / 2, 88, "center");
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "800 31px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "خطوات تفعيل التطبيق والتنبيهات بالترتيب", w / 2, 140, "center");
+
+          // ==========================================
+          // بطاقة الخطوة 1: الضغط على علامة القائمة (☰)
+          // ==========================================
+          drawRoundedRect(ctx, 84, 210, w - 168, 200, 24);
+          ctx.fillStyle = "#eff6ff";
+          ctx.fill();
+          ctx.strokeStyle = "#3b82f6";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // دائرة رقم 1 الزرقاء البارزة
+          ctx.beginPath();
+          ctx.arc(w - 142, 310, 36, 0, Math.PI * 2);
+          ctx.fillStyle = "#2563eb";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 34px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("1", w - 142, 322);
+
+          ctx.fillStyle = "#1d4ed8";
+          ctx.font = "800 22px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "الخطوة الأولى (افتح القائمة الجانبية):", w - 205, 256, "right");
+
+          // شكل زر علامة القائمة المطابق للمنصة (☰ القائمة)
+          drawRoundedRect(ctx, 130, 276, 460, 70, 18);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.strokeStyle = "#93c5fd";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = "#1e293b";
+          ctx.font = "bold 28px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "☰   القائمة", 360, 321, "center");
+
+          ctx.fillStyle = "#334155";
+          ctx.font = "600 19px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "اضغط على علامة القائمة (☰) أسفل الشاشة بالموبايل أو بالأعلى", 360, 384, "center");
+
+          // سهم التوجيه بين الخطوة 1 والخطوة 2
+          ctx.fillStyle = "#2563eb";
+          ctx.font = "800 22px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "⬇️  ستظهر لك القائمة — اختر منها  ⬇️", w / 2, 448, "center");
+
+          // ==========================================
+          // بطاقة الخطوة 2: تثبيت التطبيق
+          // ==========================================
+          drawRoundedRect(ctx, 84, 470, w - 168, 200, 24);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fill();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // دائرة رقم 2 الذهبية البارزة
+          ctx.beginPath();
+          ctx.arc(w - 142, 570, 36, 0, Math.PI * 2);
+          ctx.fillStyle = "#f59e0b";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "900 34px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("2", w - 142, 582);
+
+          // عنوان الخطوة الثانية
+          ctx.fillStyle = "#b45309";
+          ctx.font = "800 22px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "الخطوة الثانية (تثبيت التطبيق أولاً):", w - 205, 516, "right");
+
+          // شكل زر تثبيت التطبيق المطابق للمنصة
+          drawRoundedRect(ctx, 130, 536, 460, 70, 18);
+          ctx.fillStyle = "#0f172a";
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 28px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "📲  تثبيت التطبيق", 360, 581, "center");
+
+          // وصف أسفل الزر الثاني
+          ctx.fillStyle = "#475569";
+          ctx.font = "600 19px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "اضغط عليه لتنزيل أيقونة المنصة على شاشة هاتفك", 360, 644, "center");
+
+          // سهم التوجيه بين الخطوة 2 والخطوة 3
+          ctx.fillStyle = "#059669";
+          ctx.font = "800 22px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "⬇️  ثم بعد التثبيت مباشرة  ⬇️", w / 2, 708, "center");
+
+          // ==========================================
+          // بطاقة الخطوة 3: تفعيل الإشعارات
+          // ==========================================
+          drawRoundedRect(ctx, 84, 730, w - 168, 200, 24);
+          ctx.fillStyle = "#f0fdf4";
+          ctx.fill();
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // دائرة رقم 3 البارزة
+          ctx.beginPath();
+          ctx.arc(w - 142, 830, 36, 0, Math.PI * 2);
+          ctx.fillStyle = "#10b981";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 34px Cairo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("3", w - 142, 842);
+
+          // عنوان الخطوة الثالثة
+          ctx.fillStyle = "#047857";
+          ctx.font = "800 22px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "الخطوة الثالثة (بعد التثبيت):", w - 205, 776, "right");
+
+          // شكل زر تفعيل الإشعارات المطابق للمنصة
+          drawRoundedRect(ctx, 130, 796, 460, 70, 18);
+          ctx.fillStyle = "#d1fae5";
+          ctx.fill();
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = "#065f46";
+          ctx.font = "bold 28px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "🔔  تفعيل الإشعارات", 360, 841, "center");
+
+          // وصف أسفل الزر الثالث
+          ctx.fillStyle = "#065f46";
+          ctx.font = "600 19px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "لتصلك إشعارات المحاضرات والتنبيهات أولاً بأول", 360, 904, "center");
+
+          // ==========================================
+          // صندوق التنبيه الختامي
+          // ==========================================
+          drawRoundedRect(ctx, 84, 962, w - 168, 110, 20);
+          ctx.fillStyle = "#fffbeb";
+          ctx.fill();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#b45309";
+          ctx.font = "800 24px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "⚠️ ضروري تنفيذ الخطوات بالترتيب", w / 2, 1006, "center");
+
+          ctx.fillStyle = "#78350f";
+          ctx.font = "700 21px Cairo, Tajawal, sans-serif";
+          fillArabicText(ctx, "علشان ينزل عندك على التليفون ويوصلك التنبيهات", w / 2, 1046, "center");
+
+          var dataUrl = canvas.toDataURL("image/png");
+          if (canvas.toBlob) {
+            canvas.toBlob(function(blob) {
+              resolve({ blob: blob, dataUrl: dataUrl });
+            }, "image/png");
+          } else {
+            resolve({ blob: null, dataUrl: dataUrl });
+          }
+        } catch (err) {
+          resolve({ blob: null, dataUrl: "" });
+        }
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(finalize).catch(finalize);
+      } else {
+        finalize();
+      }
+    });
+  };
+
+  // ============================================================================
+  // 1. نافذة دليل التفعيل التفاعلي للطالب (تثبيت التطبيق أولاً ثم الإشعارات)
+  // ============================================================================
+  window.ActivationGuideModal = function(props) {
+    var isOpen = props.isOpen;
+    var onClose = props.onClose;
+    var onDismissLater = props.onDismissLater;
+    var isAppInstalled = !!props.isAppInstalled;
+    var hasNotificationPermission = !!props.hasNotificationPermission;
+    var isIOSDevice = !!props.isIOSDevice;
+    var onInstallClick = props.onInstallClick;
+    var onActivateNotifications = props.onActivateNotifications;
+    var isPreviewDemo = !!props.isPreviewDemo;
+
+    var [activatingNotif, setActivatingNotif] = React.useState(false);
+
+    if (!isOpen) return null;
+
+    var bothCompleted = isAppInstalled && hasNotificationPermission;
+
+    var handleStep1 = function() {
+      if (onInstallClick) onInstallClick();
+    };
+
+    var handleStep2 = async function() {
+      if (activatingNotif || !onActivateNotifications) return;
+      setActivatingNotif(true);
+      try {
+        await onActivateNotifications();
+      } finally {
+        setActivatingNotif(false);
+      }
+    };
+
+    return React.createElement(
+      "div",
+      {
+        className: "fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto",
+        onClick: function(e) { if (e.target === e.currentTarget && onClose) onClose(); }
+      },
+      React.createElement(
+        "div",
+        {
+          dir: "rtl",
+          className: "bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl my-auto animate-in fade-in"
+        },
+        // رأس النافذة
+        React.createElement(
+          "div",
+          { className: "bg-gradient-to-l from-slate-900 via-emerald-950 to-slate-900 text-white p-5 sm:p-6 relative" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: onClose,
+              className: "absolute top-4 left-4 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold transition-colors",
+              title: "إغلاق"
+            },
+            "✕"
+          ),
+          React.createElement(
+            "div",
+            { className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold mb-2.5" },
+            React.createElement("span", null, "✨"),
+            React.createElement("span", null, isPreviewDemo ? "معاينة تجريبية: ما يراه الدارس الجديد" : "أهلاً بك في منصة دراسة المشورة")
+          ),
+          React.createElement(
+            "h3",
+            { className: "text-lg sm:text-xl font-extrabold text-white leading-snug" },
+            "تفعيل التطبيق والإشعارات على هاتفك"
+          ),
+          React.createElement(
+            "p",
+            { className: "text-xs sm:text-sm text-amber-200 font-bold mt-2 bg-amber-500/15 border border-amber-400/30 rounded-xl px-3 py-2 leading-relaxed" },
+            "⚠️ ضروري الخطوتين بالترتيب علشان التطبيق ينزل عندك على التليفون ويوصلك التنبيهات أولاً بأول."
+          )
+        ),
+
+        // محتوى الخطوتين
+        React.createElement(
+          "div",
+          { className: "p-4 sm:p-6 space-y-3.5" },
+
+          // الخطوة الأولى: تثبيت التطبيق
+          React.createElement(
+            "div",
+            {
+              className: "rounded-2xl border-2 p-4 transition-all " +
+                (isAppInstalled
+                  ? "border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 dark:border-emerald-800"
+                  : "border-amber-300 bg-amber-50/60 dark:bg-amber-950/20 dark:border-amber-700/70 shadow-sm")
+            },
+            React.createElement(
+              "div",
+              { className: "flex items-start gap-3" },
+              React.createElement(
+                "div",
+                {
+                  className: "w-9 h-9 rounded-full flex items-center justify-center font-black text-base shrink-0 shadow-sm " +
+                    (isAppInstalled
+                      ? "bg-emerald-600 text-white"
+                      : "bg-amber-500 text-slate-950")
+                },
+                isAppInstalled ? "✓" : "1"
+              ),
+              React.createElement(
+                "div",
+                { className: "flex-1 min-w-0 space-y-2" },
+                React.createElement(
+                  "div",
+                  { className: "flex items-center justify-between gap-2 flex-wrap" },
+                  React.createElement("h4", { className: "text-sm sm:text-base font-extrabold text-slate-900 dark:text-white" }, "الخطوة الأولى: تثبيت التطبيق"),
+                  React.createElement(
+                    "span",
+                    {
+                      className: "text-[11px] font-bold px-2.5 py-0.5 rounded-full " +
+                        (isAppInstalled
+                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300"
+                          : "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200")
+                    },
+                    isAppInstalled ? "مكتمل ✓" : "تُنفذ أولاً"
+                  )
+                ),
+                React.createElement(
+                  "p",
+                  { className: "text-xs text-slate-600 dark:text-slate-300 leading-relaxed" },
+                  isAppInstalled
+                    ? "تم تثبيت التطبيق على جهازك بنجاح، يمكنك الانتقال مباشرة للخطوة الثانية."
+                    : (isIOSDevice
+                        ? "على الآيفون: افتح الرابط في متصفح سفاري، ثم اضغط مشاركة واختر «إضافة إلى الصفحة الرئيسية»."
+                        : "نزّل أيقونة المنصة على شاشة هاتفك لكي يفتح معك كتطبيق مستقل وتعمل التنبيهات بثبات.")
+                ),
+                !isAppInstalled && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: handleStep1,
+                    className: "w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+                  },
+                  React.createElement("span", null, "📲"),
+                  React.createElement("span", null, isIOSDevice ? "عرض خطوات التثبيت للآيفون" : "تثبيت التطبيق الآن")
+                )
+              )
+            )
+          ),
+
+          // سهم التوجيه
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-center text-xs font-extrabold text-emerald-700 dark:text-emerald-400 gap-1.5" },
+            React.createElement("span", null, "⬇️"),
+            React.createElement("span", null, "ثم بعد إتمام التثبيت"),
+            React.createElement("span", null, "⬇️")
+          ),
+
+          // الخطوة الثانية: تفعيل الإشعارات
+          React.createElement(
+            "div",
+            {
+              className: "rounded-2xl border-2 p-4 transition-all " +
+                (hasNotificationPermission
+                  ? "border-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 dark:border-emerald-800"
+                  : "border-teal-300 bg-teal-50/50 dark:bg-teal-950/20 dark:border-teal-800 shadow-sm")
+            },
+            React.createElement(
+              "div",
+              { className: "flex items-start gap-3" },
+              React.createElement(
+                "div",
+                {
+                  className: "w-9 h-9 rounded-full flex items-center justify-center font-black text-base shrink-0 shadow-sm " +
+                    (hasNotificationPermission
+                      ? "bg-emerald-600 text-white"
+                      : "bg-teal-600 text-white")
+                },
+                hasNotificationPermission ? "✓" : "2"
+              ),
+              React.createElement(
+                "div",
+                { className: "flex-1 min-w-0 space-y-2" },
+                React.createElement(
+                  "div",
+                  { className: "flex items-center justify-between gap-2 flex-wrap" },
+                  React.createElement("h4", { className: "text-sm sm:text-base font-extrabold text-slate-900 dark:text-white" }, "الخطوة الثانية: تفعيل الإشعارات"),
+                  React.createElement(
+                    "span",
+                    {
+                      className: "text-[11px] font-bold px-2.5 py-0.5 rounded-full " +
+                        (hasNotificationPermission
+                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300"
+                          : "bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200")
+                    },
+                    hasNotificationPermission ? "مفعلة بنجاح ✓" : "الخطوة التالية"
+                  )
+                ),
+                React.createElement(
+                  "p",
+                  { className: "text-xs text-slate-600 dark:text-slate-300 leading-relaxed" },
+                  hasNotificationPermission
+                    ? "الإشعارات مفعلة بنجاح! ستصلك تنبيهات المحاضرات واللقاءات مباشرة على هاتفك."
+                    : (isIOSDevice && !isAppInstalled
+                        ? "على الآيفون يجب أولاً إتمام الخطوة (1) وفتح التطبيق من أيقونته على الشاشة الرئيسية لتتمكن من تفعيل الإشعارات."
+                        : "اضغط على الزر بالأسفل ثم اختر «سماح» لتصلك تنبيهات المحاضرات أولاً بأول.")
+                ),
+                !hasNotificationPermission && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: handleStep2,
+                    disabled: activatingNotif,
+                    className: "w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+                  },
+                  React.createElement("span", null, "🔔"),
+                  React.createElement("span", null, activatingNotif ? "جاري التفعيل..." : "تفعيل الإشعارات الآن")
+                )
+              )
+            )
+          ),
+
+          // أزرار الإغلاق والتأجيل
+          React.createElement(
+            "div",
+            { className: "pt-2 flex flex-col sm:flex-row items-center gap-2" },
+            bothCompleted ? React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: onClose,
+                className: "w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition-all cursor-pointer"
+              },
+              "🎉 ممتاز! اكتملت الخطوتان — متابعة المذاكرة"
+            ) : React.createElement(
+              React.Fragment,
+              null,
+              onDismissLater && React.createElement(
+                "button",
+                {
+                  type: "button",
+                  onClick: onDismissLater,
+                  className: "w-full sm:flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold transition-colors cursor-pointer"
+                },
+                "ذكّرني لاحقاً"
+              ),
+              React.createElement(
+                "button",
+                {
+                  type: "button",
+                  onClick: onClose,
+                  className: "w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer"
+                },
+                "إغلاق"
+              )
+            )
+          )
+        )
+      )
+    );
+  };
+
+  // ============================================================================
+  // 2. نافذة نجاح التفعيل للمشرف (الرسالة التلقائية + الصورة الإرشادية القابلة للنسخ)
+  // ============================================================================
+  window.ApprovalWhatsappModal = function(props) {
+    var data = props.data;
+    var onClose = props.onClose;
+    var isPreviewDemo = !!props.isPreviewDemo;
+
+    var [guideImg, setGuideImg] = React.useState({ blob: null, dataUrl: "" });
+    var [copyImgStatus, setCopyImgStatus] = React.useState("");
+    var [copyMsgStatus, setCopyMsgStatus] = React.useState(false);
+    var [showMsgPreview, setShowMsgPreview] = React.useState(false);
+
+    React.useEffect(function() {
+      if (!data) return;
+      setCopyImgStatus("");
+      setCopyMsgStatus(false);
+      var active = true;
+      window.generateActivationGuidePng().then(function(res) {
+        if (active && res) setGuideImg(res);
+      });
+      return function() { active = false; };
+    }, [data]);
+
+    if (!data) return null;
+
+    var handleCopyImage = async function() {
+      if (!guideImg.blob) return;
+      try {
+        if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+          var item = new window.ClipboardItem({ "image/png": guideImg.blob });
+          await navigator.clipboard.write([item]);
+          setCopyImgStatus("copied");
+          setTimeout(function() { setCopyImgStatus(""); }, 4000);
+          return;
+        }
+      } catch (err) {}
+
+      // بديل للهواتف أو المتصفحات التي لا تدعم نسخ الصور للحافظة مباشرة
+      if (navigator.share && navigator.canShare) {
+        try {
+          var file = new File([guideImg.blob], "activation-steps.png", { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "خطوات تفعيل التطبيق والإشعارات",
+              text: "ضروري الخطوتين بالترتيب علشان ينزل عندك على التليفون ويوصلك التنبيهات"
+            });
+            setCopyImgStatus("shared");
+            return;
+          }
+        } catch (shareErr) {}
+      }
+
+      // تنزيل الصورة كبديل أخير مضمون
+      if (guideImg.dataUrl) {
+        var a = document.createElement("a");
+        a.href = guideImg.dataUrl;
+        a.download = "activation-steps.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setCopyImgStatus("downloaded");
+        setTimeout(function() { setCopyImgStatus(""); }, 4000);
+      }
+    };
+
+    var handleDownloadImage = function() {
+      if (!guideImg.dataUrl) return;
+      var a = document.createElement("a");
+      a.href = guideImg.dataUrl;
+      a.download = "activation-steps.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+
+    var handleCopyText = function() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(data.message).then(function() {
+          setCopyMsgStatus(true);
+          setTimeout(function() { setCopyMsgStatus(false); }, 3000);
+        });
+      }
+    };
+
+    return React.createElement(
+      "div",
+      {
+        className: "fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto",
+        onClick: function(e) { if (e.target === e.currentTarget && onClose) onClose(); }
+      },
+      React.createElement(
+        "div",
+        {
+          dir: "rtl",
+          className: "bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3.5 my-auto"
+        },
+        // رأس النافذة
+        React.createElement(
+          "div",
+          { className: "flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3" },
+          React.createElement(
+            "div",
+            null,
+            React.createElement(
+              "h3",
+              { className: "text-base font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2" },
+              React.createElement("span", null, "✅"),
+              React.createElement("span", null, isPreviewDemo ? "معاينة نافذة رسالة التفعيل للمشرف" : "تم اعتماد وتفعيل الحساب بنجاح")
+            ),
+            React.createElement(
+              "p",
+              { className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5" },
+              (data.user.fullName || "") + " • " + (data.rawPhone || "بدون رقم مسجل")
+            )
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: onClose,
+              className: "text-slate-400 hover:text-slate-600 text-sm p-1 cursor-pointer"
+            },
+            "✕"
+          )
+        ),
+
+        // بيانات الدخول المختصرة
+        React.createElement(
+          "div",
+          { className: "p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1 text-xs" },
+          React.createElement(
+            "p",
+            { className: "text-slate-700 dark:text-slate-200" },
+            React.createElement("strong", null, "البريد الإلكتروني: "),
+            React.createElement("span", { dir: "ltr", className: "font-mono" }, data.user.email || "—")
+          ),
+          React.createElement(
+            "p",
+            { className: "text-slate-700 dark:text-slate-200" },
+            React.createElement("strong", null, "كلمة المرور: "),
+            React.createElement("span", { dir: "ltr", className: "font-mono font-bold" }, data.passwordText)
+          )
+        ),
+
+        // معاينة نص الرسالة التلقائية المحدّثة
+        React.createElement(
+          "div",
+          { className: "rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-2.5" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { setShowMsgPreview(function(v) { return !v; }); },
+              className: "w-full flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+            },
+            React.createElement("span", null, "📝 معاينة نص رسالة التفعيل التلقائية (المحدّثة)"),
+            React.createElement("span", { className: "text-slate-400" }, showMsgPreview ? "▲ إخفاء" : "▼ عرض النص")
+          ),
+          showMsgPreview && React.createElement(
+            "pre",
+            { className: "mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] leading-relaxed text-slate-700 dark:text-slate-200 whitespace-pre-wrap font-sans max-h-40 overflow-y-auto" },
+            data.message
+          )
+        ),
+
+        // معاينة الصورة الإرشادية المولدة تلقائياً
+        guideImg.dataUrl && React.createElement(
+          "div",
+          { className: "rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-2.5" },
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between" },
+            React.createElement("span", { className: "text-xs font-extrabold text-emerald-800 dark:text-emerald-300" }, "🖼️ الصورة الإرشادية المرقمة (١ ثم ٢ ثم ٣)"),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: handleDownloadImage,
+                className: "text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer"
+              },
+              "⬇️ حفظ كملف"
+            )
+          ),
+          React.createElement(
+            "div",
+            { className: "flex justify-center" },
+            React.createElement("img", {
+              src: guideImg.dataUrl,
+              alt: "صورة خطوات التفعيل بالترتيب",
+              className: "w-44 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm"
+            })
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: handleCopyImage,
+              className: "w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+            },
+            React.createElement("span", null, "📋"),
+            React.createElement(
+              "span",
+              null,
+              copyImgStatus === "copied"
+                ? "✅ تم نسخ الصورة! افتح واتساب واضغط لصق"
+                : (copyImgStatus === "downloaded" ? "✅ تم تنزيل الصورة لإرسالها" : "نسخ الصورة الإرشادية للواتساب")
+            )
+          )
+        ),
+
+        // زر فتح محادثة واتساب
+        data.url ? React.createElement(
+          "a",
+          {
+            href: data.url,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
+          },
+          React.createElement("span", null, "💬"),
+          React.createElement("span", null, "فتح محادثة واتساب وإرسال رسالة التفعيل")
+        ) : React.createElement(
+          "div",
+          { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-800" },
+          "⚠️ لا يوجد رقم واتساب مسجل لهذا الحساب. يمكنك نسخ نص الرسالة بالأسفل."
+        ),
+
+        // زر نسخ النص + زر الإغلاق
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-2" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: handleCopyText,
+              className: "flex-1 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors cursor-pointer"
+            },
+            copyMsgStatus ? "✅ تم نسخ النص!" : "📋 نسخ نص الرسالة"
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: onClose,
+              className: "px-5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold cursor-pointer"
+            },
+            "إغلاق"
+          )
+        )
+      )
+    );
+  };
+})();
 
 // Module: components/NotificationCenterModal.js
 // مركز الإشعارات الداخلي والتعميمات (In-App Notification Center)
@@ -37611,6 +38424,9 @@ window.UsersManagementPage = function(props) {
 
   var buildApprovalWhatsappData = function(user) {
     if (!user) return null;
+    if (typeof window.buildApprovalWhatsappPayload === "function") {
+      return window.buildApprovalWhatsappPayload(user, formatWhatsappNumber);
+    }
     var phone = formatWhatsappNumber(user.whatsapp || user.phone, user.governorate);
     var appUrl = window.location.origin + window.location.pathname;
     var pwdText = user.password ? user.password : "التي قمت بإنشائها أثناء التسجيل";
@@ -37621,7 +38437,10 @@ window.UsersManagementPage = function(props) {
       "📧 البريد الإلكتروني: " + (user.email || "") + "\n" +
       "🔑 كلمة المرور: " + pwdText + "\n\n" +
       "رابط المنصة:\n" + appUrl + "\n\n" +
-      "برجاء تثبيت التطبيق على الهاتف وتفعيل التنبيهات فور الدخول، حتى تصلك المحاضرات والإشعارات أولاً بأول.";
+      "⚠️ ضروري جداً تنفيذ الخطوات التالية بالترتيب علشان التطبيق ينزل عندك على التليفون وتوصلك التنبيهات والمحاضرات:\n" +
+      "1️⃣ الخطوة الأولى: اضغط على علامة القائمة (☰ القائمة) لفتح القائمة الجانبية.\n" +
+      "2️⃣ الخطوة الثانية: اضغط على «تثبيت التطبيق».\n" +
+      "3️⃣ الخطوة الثالثة: بعد التثبيت، افتح التطبيق واضغط على «تفعيل الإشعارات».";
     var url = phone ? ("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg)) : "";
     return {
       user: user,
@@ -37984,6 +38803,21 @@ window.UsersManagementPage = function(props) {
       React.createElement(
         "div",
         { className: "flex items-center gap-2 flex-wrap" },
+        React.createElement("button", {
+          onClick: function() {
+            setApprovalSuccessData(buildApprovalWhatsappData({
+              fullName: "دارس تجريبي",
+              email: "student@example.com",
+              phone: "01012345678",
+              password: "Hope@2026"
+            }));
+          },
+          title: "معاينة رسالة التفعيل والصورة الإرشادية بدون تعديل أي حساب",
+          className: "text-xs px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold transition-all flex items-center gap-1.5"
+        },
+          React.createElement("span", null, "🖼️"),
+          React.createElement("span", null, "معاينة رسالة التفعيل")
+        ),
         React.createElement("button", {
           onClick: function() { setShowManualAddModal(true); },
           className: "text-xs px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white font-bold hover:bg-slate-800 transition-all flex items-center gap-1.5 shadow-xs"
@@ -39738,87 +40572,10 @@ window.UsersManagementPage = function(props) {
     ),
 
     // نافذة تأكيد الاعتماد وإرسال رسالة الواتساب التلقائية للدارس
-    approvalSuccessData && React.createElement(
-      "div",
-      {
-        className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto",
-        onClick: function(e) { if (e.target === e.currentTarget) setApprovalSuccessData(null); }
-      },
-      React.createElement(
-        "div",
-        { className: "bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 my-auto" },
-        React.createElement(
-          "div",
-          { className: "flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3" },
-          React.createElement(
-            "div",
-            null,
-            React.createElement("h3", { className: "text-base font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2" },
-              React.createElement("span", null, "✅"),
-              React.createElement("span", null, "تم اعتماد وتفعيل الحساب بنجاح")
-            ),
-            React.createElement("p", { className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5" },
-              (approvalSuccessData.user.fullName || "") + " • " + (approvalSuccessData.rawPhone || "بدون رقم مسجل")
-            )
-          ),
-          React.createElement("button", {
-            type: "button",
-            onClick: function() { setApprovalSuccessData(null); },
-            className: "text-slate-400 hover:text-slate-600 text-sm p-1"
-          }, "✕")
-        ),
-        React.createElement(
-          "div",
-          { className: "p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs" },
-          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
-            React.createElement("strong", null, "البريد الإلكتروني: "),
-            React.createElement("span", { dir: "ltr", className: "font-mono" }, approvalSuccessData.user.email || "—")
-          ),
-          React.createElement("p", { className: "text-slate-700 dark:text-slate-200" },
-            React.createElement("strong", null, "كلمة المرور: "),
-            React.createElement("span", { dir: "ltr", className: "font-mono font-bold" }, approvalSuccessData.passwordText)
-          )
-        ),
-        approvalSuccessData.url ? React.createElement(
-          "a",
-          {
-            href: approvalSuccessData.url,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            className: "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95"
-          },
-          React.createElement("span", null, "💬"),
-          React.createElement("span", null, "فتح محادثة واتساب وإرسال رسالة التفعيل")
-        ) : React.createElement(
-          "div",
-          { className: "p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-800" },
-          "⚠️ لا يوجد رقم واتساب مسجل لهذا الحساب. يمكنك نسخ نص الرسالة بالأسفل."
-        ),
-        React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: function() {
-              if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(approvalSuccessData.message);
-                alert("تم نسخ نص رسالة التفعيل إلى الحافظة! ✓");
-              }
-            },
-            className: "w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
-          },
-          "📋 نسخ نص رسالة التفعيل"
-        ),
-        React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: function() { setApprovalSuccessData(null); },
-            className: "w-full py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold"
-          },
-          "إغلاق"
-        )
-      )
-    )
+    approvalSuccessData && (window.ApprovalWhatsappModal ? React.createElement(window.ApprovalWhatsappModal, {
+      data: approvalSuccessData,
+      onClose: function() { setApprovalSuccessData(null); }
+    }) : null)
   );
 };
 
@@ -41571,6 +42328,13 @@ function App() {
     setIsInstallPromptOpen(true);
   };
   var [isNotifPromptOpen, setIsNotifPromptOpen] = React.useState(false);
+  var [isActivationGuideOpen, setIsActivationGuideOpen] = React.useState(false);
+  var [localPreviewApprovalData, setLocalPreviewApprovalData] = React.useState(null);
+  var isLocalPreviewEnv = React.useMemo(function() {
+    try {
+      return window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    } catch (e) { return false; }
+  }, []);
   var [hasNotificationPermission, setHasNotificationPermission] = React.useState(function() {
     return ("Notification" in window) && Notification.permission === "granted";
   });
@@ -42187,16 +42951,21 @@ function App() {
         }
       }
 
-      // تذكير لطيف غير مزعج بتفعيل الإشعارات كل 3 أيام إذا لم يفعّلها الدارس بعد
+      // تذكير لطيف غير مزعج بدليل التفعيل ذي الخطوتين كل 3 أيام إذا لم يكتمل التثبيت أو الإشعارات
       var notifRemindTimer = null;
       var permNow = ("Notification" in window) ? Notification.permission : "unsupported";
-      if (permNow !== "granted" && !(isIOSDevice && !isAppInstalled)) {
+      var needsSetupGuide = (!isAppInstalled || permNow !== "granted");
+      if (needsSetupGuide) {
         try {
-          var snoozeRaw = localStorage.getItem("counsel_notif_prompt_snooze_until");
+          var snoozeRaw = localStorage.getItem("counsel_activation_guide_snooze_until") || localStorage.getItem("counsel_notif_prompt_snooze_until");
           var snoozeUntil = snoozeRaw ? parseInt(snoozeRaw, 10) : 0;
           if (!snoozeUntil || isNaN(snoozeUntil) || Date.now() > snoozeUntil) {
             notifRemindTimer = setTimeout(function() {
-              setIsNotifPromptOpen(true);
+              if (window.ActivationGuideModal) {
+                setIsActivationGuideOpen(true);
+              } else if (permNow !== "granted" && !(isIOSDevice && !isAppInstalled)) {
+                setIsNotifPromptOpen(true);
+              }
             }, 1800);
           }
         } catch (eSnooze) {}
@@ -42451,6 +43220,82 @@ function App() {
     );
   }
 
+  var localPreviewElements = isLocalPreviewEnv ? React.createElement(
+    React.Fragment,
+    null,
+    window.ActivationGuideModal && React.createElement(window.ActivationGuideModal, {
+      isOpen: isActivationGuideOpen,
+      onClose: function() { setIsActivationGuideOpen(false); },
+      onDismissLater: function() { setIsActivationGuideOpen(false); },
+      isAppInstalled: isAppInstalled,
+      hasNotificationPermission: hasNotificationPermission,
+      isIOSDevice: isIOSDevice,
+      onInstallClick: handleBannerInstallClick,
+      onActivateNotifications: handleToggleNotification,
+      isPreviewDemo: true
+    }),
+    (localPreviewApprovalData && window.ApprovalWhatsappModal) ? React.createElement(window.ApprovalWhatsappModal, {
+      data: localPreviewApprovalData,
+      isPreviewDemo: true,
+      onClose: function() { setLocalPreviewApprovalData(null); }
+    }) : null,
+    React.createElement(window.InstallPromptModal, {
+      isOpen: isInstallPromptOpen,
+      onClose: function() { setIsInstallPromptOpen(false); },
+      deferredPrompt: deferredPrompt,
+      isAppInstalled: isAppInstalled,
+      isAdmin: false,
+      onClearDeferredPrompt: function() { setDeferredPrompt(null); },
+      onInstalled: function() {
+        setDeferredPrompt(null);
+        setIsAppInstalled(true);
+      }
+    }),
+    React.createElement(window.NotificationPromptModal, {
+      isOpen: isNotifPromptOpen,
+      onClose: function() { setIsNotifPromptOpen(false); },
+      onDismissLater: function() { setIsNotifPromptOpen(false); },
+      hasNotificationPermission: hasNotificationPermission,
+      onActivate: handleActivateNotifications,
+      onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); }
+    }),
+    React.createElement(
+      "div",
+      {
+        dir: "rtl",
+        className: "fixed bottom-4 left-4 z-[60] bg-slate-900/95 text-white px-3 py-2.5 rounded-2xl shadow-2xl border border-emerald-500/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 backdrop-blur-md"
+      },
+      React.createElement("span", { className: "text-[11px] font-extrabold text-emerald-300 px-1" }, "🧪 معاينة محلية قبل الرفع:"),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setIsActivationGuideOpen(true); },
+          className: "px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "1️⃣ نافذة الطالب (الخطوتين)"
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() {
+            if (typeof window.buildApprovalWhatsappPayload === "function") {
+              setLocalPreviewApprovalData(window.buildApprovalWhatsappPayload({
+                fullName: "مينا سمير",
+                email: "mina.student@example.com",
+                phone: "01012345678",
+                password: "Hope@2026"
+              }));
+            }
+          },
+          className: "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "2️⃣ رسالة التفعيل والصورة (للمشرف)"
+      )
+    )
+  ) : null;
+
   // حائط الصد الأمني: إذا لم يسجل المستخدم دخوله، تظهر شاشة الدخول الإلزامية
   if (!currentUser) {
     return React.createElement(
@@ -42466,7 +43311,8 @@ function App() {
           onClose: null,
           onLoginSuccess: handleLoginSuccess
         })
-      )
+      ),
+      localPreviewElements
     );
   }
 
@@ -43084,6 +43930,67 @@ function App() {
       onActivate: handleActivateNotifications,
       onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); }
     }),
+
+    window.ActivationGuideModal && React.createElement(window.ActivationGuideModal, {
+      isOpen: isActivationGuideOpen,
+      onClose: function() { setIsActivationGuideOpen(false); },
+      onDismissLater: function() {
+        try {
+          var snoozeMs = String(Date.now() + 3 * 24 * 60 * 60 * 1000);
+          localStorage.setItem("counsel_activation_guide_snooze_until", snoozeMs);
+          localStorage.setItem("counsel_notif_prompt_snooze_until", snoozeMs);
+        } catch (e) {}
+        setIsActivationGuideOpen(false);
+      },
+      isAppInstalled: isAppInstalled,
+      hasNotificationPermission: hasNotificationPermission,
+      isIOSDevice: isIOSDevice,
+      onInstallClick: handleBannerInstallClick,
+      onActivateNotifications: handleToggleNotification,
+      isPreviewDemo: isLocalPreviewEnv && !currentUser
+    }),
+
+    (isLocalPreviewEnv && localPreviewApprovalData && window.ApprovalWhatsappModal) ? React.createElement(window.ApprovalWhatsappModal, {
+      data: localPreviewApprovalData,
+      isPreviewDemo: true,
+      onClose: function() { setLocalPreviewApprovalData(null); }
+    }) : null,
+
+    isLocalPreviewEnv && React.createElement(
+      "div",
+      {
+        dir: "rtl",
+        className: "fixed bottom-4 left-4 z-[60] bg-slate-900/95 text-white px-3 py-2.5 rounded-2xl shadow-2xl border border-emerald-500/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 backdrop-blur-md"
+      },
+      React.createElement("span", { className: "text-[11px] font-extrabold text-emerald-300 px-1" }, "🧪 معاينة محلية قبل الرفع:"),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setIsActivationGuideOpen(true); },
+          className: "px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "1️⃣ نافذة الطالب (الخطوتين)"
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() {
+            if (typeof window.buildApprovalWhatsappPayload === "function") {
+              setLocalPreviewApprovalData(window.buildApprovalWhatsappPayload({
+                fullName: "مينا سمير",
+                email: "mina.student@example.com",
+                phone: "01012345678",
+                password: "Hope@2026"
+              }));
+            }
+          },
+          className: "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "2️⃣ رسالة التفعيل والصورة (للمشرف)"
+      )
+    ),
 
     isNotificationCenterOpen ? React.createElement(window.NotificationCenterModal, {
       isOpen: isNotificationCenterOpen,

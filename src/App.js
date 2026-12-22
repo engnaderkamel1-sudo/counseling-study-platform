@@ -333,6 +333,13 @@ function App() {
     setIsInstallPromptOpen(true);
   };
   var [isNotifPromptOpen, setIsNotifPromptOpen] = React.useState(false);
+  var [isActivationGuideOpen, setIsActivationGuideOpen] = React.useState(false);
+  var [localPreviewApprovalData, setLocalPreviewApprovalData] = React.useState(null);
+  var isLocalPreviewEnv = React.useMemo(function() {
+    try {
+      return window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    } catch (e) { return false; }
+  }, []);
   var [hasNotificationPermission, setHasNotificationPermission] = React.useState(function() {
     return ("Notification" in window) && Notification.permission === "granted";
   });
@@ -949,16 +956,21 @@ function App() {
         }
       }
 
-      // تذكير لطيف غير مزعج بتفعيل الإشعارات كل 3 أيام إذا لم يفعّلها الدارس بعد
+      // تذكير لطيف غير مزعج بدليل التفعيل ذي الخطوتين كل 3 أيام إذا لم يكتمل التثبيت أو الإشعارات
       var notifRemindTimer = null;
       var permNow = ("Notification" in window) ? Notification.permission : "unsupported";
-      if (permNow !== "granted" && !(isIOSDevice && !isAppInstalled)) {
+      var needsSetupGuide = (!isAppInstalled || permNow !== "granted");
+      if (needsSetupGuide) {
         try {
-          var snoozeRaw = localStorage.getItem("counsel_notif_prompt_snooze_until");
+          var snoozeRaw = localStorage.getItem("counsel_activation_guide_snooze_until") || localStorage.getItem("counsel_notif_prompt_snooze_until");
           var snoozeUntil = snoozeRaw ? parseInt(snoozeRaw, 10) : 0;
           if (!snoozeUntil || isNaN(snoozeUntil) || Date.now() > snoozeUntil) {
             notifRemindTimer = setTimeout(function() {
-              setIsNotifPromptOpen(true);
+              if (window.ActivationGuideModal) {
+                setIsActivationGuideOpen(true);
+              } else if (permNow !== "granted" && !(isIOSDevice && !isAppInstalled)) {
+                setIsNotifPromptOpen(true);
+              }
             }, 1800);
           }
         } catch (eSnooze) {}
@@ -1213,6 +1225,82 @@ function App() {
     );
   }
 
+  var localPreviewElements = isLocalPreviewEnv ? React.createElement(
+    React.Fragment,
+    null,
+    window.ActivationGuideModal && React.createElement(window.ActivationGuideModal, {
+      isOpen: isActivationGuideOpen,
+      onClose: function() { setIsActivationGuideOpen(false); },
+      onDismissLater: function() { setIsActivationGuideOpen(false); },
+      isAppInstalled: isAppInstalled,
+      hasNotificationPermission: hasNotificationPermission,
+      isIOSDevice: isIOSDevice,
+      onInstallClick: handleBannerInstallClick,
+      onActivateNotifications: handleToggleNotification,
+      isPreviewDemo: true
+    }),
+    (localPreviewApprovalData && window.ApprovalWhatsappModal) ? React.createElement(window.ApprovalWhatsappModal, {
+      data: localPreviewApprovalData,
+      isPreviewDemo: true,
+      onClose: function() { setLocalPreviewApprovalData(null); }
+    }) : null,
+    React.createElement(window.InstallPromptModal, {
+      isOpen: isInstallPromptOpen,
+      onClose: function() { setIsInstallPromptOpen(false); },
+      deferredPrompt: deferredPrompt,
+      isAppInstalled: isAppInstalled,
+      isAdmin: false,
+      onClearDeferredPrompt: function() { setDeferredPrompt(null); },
+      onInstalled: function() {
+        setDeferredPrompt(null);
+        setIsAppInstalled(true);
+      }
+    }),
+    React.createElement(window.NotificationPromptModal, {
+      isOpen: isNotifPromptOpen,
+      onClose: function() { setIsNotifPromptOpen(false); },
+      onDismissLater: function() { setIsNotifPromptOpen(false); },
+      hasNotificationPermission: hasNotificationPermission,
+      onActivate: handleActivateNotifications,
+      onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); }
+    }),
+    React.createElement(
+      "div",
+      {
+        dir: "rtl",
+        className: "fixed bottom-4 left-4 z-[60] bg-slate-900/95 text-white px-3 py-2.5 rounded-2xl shadow-2xl border border-emerald-500/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 backdrop-blur-md"
+      },
+      React.createElement("span", { className: "text-[11px] font-extrabold text-emerald-300 px-1" }, "🧪 معاينة محلية قبل الرفع:"),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setIsActivationGuideOpen(true); },
+          className: "px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "1️⃣ نافذة الطالب (الخطوتين)"
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() {
+            if (typeof window.buildApprovalWhatsappPayload === "function") {
+              setLocalPreviewApprovalData(window.buildApprovalWhatsappPayload({
+                fullName: "مينا سمير",
+                email: "mina.student@example.com",
+                phone: "01012345678",
+                password: "Hope@2026"
+              }));
+            }
+          },
+          className: "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "2️⃣ رسالة التفعيل والصورة (للمشرف)"
+      )
+    )
+  ) : null;
+
   // حائط الصد الأمني: إذا لم يسجل المستخدم دخوله، تظهر شاشة الدخول الإلزامية
   if (!currentUser) {
     return React.createElement(
@@ -1228,7 +1316,8 @@ function App() {
           onClose: null,
           onLoginSuccess: handleLoginSuccess
         })
-      )
+      ),
+      localPreviewElements
     );
   }
 
@@ -1846,6 +1935,67 @@ function App() {
       onActivate: handleActivateNotifications,
       onOpenInstallPrompt: function() { setIsInstallPromptOpen(true); }
     }),
+
+    window.ActivationGuideModal && React.createElement(window.ActivationGuideModal, {
+      isOpen: isActivationGuideOpen,
+      onClose: function() { setIsActivationGuideOpen(false); },
+      onDismissLater: function() {
+        try {
+          var snoozeMs = String(Date.now() + 3 * 24 * 60 * 60 * 1000);
+          localStorage.setItem("counsel_activation_guide_snooze_until", snoozeMs);
+          localStorage.setItem("counsel_notif_prompt_snooze_until", snoozeMs);
+        } catch (e) {}
+        setIsActivationGuideOpen(false);
+      },
+      isAppInstalled: isAppInstalled,
+      hasNotificationPermission: hasNotificationPermission,
+      isIOSDevice: isIOSDevice,
+      onInstallClick: handleBannerInstallClick,
+      onActivateNotifications: handleToggleNotification,
+      isPreviewDemo: isLocalPreviewEnv && !currentUser
+    }),
+
+    (isLocalPreviewEnv && localPreviewApprovalData && window.ApprovalWhatsappModal) ? React.createElement(window.ApprovalWhatsappModal, {
+      data: localPreviewApprovalData,
+      isPreviewDemo: true,
+      onClose: function() { setLocalPreviewApprovalData(null); }
+    }) : null,
+
+    isLocalPreviewEnv && React.createElement(
+      "div",
+      {
+        dir: "rtl",
+        className: "fixed bottom-4 left-4 z-[60] bg-slate-900/95 text-white px-3 py-2.5 rounded-2xl shadow-2xl border border-emerald-500/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 backdrop-blur-md"
+      },
+      React.createElement("span", { className: "text-[11px] font-extrabold text-emerald-300 px-1" }, "🧪 معاينة محلية قبل الرفع:"),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() { setIsActivationGuideOpen(true); },
+          className: "px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "1️⃣ نافذة الطالب (الخطوتين)"
+      ),
+      React.createElement(
+        "button",
+        {
+          type: "button",
+          onClick: function() {
+            if (typeof window.buildApprovalWhatsappPayload === "function") {
+              setLocalPreviewApprovalData(window.buildApprovalWhatsappPayload({
+                fullName: "مينا سمير",
+                email: "mina.student@example.com",
+                phone: "01012345678",
+                password: "Hope@2026"
+              }));
+            }
+          },
+          className: "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition-all cursor-pointer"
+        },
+        "2️⃣ رسالة التفعيل والصورة (للمشرف)"
+      )
+    ),
 
     isNotificationCenterOpen ? React.createElement(window.NotificationCenterModal, {
       isOpen: isNotificationCenterOpen,
