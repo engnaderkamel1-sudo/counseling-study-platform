@@ -1,5 +1,5 @@
 // Service Worker for Counseling Study Platform PWA
-const CACHE_NAME = 'counseling-pwa-v1797920661';
+const CACHE_NAME = 'counseling-pwa-v1797921131';
 const DATA_CACHE_NAME = 'counseling-data-v1';
 const STATIC_CACHE_NAME = 'counseling-static-v1';
 const PRESERVED_CACHES = [CACHE_NAME, DATA_CACHE_NAME, STATIC_CACHE_NAME, 'counsel-zoom-cache'];

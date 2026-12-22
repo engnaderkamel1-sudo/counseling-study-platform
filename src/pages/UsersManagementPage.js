@@ -428,6 +428,14 @@ window.UsersManagementPage = function(props) {
     };
   };
 
+  var handleOpenResendWelcome = function(user) {
+    var payload = buildApprovalWhatsappData(user);
+    if (payload) {
+      payload.isResend = true;
+      setApprovalSuccessData(payload);
+    }
+  };
+
   var handleUpdateStatus = async function(userId, newStatus) {
     if (!window.db) return false;
     try {
@@ -1205,6 +1213,17 @@ window.UsersManagementPage = function(props) {
                   },
                   "إعادة التفعيل ✓"
                 ),
+                isApproved && React.createElement(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() { handleOpenResendWelcome(u); },
+                    title: "إعادة إرسال رسالة الترحيب الأولى والصورة الإرشادية عبر واتساب",
+                    className: "text-xs text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40 px-2.5 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 shadow-2xs border border-emerald-200/80 dark:border-emerald-900/50 cursor-pointer"
+                  },
+                  React.createElement("span", null, "📩"),
+                  React.createElement("span", null, "إعادة إرسال الترحيب")
+                ),
                 React.createElement(
                   "button",
                   {
@@ -1706,6 +1725,17 @@ window.UsersManagementPage = function(props) {
                     },
                     React.createElement("span", null, "💬"),
                     React.createElement("span", null, "تشجيع واتساب")
+                  ),
+                  React.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: function() { handleOpenResendWelcome(u); },
+                      title: "إعادة إرسال رسالة الترحيب الأولى والصورة الإرشادية عبر واتساب",
+                      className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/40 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 font-bold text-xs border border-teal-300 dark:border-teal-800/60 transition-all shadow-2xs cursor-pointer"
+                    },
+                    React.createElement("span", null, "📩"),
+                    React.createElement("span", null, "رسالة الترحيب")
                   ),
                   React.createElement(
                     "button",

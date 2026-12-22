@@ -662,7 +662,7 @@
               "h3",
               { className: "text-base font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2" },
               React.createElement("span", null, "✅"),
-              React.createElement("span", null, isPreviewDemo ? "معاينة نافذة رسالة التفعيل للمشرف" : "تم اعتماد وتفعيل الحساب بنجاح")
+              React.createElement("span", null, isPreviewDemo ? "معاينة نافذة رسالة التفعيل للمشرف" : (data.isResend ? "إعادة إرسال رسالة الترحيب والتفعيل" : "تم اعتماد وتفعيل الحساب بنجاح"))
             ),
             React.createElement(
               "p",
