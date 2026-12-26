@@ -1134,7 +1134,12 @@
         "1. الالتزام بسؤالين لكل نقطة معتمدة: صغ بالضبط الـ " + targetCount + " أسئلة المحددة في خطة النقاط أعلاه. يُحظر نهائياً الاكتفاء بسؤال واحد لأي نقطة أو تجاوز سؤالين.\n" +
         "2. شرط الاقتباس المرجعي الدقيق والموجز (sourceQuote & timestamp): لكل سؤال يُصاغ، استخرج واقتبس العبارة أو الجملة الجوهرية الصريحة من كلام المحاضر في سطر واحد مركز ومختصر (جملة واحدة فقط دون أي فواصل أسطر Enter حقيقية) في حقل 'sourceQuote'، مع تحديد التوقيت الزمني الدقيق بالدقيقة والثانية من الفيديو (مثل: '14:25' أو '01:05:30') في حقل 'timestamp'. إذا كانت الفكرة غير مشروحة بنص وتوقيت صريح، يُحظر صياغة سؤال عنها نهائياً.\n" +
         "3. حظر أسئلة المجاملات والشكليات البحتة: يُمنع منعاً باتاً صياغة أي سؤال عن التحيات الشكلية، الترحيب الودي العابر، الواجبات، أو الترتيبات التنظيمية. يجب أن يختبر كل سؤال فكرة أو مفهوماً أو تمييزاً أو مهارة مشورية حقيقية شرحها المحاضر.\n" +
-        "4. جودة الخيارات والتفسير: 4 خيارات حصرية وذكية، ورقم الإجابة الصحيحة (0 أو 1 أو 2 أو 3)، مع تلميح توجيهي (hint) يوجه ذهن الدارس، وتفسير تعليمي رصين (explanation).\n" +
+        "4. معايير صارمة لجودة الاختيارات والتوازن الاختباري:\n" +
+        "   - 4 خيارات حصرية ومنطقية وذكية: يجب أن تكون الاختيارات الثلاثة الخاطئة (المشتتات) معقولة وأكاديمية ومبنية على خلط حقيقي بين مفاهيم متقاربة داخل المحاضرة أو أخطاء فهم شائعة، بحيث لا يمكن استبعادها بدون قراءة السؤال وفهم المحاضرة.\n" +
+        "   - تقارب الأطوال والنبرة: يجب أن تكون الخيارات الأربعة متقاربة جداً في عدد الكلمات ومستوى التفصيل والبنية النحوية. يُحظر أن تكون الإجابة الصحيحة أطول بشكل ملحوظ من البدائل الخاطئة (يُفضّل ألا تكون الإجابة الصحيحة هي الأطول إلا في ربع الأسئلة تقريباً).\n" +
+        "   - منع الكلمات القاطعة الفاضحة: يُحظر حشو البدائل الخاطئة بكلمات مطلقة تكشف خطأها فوراً مثل: (إطلاقاً، أبداً، تماماً، مطلقاً، دائماً، فقط، حصراً، كلياً، لا علاقة، ملغى، تجاهل، إهمال، غير مهم).\n" +
+        "   - توزيع متوازن لموضع الإجابة الصحيحة: نوّع رقم الإجابة الصحيحة (correctAnswerIndex) بالتساوي بين 0 و 1 و 2 و 3 دون تركزها في 0 أو 1.\n" +
+        "   - أضف تلميحاً توجيهياً (hint) يوجه ذهن الدارس، وتفسيراً تعليمياً رصيناً (explanation).\n" +
         "5. شرط قطعي لسلامة صيغة JSON: يُحظر استخدام علامات التنصيص الإنجليزية نهائياً داخل نصوص الاقتباسات أو الشرح لتجنب تلف بنية البيانات، واستبدلها دائماً بالأقواس العربية « » عند الاقتباس الداخلي.\n" +
         (customInstructions ? ("6. توجيهات إضافية خاصة: " + customInstructions + "\n") : "") +
         "\nيجب الرد الحصري بهيكل JSON نقي مطابق للنموذج التالي:\n" +
@@ -1144,7 +1149,7 @@
               id: "q-" + startIdNum,
               question: "نص السؤال الدقيق المركز على صلب فكرة النقطة المعتمدة؟",
               options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
-              correctAnswerIndex: 0,
+              correctAnswerIndex: 2,
               sourceQuote: "الفقرة النصية المقتبسة نصاً من كلام المحاضر التي تشرح وتثبت صحة هذه الإجابة وموضعها",
               timestamp: "14:25",
               hint: "تلميح توجيهي مشوري يساعد الدارس في توجيه تفكيره للسياق المطلوب دون كشف الإجابة مباشرة",
@@ -1272,6 +1277,9 @@
           merged.forEach(function(q, i) {
             q.id = "q-" + (i + 1);
           });
+          if (typeof window.EducationalAIService._balanceQuizAnswerIndices === "function") {
+            window.EducationalAIService._balanceQuizAnswerIndices(merged);
+          }
           return { questions: merged, isPublished: false, targetCount: targetTotal };
         }
 
@@ -1286,6 +1294,9 @@
         singleQuestions.forEach(function(q, i) {
           q.id = "q-" + (i + 1);
         });
+        if (typeof window.EducationalAIService._balanceQuizAnswerIndices === "function") {
+          window.EducationalAIService._balanceQuizAnswerIndices(singleQuestions);
+        }
         return { questions: singleQuestions, isPublished: false, targetCount: targetTotal };
       }
 
@@ -1293,7 +1304,8 @@
       var fallbackCount = parseInt(quizCount, 10) || 8;
       var prompt = "المطلوب: إعداد وتوليد بنك أسئلة كويز تفاعلي استيعابي وتطبيقي يغطي محاضرة المشورة: '" + lectureTitle + "'.\n" +
         "محتوى المحاضرة المرجعي الكامل:\n" + lectureContent + "\n\n" +
-        "صغ بالضبط " + fallbackCount + " سؤالاً يغطي المحاضرة بالتساوي مع الاقتباس والتوقيت والتلميح والتفسير بصيغة JSON.";
+        "صغ بالضبط " + fallbackCount + " سؤالاً يغطي المحاضرة بالتساوي مع الاقتباس والتوقيت والتلميح والتفسير بصيغة JSON.\n" +
+        "شروط صارمة لجودة الاختيارات: 4 بدائل منطقية متقاربة جداً في الطول والنبرة دون كلمات قاطعة فاضحة في المشتتات (مثل: إطلاقاً، أبداً، تماماً، فقط، حصراً، لا علاقة، تجاهل، إهمال)، ولا تجعل الإجابة الصحيحة هي الأطول في معظم الأسئلة، مع توزيع متوازن لموضع الإجابة الصحيحة بين 0 و 1 و 2 و 3.";
       var rawFallback = await window.EducationalAIService.callModel(
         prompt,
         "أنت واضع اختبارات وأستاذ قياس وتقويم في علوم المشورة المسيحية. أخرج حصراً كائن JSON النقي المطلوب.",
@@ -1308,7 +1320,59 @@
       var parsedFallback = window.EducationalAIService._cleanAndParseJson(rawFallback);
       var fallbackQs = Array.isArray(parsedFallback.questions) ? parsedFallback.questions : (Array.isArray(parsedFallback) ? parsedFallback : []);
       fallbackQs.forEach(function(q, i) { q.id = "q-" + (i + 1); });
+      if (typeof window.EducationalAIService._balanceQuizAnswerIndices === "function") {
+        window.EducationalAIService._balanceQuizAnswerIndices(fallbackQs);
+      }
       return { questions: fallbackQs, isPublished: false, targetCount: fallbackCount };
+    },
+
+    // موازنة آلية لمواضع الإجابة الصحيحة (25% لكل خيار 0..3 بدون تكرار متتالي) لمنع انحياز الاختيارات
+    _balanceQuizAnswerIndices: function(questions) {
+      if (!Array.isArray(questions) || questions.length === 0) return questions;
+      var valid = [];
+      for (var i = 0; i < questions.length; i++) {
+        var q = questions[i];
+        if (q && Array.isArray(q.options) && q.options.length === 4 && typeof q.correctAnswerIndex === "number" && q.correctAnswerIndex >= 0 && q.correctAnswerIndex < 4) {
+          valid.push(q);
+        }
+      }
+      if (valid.length === 0) return questions;
+      var targets = [];
+      for (var k = 0; k < valid.length; k++) targets.push(k % 4);
+      // خلط Fisher-Yates
+      for (var m = targets.length - 1; m > 0; m--) {
+        var r = Math.floor(Math.random() * (m + 1));
+        var tmp = targets[m];
+        targets[m] = targets[r];
+        targets[r] = tmp;
+      }
+      // منع التكرار المتتالي قدر الإمكان
+      for (var p = 1; p < targets.length; p++) {
+        if (targets[p] === targets[p - 1]) {
+          for (var s = p + 1; s < targets.length; s++) {
+            if (targets[s] !== targets[p - 1]) {
+              var sw = targets[p];
+              targets[p] = targets[s];
+              targets[s] = sw;
+              break;
+            }
+          }
+        }
+      }
+      for (var n = 0; n < valid.length; n++) {
+        var item = valid[n];
+        var oldIdx = item.correctAnswerIndex;
+        var newIdx = targets[n];
+        if (oldIdx !== newIdx) {
+          var copy = item.options.slice();
+          var tVal = copy[oldIdx];
+          copy[oldIdx] = copy[newIdx];
+          copy[newIdx] = tVal;
+          item.options = copy;
+          item.correctAnswerIndex = newIdx;
+        }
+      }
+      return questions;
     },
 
     // 4.4 توليد المخططات والرسوم البيانية البصرية التفاعلية بأسلوب NotebookLM المعمق

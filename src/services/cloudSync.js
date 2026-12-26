@@ -787,6 +787,19 @@ window.CloudSyncService = {
 
     await window.db.collection("lectures").doc(docId).set(cleanData, { merge: true });
     this.bumpSyncVersion("lectures");
+
+    // مزامنة تلقائية وخفيفة لبنك الأسئلة الموحد على Google Drive عند تعديل أسئلة أي محاضرة (صفر استهلاك على Vercel)
+    var savedQuizArr = Array.isArray(lecture.quizQuestions) ? lecture.quizQuestions : [];
+    if (savedQuizArr.length > 0 && typeof this.syncSingleLectureIntoQuestionBank === "function") {
+      var selfSync = this;
+      var lecSnap = Object.assign({}, lecture, { id: docId });
+      setTimeout(function() {
+        selfSync.syncSingleLectureIntoQuestionBank(lecSnap, savedQuizArr).catch(function(qbErr) {
+          console.warn("Dynamic Question Bank sync skipped:", qbErr);
+        });
+      }, 200);
+    }
+
     return lecture;
   },
 
@@ -1973,6 +1986,111 @@ window.CloudSyncService = {
         totalQuestions: totalQuestions
       }
     };
+  },
+
+  // تحديث ديناميكي لمحاضرة واحدة فقط داخل ملف بنك الأسئلة الموحد على Google Drive فور حفظ تعديلات الكويز (صفر استهلاك على Vercel)
+  syncSingleLectureIntoQuestionBank: async function(lecture, quizQuestions) {
+    if (!lecture || !lecture.id || !Array.isArray(quizQuestions) || quizQuestions.length === 0) return null;
+    var utils = window.APP_UTILS || {};
+    var cfg = window.APP_CONFIG || {};
+    var endpoint = cfg.driveUploadEndpoint;
+    if (!endpoint || typeof utils._postDriveJson !== "function") return null;
+
+    var meta = await this.fetchQuestionBankMeta();
+    if (!meta || !meta.fileId) return null;
+
+    var bank = await this.fetchQuestionBankFromDrive(meta.fileId);
+    if (!bank || !Array.isArray(bank.lectures)) return null;
+
+    var cleanQs = quizQuestions.map(function(q, idx) {
+      return {
+        id: q.id || (lecture.id + "-q-" + (idx + 1)),
+        question: q.question || "",
+        options: Array.isArray(q.options) ? q.options : [],
+        correctAnswerIndex: typeof q.correctAnswerIndex === "number" ? q.correctAnswerIndex : 0,
+        explanation: q.explanation || "",
+        sourceQuote: q.sourceQuote || "",
+        timestamp: q.timestamp || "",
+        hint: q.hint || ""
+      };
+    });
+
+    var updatedEntry = {
+      id: lecture.id,
+      orderIndex: (typeof lecture.orderIndex === "number") ? lecture.orderIndex : 999,
+      date: lecture.date || "",
+      title: lecture.title || "",
+      subject: lecture.subject || "عام",
+      speaker: lecture.speaker || "",
+      mediaUrl: lecture.mediaUrl || lecture.youtubeUrl || "",
+      isPublished: !(lecture.publishStatus && lecture.publishStatus.quiz === false),
+      questions: cleanQs
+    };
+
+    var replaced = false;
+    var nextLectures = bank.lectures.map(function(item) {
+      if (item && item.id === lecture.id) {
+        replaced = true;
+        return updatedEntry;
+      }
+      return item;
+    });
+    if (!replaced) nextLectures.push(updatedEntry);
+
+    nextLectures.sort(function(a, b) {
+      var oa = (typeof a.orderIndex === "number") ? a.orderIndex : 999;
+      var ob = (typeof b.orderIndex === "number") ? b.orderIndex : 999;
+      if (oa !== ob) return oa - ob;
+      return String(a.date || "").localeCompare(String(b.date || ""));
+    });
+
+    var totalQuestions = 0;
+    for (var i = 0; i < nextLectures.length; i++) {
+      totalQuestions += Array.isArray(nextLectures[i].questions) ? nextLectures[i].questions.length : 0;
+    }
+
+    var nowTs = Math.floor(Date.now() / 1000);
+    var nextBank = {
+      version: 1,
+      updatedAt: nowTs,
+      totalLectures: nextLectures.length,
+      totalQuestions: totalQuestions,
+      lectures: nextLectures
+    };
+
+    var b64 = this._encodeUtf8Base64(JSON.stringify(nextBank));
+    var upRes = await utils._postDriveJson(endpoint, {
+      fileName: "بنك_الأسئلة_المجمع_للمحاضرات.json",
+      mimeType: "application/json",
+      base64Data: b64,
+      parentFolderId: "15c7wHS9H4CymMD8egGj-8c223bKgKi-w",
+      folderName: meta.folderName || "00 - بنك الأسئلة المجمع",
+      targetFolderId: meta.folderId || "",
+      existingFileId: meta.fileId,
+      moveToFolder: false
+    }, 180000);
+
+    var fileId = (upRes && upRes.fileId) ? upRes.fileId : meta.fileId;
+    var patchFields = {
+      fileId: { stringValue: fileId },
+      updatedAt: { integerValue: String(nowTs) },
+      updatedIso: { stringValue: new Date().toISOString() },
+      totalLectures: { integerValue: String(nextLectures.length) },
+      totalQuestions: { integerValue: String(totalQuestions) }
+    };
+    var mask = Object.keys(patchFields).map(function(k) { return "updateMask.fieldPaths=" + encodeURIComponent(k); }).join("&");
+    await fetch("https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/question_bank?" + mask, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: patchFields })
+    });
+
+    try {
+      if (utils.setLocal) utils.setLocal("counsel_question_bank_cache_v1", nextBank);
+      else localStorage.setItem("counsel_question_bank_cache_v1", JSON.stringify(nextBank));
+    } catch (e) {}
+
+    return nextBank;
   }
 };
 
