@@ -185,6 +185,83 @@
     @keyframes pre-spin {
       to { transform: rotate(360deg); }
     }
+
+    /* تنسيق الطباعة الاحترافي لبنك الأسئلة المجمع PDF (بدون مكتبات خارجية أو استهلاك لباقة Vercel) */
+    .qb-print-only { display: none; }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 11mm;
+      }
+      body.printing-question-bank * {
+        visibility: hidden !important;
+      }
+      body.printing-question-bank #question-bank-overlay,
+      body.printing-question-bank #question-bank-print-root,
+      body.printing-question-bank #question-bank-print-root * {
+        visibility: visible !important;
+      }
+      body.printing-question-bank #question-bank-overlay {
+        position: absolute !important;
+        inset: 0 !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        backdrop-filter: none !important;
+      }
+      body.printing-question-bank #question-bank-print-root {
+        position: static !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      body.printing-question-bank #question-bank-scroll-body {
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      body.printing-question-bank .qb-no-print {
+        display: none !important;
+      }
+      body.printing-question-bank .qb-print-only {
+        display: block !important;
+      }
+      body.printing-question-bank .qb-question-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      body.printing-question-bank .qb-lecture-header {
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      body.printing-question-bank .qb-answer-key {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+      body.printing-question-bank .qb-correct-option {
+        background: #ecfdf5 !important;
+        border-color: #059669 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.printing-question-bank * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
   </style>
 
   <script>

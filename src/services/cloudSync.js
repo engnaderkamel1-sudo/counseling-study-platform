@@ -1788,6 +1788,191 @@ window.CloudSyncService = {
     }
 
     return Object.assign({ id: targetId }, cleanPatch);
+  },
+
+  // جلب بيانات مؤشر بنك الأسئلة المجمع الخفيفة من Firestore REST مباشرة (صفر استهلاك على Vercel)
+  fetchQuestionBankMeta: async function() {
+    var fsUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/question_bank";
+    var res = await fetch(fsUrl, { headers: { "Accept": "application/json" } });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error("تعذر قراءة بيانات بنك الأسئلة من السحابة.");
+    var doc = await res.json();
+    var f = (doc && doc.fields) || {};
+    var getStr = function(k) { return (f[k] && f[k].stringValue) ? f[k].stringValue : ""; };
+    var getNum = function(k) { return (f[k] && (f[k].integerValue !== undefined)) ? Number(f[k].integerValue) : 0; };
+    return {
+      fileId: getStr("fileId"),
+      fileUrl: getStr("fileUrl"),
+      folderId: getStr("folderId"),
+      folderName: getStr("folderName"),
+      updatedAt: getNum("updatedAt"),
+      totalLectures: getNum("totalLectures"),
+      totalQuestions: getNum("totalQuestions")
+    };
+  },
+
+  // جلب ملف بنك الأسئلة الموحد مباشرة من Google Drive عبر Apps Script فقط (بدون المرور إطلاقاً على خادم Vercel الوسيط)
+  fetchQuestionBankFromDrive: async function(fileId) {
+    if (!fileId) return null;
+    var scriptUrl = this._driveReadScriptUrl + "?action=getFile&fileId=" + encodeURIComponent(fileId);
+    var res = await fetch(scriptUrl);
+    if (!res.ok) throw new Error("تعذر الاتصال بجوجل درايف لجلب بنك الأسئلة.");
+    var json = await res.json();
+    if (!json || json.status !== "success" || !json.base64) {
+      throw new Error("ملف بنك الأسئلة غير متاح حالياً على جوجل درايف.");
+    }
+    var text = this._decodeUtf8Base64(json.base64);
+    var parsed = JSON.parse(text);
+    if (!parsed || !Array.isArray(parsed.lectures)) {
+      throw new Error("تنسيق ملف بنك الأسئلة غير صالح.");
+    }
+    return parsed;
+  },
+
+  // إعادة بناء وتحديث ملف بنك الأسئلة الموحد على Google Drive للمشرف فقط (طلبان كحد أقصى بالتوازي بدون أي استهلاك لـ Vercel)
+  rebuildQuestionBankOnDrive: async function(lecturesList, onProgress) {
+    var utils = window.APP_UTILS || {};
+    var cfg = window.APP_CONFIG || {};
+    var endpoint = cfg.driveUploadEndpoint;
+    if (!endpoint || typeof utils._postDriveJson !== "function") {
+      throw new Error("بوابة الرفع إلى جوجل درايف غير متاحة.");
+    }
+    var self = this;
+    var existingMeta = null;
+    try { existingMeta = await this.fetchQuestionBankMeta(); } catch (e) { existingMeta = null; }
+
+    var candidates = (Array.isArray(lecturesList) ? lecturesList : []).filter(function(l) {
+      return l && l.contentDriveFileId && (Number(l.quizCount || 0) > 0 || (l.publishStatus && l.publishStatus.quiz === true));
+    });
+    candidates.sort(function(a, b) {
+      var oa = (typeof a.orderIndex === "number") ? a.orderIndex : 999;
+      var ob = (typeof b.orderIndex === "number") ? b.orderIndex : 999;
+      if (oa !== ob) return oa - ob;
+      return String(a.date || "").localeCompare(String(b.date || ""));
+    });
+
+    if (candidates.length === 0) {
+      throw new Error("لا توجد محاضرات تحتوي على أسئلة كويز للتجميع.");
+    }
+
+    var bankLectures = [];
+    var totalQuestions = 0;
+    var failedCount = 0;
+
+    // جلب حزمة كل محاضرة عبر Apps Script مباشرة (بدون fallback لـ /api/audio-proxy)
+    for (var i = 0; i < candidates.length; i += 2) {
+      var chunk = candidates.slice(i, i + 2);
+      var chunkResults = await Promise.all(chunk.map(async function(lec) {
+        try {
+          var scriptUrl = self._driveReadScriptUrl + "?action=getFile&fileId=" + encodeURIComponent(lec.contentDriveFileId);
+          var r = await fetch(scriptUrl);
+          if (!r.ok) throw new Error("GAS HTTP " + r.status);
+          var j = await r.json();
+          if (!j || j.status !== "success" || !j.base64) throw new Error("GAS empty");
+          var b = JSON.parse(self._decodeUtf8Base64(j.base64));
+          var qq = Array.isArray(b.quizQuestions) ? b.quizQuestions : [];
+          if (qq.length === 0) return null;
+          var cleanQs = qq.map(function(q, idx) {
+            return {
+              id: q.id || (lec.id + "-q-" + (idx + 1)),
+              question: q.question || "",
+              options: Array.isArray(q.options) ? q.options : [],
+              correctAnswerIndex: typeof q.correctAnswerIndex === "number" ? q.correctAnswerIndex : 0,
+              explanation: q.explanation || "",
+              sourceQuote: q.sourceQuote || "",
+              timestamp: q.timestamp || "",
+              hint: q.hint || ""
+            };
+          });
+          return {
+            id: lec.id,
+            orderIndex: (typeof lec.orderIndex === "number") ? lec.orderIndex : 999,
+            date: lec.date || "",
+            title: lec.title || "",
+            subject: lec.subject || "عام",
+            speaker: lec.speaker || "",
+            mediaUrl: lec.mediaUrl || lec.youtubeUrl || "",
+            isPublished: !(lec.publishStatus && lec.publishStatus.quiz === false),
+            questions: cleanQs
+          };
+        } catch (errOne) {
+          failedCount++;
+          return null;
+        }
+      }));
+      for (var c = 0; c < chunkResults.length; c++) {
+        if (chunkResults[c]) {
+          bankLectures.push(chunkResults[c]);
+          totalQuestions += chunkResults[c].questions.length;
+        }
+      }
+      if (typeof onProgress === "function") {
+        onProgress(Math.min(i + chunk.length, candidates.length), candidates.length, chunk[chunk.length - 1].title || "");
+      }
+    }
+
+    if (bankLectures.length === 0) {
+      throw new Error("تعذر جلب أي محاضرة من جوجل درايف أثناء التجميع.");
+    }
+
+    var nowTs = Math.floor(Date.now() / 1000);
+    var bank = {
+      version: 1,
+      updatedAt: nowTs,
+      totalLectures: bankLectures.length,
+      totalQuestions: totalQuestions,
+      lectures: bankLectures
+    };
+    var b64 = this._encodeUtf8Base64(JSON.stringify(bank));
+    var upRes = await utils._postDriveJson(endpoint, {
+      fileName: "بنك_الأسئلة_المجمع_للمحاضرات.json",
+      mimeType: "application/json",
+      base64Data: b64,
+      parentFolderId: "15c7wHS9H4CymMD8egGj-8c223bKgKi-w",
+      folderName: "00 - بنك الأسئلة المجمع",
+      targetFolderId: (existingMeta && existingMeta.folderId) ? existingMeta.folderId : "",
+      existingFileId: (existingMeta && existingMeta.fileId) ? existingMeta.fileId : "",
+      moveToFolder: true
+    }, 180000);
+
+    var fileId = (upRes && upRes.fileId) ? upRes.fileId : (existingMeta ? existingMeta.fileId : "");
+    var fileUrl = (upRes && upRes.fileUrl) ? upRes.fileUrl : ("https://drive.google.com/file/d/" + fileId + "/view");
+    var folderId = (upRes && upRes.folderId) ? upRes.folderId : (existingMeta ? existingMeta.folderId : "");
+    var folderName = (upRes && upRes.folderName) ? upRes.folderName : "00 - بنك الأسئلة المجمع";
+
+    var patchFields = {
+      fileId: { stringValue: fileId },
+      fileUrl: { stringValue: fileUrl },
+      folderId: { stringValue: folderId },
+      folderName: { stringValue: folderName },
+      updatedAt: { integerValue: String(nowTs) },
+      updatedIso: { stringValue: new Date().toISOString() },
+      totalLectures: { integerValue: String(bankLectures.length) },
+      totalQuestions: { integerValue: String(totalQuestions) },
+      failedLectures: { integerValue: String(failedCount) }
+    };
+    var mask = Object.keys(patchFields).map(function(k) { return "updateMask.fieldPaths=" + encodeURIComponent(k); }).join("&");
+    var fsRes = await fetch("https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/question_bank?" + mask, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: patchFields })
+    });
+    if (!fsRes.ok) {
+      throw new Error("تم رفع الملف على جوجل درايف لكن تعذر تحديث المؤشر في السحابة.");
+    }
+
+    return {
+      bank: bank,
+      meta: {
+        fileId: fileId,
+        fileUrl: fileUrl,
+        folderId: folderId,
+        folderName: folderName,
+        updatedAt: nowTs,
+        totalLectures: bankLectures.length,
+        totalQuestions: totalQuestions
+      }
+    };
   }
 };
 

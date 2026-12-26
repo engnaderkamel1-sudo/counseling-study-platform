@@ -1,4 +1,4 @@
-﻿param(
+param(
     [switch]$Watch,
     [switch]$PublishVersionOnly,
     [int]$PublishDelaySeconds = 0
@@ -61,6 +61,7 @@ function Build-App {
         "components/books/AudioChaptersView.js",
         "components/lectures/LectureRow.js",
         "components/lectures/InteractiveQuizViewer.js",
+        "components/lectures/QuestionBankModal.js",
         "components/lectures/VisualDiagramsViewer.js",
         "components/lectures/LectureViewerModal.js",
         "components/lectures/LectureEditModal.js",

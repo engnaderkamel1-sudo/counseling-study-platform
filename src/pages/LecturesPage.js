@@ -61,6 +61,7 @@ window.LecturesPage = function(props) {
   var [selectedSpeaker, setSelectedSpeaker] = React.useState("الكل");
   var [selectedDate, setSelectedDate] = React.useState("الكل");
   var [sortByDate, setSortByDate] = React.useState("asc"); // ترتيب تسلسلي افتراضي: الأقدم (البداية) للأحدث
+  var [showQuestionBank, setShowQuestionBank] = React.useState(false);
 
   // سجل المحاضرات المكتملة والمدروسة
   var [completedIds, setCompletedIds] = React.useState(function() {
@@ -989,6 +990,18 @@ window.LecturesPage = function(props) {
       React.createElement(
         "div",
         { className: "flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end" },
+        // زر بنك الأسئلة المجمع وطباعة PDF (ملف موحد مباشر من جوجل درايف بدون استهلاك لـ Vercel)
+        lectures.length > 0 && React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function() { setShowQuestionBank(true); },
+            title: "تجميع كل أسئلة المحاضرات وإجاباتها مع إمكانية طباعة PDF",
+            className: "px-3.5 py-2.5 rounded-xl text-xs md:text-sm font-bold flex items-center gap-2 transition-all shadow-xs active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700/20"
+          },
+          React.createElement("span", null, "📚"),
+          React.createElement("span", null, "بنك الأسئلة و PDF")
+        ),
         // زر الفلترة والبحث المخصص لجميع المستخدمين
         lectures.length > 0 && React.createElement(
           "button",
@@ -1888,6 +1901,14 @@ window.LecturesPage = function(props) {
       onSave: handleSaveEdit,
       onClose: function() { setEditingLecture(null); },
       subjectsList: subjectsList
+    }),
+
+    // نافذة بنك الأسئلة المجمع وطباعة PDF (ملف واحد موحد من Google Drive)
+    showQuestionBank && window.QuestionBankModal && React.createElement(window.QuestionBankModal, {
+      isOpen: showQuestionBank,
+      onClose: function() { setShowQuestionBank(false); },
+      lectures: lectures,
+      isAdmin: currentUser.role === "admin"
     })
   );
 };
