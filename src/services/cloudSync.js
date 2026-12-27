@@ -121,9 +121,10 @@ window.CloudSyncService = {
           booksVersion: Number(meta.booksVersion || 1),
           appVersion: String(meta.appVersion || ""),
           appBuildTime: String(meta.appBuildTime || ""),
+          releaseNoteJson: String(meta.releaseNoteJson || ""),
           fallback: !!meta.fallback
         };
-        var sig = normalized.lecturesVersion + "|" + normalized.booksVersion + "|" + normalized.appVersion + "|" + normalized.appBuildTime + "|" + (normalized.fallback ? "1" : "0");
+        var sig = normalized.lecturesVersion + "|" + normalized.booksVersion + "|" + normalized.appVersion + "|" + normalized.appBuildTime + "|" + normalized.releaseNoteJson + "|" + (normalized.fallback ? "1" : "0");
         if (sig === lastSig && self._syncMetaLastData) return;
         lastSig = sig;
         self._syncMetaLastData = normalized;
