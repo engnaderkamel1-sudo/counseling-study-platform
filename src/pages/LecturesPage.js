@@ -1854,6 +1854,7 @@ window.LecturesPage = function(props) {
       isPlaylistMode: playlistAutoPlay,
       onTogglePlaylistMode: handleTogglePlaylistAutoPlay,
       completedIds: completedIds,
+      onToggleCompleted: handleToggleCompleted,
       onSelectLecture: function(item) {
         setActiveLecture(item);
         setLectures(function(prev) {

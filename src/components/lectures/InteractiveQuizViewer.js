@@ -604,6 +604,31 @@ window.InteractiveQuizViewer = function(props) {
           React.createElement("span", { className: "text-lg font-bold text-slate-400 mr-2" }, "(" + percentage + "%)")
         )
       ),
+      props.onMarkCompleted && React.createElement(
+        "div",
+        {
+          className: "p-3.5 rounded-2xl border flex flex-col sm:flex-row items-center justify-between gap-2.5 text-right " +
+            (props.isCompleted
+              ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300"
+              : "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200")
+        },
+        React.createElement(
+          "span",
+          { className: "text-xs font-bold" },
+          props.isCompleted
+            ? "✓ تم احتساب هذه المحاضرة ضمن إنجازك الدراسي"
+            : "أحسنت! هل أنهيت هذه المحاضرة؟ علّمها كمكتملة لاحتسابها في إنجازك"
+        ),
+        !props.isCompleted && React.createElement(
+          "button",
+          {
+            type: "button",
+            onClick: function(e) { props.onMarkCompleted(e); },
+            className: "shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs active:scale-95 transition-all"
+          },
+          "✓ تعليم كمكتملة"
+        )
+      ),
       React.createElement(
         "div",
         { className: "flex flex-col sm:flex-row items-center justify-center gap-3 pt-2" },

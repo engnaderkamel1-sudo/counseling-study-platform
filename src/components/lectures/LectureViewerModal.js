@@ -20,9 +20,12 @@ window.LectureViewerModal = function(props) {
   var isPlaylistModeProp = props.isPlaylistMode;
   var onTogglePlaylistMode = props.onTogglePlaylistMode;
   var completedIdsProp = Array.isArray(props.completedIds) ? props.completedIds : [];
+  var onToggleCompletedProp = props.onToggleCompleted;
   var onSelectLecture = props.onSelectLecture;
+  var isCurrentCompleted = !!(activeLecture && activeLecture.id && completedIdsProp.indexOf(activeLecture.id) !== -1);
 
-  var [activeSubTab, setActiveSubTab] = React.useState("hub"); // 'hub', 'media', 'summary', 'transcript', 'quiz', 'handout', 'notes'
+  var [activeSubTab, setActiveSubTab] = React.useState("hub"); // 'hub', 'media', 'summary', 'transcript', 'quiz', 'curriculum', 'handout', 'notes'
+  var [selectedCurrUrl, setSelectedCurrUrl] = React.useState("");
   var modalScrollRef = React.useRef(null);
   var activeSubTabRef = React.useRef("hub");
   activeSubTabRef.current = activeSubTab;
@@ -31,9 +34,79 @@ window.LectureViewerModal = function(props) {
     transcript: "التفريغ النصي",
     summary: "الملخص",
     quiz: "الكويز",
+    curriculum: "المنهج",
     handout: "الملازم",
     notes: "الملاحظات"
   };
+
+  // مطابقة ذكية لمحاضرة الجدول مع ملف المنهج المقابل لها (دون أي طلبات سحابية)
+  var normalizeArTitle = function(s) {
+    return String(s || "")
+      .replace(/[\u064b-\u065f\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/[^\u0621-\u064a0-9a-zA-Z\s]/g, " ")
+      .replace(/\bال/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  };
+
+  var matchedCurriculum = React.useMemo(function() {
+    var cd = window.CURRICULUM_DATA;
+    if (!cd || !Array.isArray(cd.subjects) || cd.subjects.length === 0) return null;
+    var lecTitle = normalizeArTitle(activeLecture ? activeLecture.title : "");
+    var lecSubject = normalizeArTitle(activeLecture ? activeLecture.subject : "");
+    var lecTokens = lecTitle.split(" ").filter(function(w) { return w.length >= 3; });
+
+    var bestLec = null;
+    var bestSubj = null;
+    var bestScore = 0;
+
+    cd.subjects.forEach(function(subj) {
+      var sNorm = normalizeArTitle(subj.title);
+      var subjMatches = lecSubject && (sNorm.indexOf(lecSubject) !== -1 || lecSubject.indexOf(sNorm) !== -1);
+      if (subjMatches && !bestSubj) bestSubj = subj;
+      (subj.lectures || []).forEach(function(cl) {
+        var cNorm = normalizeArTitle(cl.title);
+        var score = 0;
+        if (lecTitle && cNorm && (lecTitle.indexOf(cNorm) !== -1 || cNorm.indexOf(lecTitle) !== -1)) {
+          score += 10;
+        }
+        var cTokens = cNorm.split(" ").filter(function(w) { return w.length >= 3; });
+        lecTokens.forEach(function(tk) {
+          if (cTokens.some(function(ct) { return ct === tk || (tk.length >= 4 && ct.indexOf(tk) !== -1) || (ct.length >= 4 && tk.indexOf(ct) !== -1); })) {
+            score += 2;
+          }
+        });
+        if (subjMatches) score += 1;
+        if (score > bestScore) {
+          bestScore = score;
+          bestLec = cl;
+          bestSubj = subj;
+        }
+      });
+    });
+
+    var matchedLec = (bestScore >= 2) ? bestLec : null;
+    var matchedSubj = bestSubj || cd.subjects[0];
+    var defaultUrl = (matchedLec && matchedLec.pdfUrl)
+      ? matchedLec.pdfUrl
+      : ((matchedSubj && matchedSubj.downloadUrl) ? matchedSubj.downloadUrl : (cd.pdfUrl || "./curriculum/oula_mashora_smart.pdf"));
+
+    return {
+      curriculumData: cd,
+      subject: matchedSubj,
+      lecture: matchedLec,
+      defaultUrl: defaultUrl,
+      allSubjects: cd.subjects
+    };
+  }, [activeLecture ? activeLecture.id : null, activeLecture ? activeLecture.title : "", activeLecture ? activeLecture.subject : ""]);
+
+  React.useEffect(function() {
+    setSelectedCurrUrl(matchedCurriculum ? matchedCurriculum.defaultUrl : "");
+  }, [activeLecture ? activeLecture.id : null, matchedCurriculum ? matchedCurriculum.defaultUrl : ""]);
 
   var getModalScrollPct = function() {
     var el = modalScrollRef.current;
@@ -1347,11 +1420,26 @@ window.LectureViewerModal = function(props) {
             React.createElement("span", null, "تعديل")
           ),
 
+          (onToggleCompletedProp && activeLecture && activeLecture.id) && React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function(e) { onToggleCompletedProp(activeLecture.id, e); },
+              title: isCurrentCompleted ? "إلغاء تحديد المحاضرة كمكتملة" : "تحديد المحاضرة كمكتملة لاحتسابها في إنجازك الدراسي",
+              className: "px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer border " +
+                (isCurrentCompleted
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600"
+                  : "bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800")
+            },
+            React.createElement("span", null, "✓"),
+            React.createElement("span", null, isCurrentCompleted ? "مكتملة" : "أنهيت المحاضرة")
+          ),
+
           React.createElement(
             "button",
             {
               type: "button",
-              onClick: function() { if (onClose) onClose(); },
+              onClick: handleCloseWithProgress,
               className: "px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1 transition-all shadow-xs cursor-pointer"
             },
             React.createElement("span", null, "✕"),
@@ -1632,6 +1720,18 @@ window.LectureViewerModal = function(props) {
             hasData: hasQuizData
           },
           {
+            id: "curriculum",
+            icon: "📘",
+            title: "المنهج",
+            label: "📘 المنهج",
+            desc: (matchedCurriculum && matchedCurriculum.lecture)
+              ? ("صفحات " + (matchedCurriculum.lecture.printedPages || matchedCurriculum.lecture.startPage) + " من المنهج")
+              : ((matchedCurriculum && matchedCurriculum.subject) ? ("مادة " + matchedCurriculum.subject.title) : "تصفح ملف المنهج"),
+            iconBg: "bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-300",
+            cardHover: "hover:border-sky-300 dark:hover:border-sky-700 hover:bg-sky-50/40 dark:hover:bg-sky-950/20",
+            hasData: !!matchedCurriculum
+          },
+          {
             id: "handout",
             icon: "📁",
             title: "المرفقات",
@@ -1656,6 +1756,7 @@ window.LectureViewerModal = function(props) {
         var visibleSectionTabs = allSectionTabs.filter(function(tab) {
           if (currentUser.role === "admin") return true;
           if (tab.id === "notes") return true;
+          if (tab.id === "curriculum") return tab.hasData;
           if (tab.id === "media" || tab.id === "handout") return tab.hasData;
           return tab.hasData && !tab.isDraft;
         });
@@ -2619,6 +2720,8 @@ window.LectureViewerModal = function(props) {
               if (onSelectLecture) onSelectLecture(updated);
             },
             onRegenerateQuiz: handleRegenerateQuizOnly,
+            isCompleted: isCurrentCompleted,
+            onMarkCompleted: onToggleCompletedProp ? function(e) { if (!isCurrentCompleted) onToggleCompletedProp(activeLecture.id, e); } : null,
             mediaUrl: activeLecture.mediaUrl,
             onJumpToTimestamp: function(timeStr) {
               if (!timeStr) return;
@@ -2770,6 +2873,152 @@ window.LectureViewerModal = function(props) {
         )
         )
       ),
+
+      // 5.5 تبويب المنهج الدراسي المرتبط بالمحاضرة
+      activeSubTab === "curriculum" && matchedCurriculum && (function() {
+        var cd = matchedCurriculum.curriculumData;
+        var subj = matchedCurriculum.subject;
+        var lec = matchedCurriculum.lecture;
+        var activeUrl = selectedCurrUrl || matchedCurriculum.defaultUrl;
+        var selectedCurrLec = null;
+        var selectedCurrSubj = subj;
+        if (cd && Array.isArray(cd.subjects)) {
+          cd.subjects.forEach(function(s) {
+            if (s.downloadUrl === activeUrl) { selectedCurrSubj = s; }
+            (s.lectures || []).forEach(function(l) {
+              if (l.pdfUrl === activeUrl) {
+                selectedCurrLec = l;
+                selectedCurrSubj = s;
+              }
+            });
+          });
+        }
+        var iframeSrc = activeUrl ? (activeUrl + "#page=1&navpanes=0&pagemode=none&view=FitH") : "";
+
+        return React.createElement(
+          "div",
+          { className: "space-y-3 animate-in fade-in duration-200" },
+          React.createElement(
+            "div",
+            { className: "p-3.5 sm:p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-800/60 space-y-3" },
+            React.createElement(
+              "div",
+              { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" },
+              React.createElement(
+                "div",
+                { className: "space-y-0.5 min-w-0" },
+                React.createElement(
+                  "div",
+                  { className: "flex flex-wrap items-center gap-1.5" },
+                  React.createElement("span", { className: "text-sm font-black text-slate-900 dark:text-white" },
+                    "📘 " + (selectedCurrLec ? selectedCurrLec.title : (selectedCurrSubj ? ("مادة " + selectedCurrSubj.title) : "المنهج الدراسي"))
+                  ),
+                  selectedCurrLec && selectedCurrLec.printedPages && React.createElement(
+                    "span",
+                    { className: "px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-200" },
+                    "ص " + selectedCurrLec.printedPages
+                  ),
+                  !lec && activeUrl === matchedCurriculum.defaultUrl && React.createElement(
+                    "span",
+                    { className: "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200" },
+                    "اختر الدرس من القائمة"
+                  )
+                ),
+                selectedCurrSubj && React.createElement(
+                  "p",
+                  { className: "text-[11px] font-semibold text-slate-600 dark:text-slate-300" },
+                  (selectedCurrSubj.icon ? (selectedCurrSubj.icon + " ") : "") + "المادة: " + selectedCurrSubj.title
+                )
+              ),
+              activeUrl && React.createElement(
+                "a",
+                {
+                  href: activeUrl,
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  className: "shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition-all"
+                },
+                "↗ فتح الملف في نافذة جديدة"
+              )
+            ),
+            React.createElement(
+              "div",
+              { className: "flex flex-col sm:flex-row sm:items-center gap-2" },
+              React.createElement("label", { className: "text-[11px] font-bold text-slate-600 dark:text-slate-300 shrink-0" }, "التبديل لجزء آخر من المنهج:"),
+              React.createElement(
+                "select",
+                {
+                  value: activeUrl,
+                  onChange: function(e) { setSelectedCurrUrl(e.target.value); },
+                  className: "flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                },
+                (matchedCurriculum.allSubjects || []).map(function(s) {
+                  return React.createElement(
+                    "optgroup",
+                    { key: s.id, label: (s.icon ? (s.icon + " ") : "") + s.title },
+                    (s.lectures || []).map(function(l) {
+                      return React.createElement(
+                        "option",
+                        { key: l.id, value: l.pdfUrl },
+                        l.title + (l.printedPages ? (" (ص " + l.printedPages + ")") : "")
+                      );
+                    }),
+                    s.downloadUrl && React.createElement(
+                      "option",
+                      { key: s.id + "-full", value: s.downloadUrl },
+                      "📘 ملزمة مادة " + s.title + " كاملة"
+                    )
+                  );
+                }),
+                cd && cd.pdfUrl && React.createElement(
+                  "option",
+                  { value: cd.pdfUrl },
+                  "📚 منهج السنة الأولى بالكامل"
+                )
+              )
+            ),
+            selectedCurrLec && (selectedCurrLec.summary || (Array.isArray(selectedCurrLec.topics) && selectedCurrLec.topics.length > 0)) && React.createElement(
+              "div",
+              { className: "pt-2 border-t border-sky-200/70 dark:border-sky-800/50 space-y-1.5" },
+              selectedCurrLec.summary && React.createElement(
+                "p",
+                { className: "text-xs text-slate-700 dark:text-slate-300 leading-relaxed" },
+                selectedCurrLec.summary
+              ),
+              Array.isArray(selectedCurrLec.topics) && selectedCurrLec.topics.length > 0 && React.createElement(
+                "div",
+                { className: "flex flex-wrap gap-1.5" },
+                selectedCurrLec.topics.map(function(tp, idx) {
+                  return React.createElement(
+                    "span",
+                    {
+                      key: idx,
+                      className: "px-2 py-0.5 rounded-lg bg-white/80 dark:bg-slate-900/70 border border-sky-200 dark:border-sky-800/60 text-[11px] font-semibold text-sky-900 dark:text-sky-200"
+                    },
+                    tp
+                  );
+                })
+              )
+            )
+          ),
+          React.createElement(
+            "div",
+            { className: "rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 shadow-xs" },
+            React.createElement("iframe", {
+              key: activeUrl,
+              src: iframeSrc,
+              title: selectedCurrLec ? selectedCurrLec.title : "ملف المنهج الدراسي",
+              className: "w-full h-[65vh] min-h-[420px] bg-white",
+              loading: "lazy"
+            })
+          ),
+          React.createElement(
+            "p",
+            { className: "text-[11px] text-slate-500 dark:text-slate-400 text-center" },
+            "إذا لم تظهر الصفحات داخل الإطار على الهاتف، استخدم زر «فتح الملف في نافذة جديدة» بالأعلى."
+          )
+        );
+      })(),
 
       // 6. تبويب تدوين الملاحظات السريعة للمحاضرة
       activeSubTab === "notes" && React.createElement(
