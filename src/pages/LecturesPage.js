@@ -68,13 +68,26 @@ window.LecturesPage = function(props) {
     return utils.getLocal("counsel_completed_lectures", []);
   });
 
+  React.useEffect(function() {
+    var onProgSync = function() {
+      var refreshed = utils.getLocal("counsel_completed_lectures", []);
+      if (Array.isArray(refreshed)) setCompletedIds(refreshed);
+    };
+    window.addEventListener("counsel_progress_synced", onProgSync);
+    return function() { window.removeEventListener("counsel_progress_synced", onProgSync); };
+  }, []);
+
   var handleToggleCompleted = function(lecId, e) {
     if (e && e.stopPropagation) e.stopPropagation();
-    var next = completedIds.indexOf(lecId) === -1
+    var isNowDone = completedIds.indexOf(lecId) === -1;
+    var next = isNowDone
       ? completedIds.concat([lecId])
       : completedIds.filter(function(id) { return id !== lecId; });
     setCompletedIds(next);
     utils.setLocal("counsel_completed_lectures", next);
+    if (cloud && typeof cloud.recordStudyProgress === "function") {
+      cloud.recordStudyProgress("completed", lecId, isNowDone, { flushNow: true });
+    }
   };
 
   // حقول الإضافة والتعديل
@@ -965,7 +978,11 @@ window.LecturesPage = function(props) {
   var handleSavePosition = function(sec) {
     if (!activeLecture) return;
     setActiveLecture(Object.assign({}, activeLecture, { lastPosition: sec }));
-    cloud.updatePlaybackPosition(activeLecture.id, sec);
+    if (cloud && typeof cloud.recordStudyProgress === "function") {
+      cloud.recordStudyProgress("lecPos", activeLecture.id, sec, { flushNow: true });
+    } else if (cloud && typeof cloud.updatePlaybackPosition === "function") {
+      cloud.updatePlaybackPosition(activeLecture.id, sec);
+    }
   };
 
   return React.createElement(

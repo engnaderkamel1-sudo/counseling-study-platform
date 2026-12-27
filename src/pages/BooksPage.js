@@ -838,7 +838,11 @@ window.BooksPage = function(props) {
     }
     var updated = Object.assign({}, activeBook, { currentPage: validPage });
     setActiveBook(updated);
-    cloud.updateBookPage(activeBook.id, validPage);
+    if (cloud && typeof cloud.recordStudyProgress === "function") {
+      cloud.recordStudyProgress("bookPage", activeBook.id, validPage, { debounceMs: 4000 });
+    } else if (cloud && typeof cloud.updateBookPage === "function") {
+      cloud.updateBookPage(activeBook.id, validPage);
+    }
 
     // إذا قام المستخدم بتغيير الصفحة يدوياً وكان القارئ الصوتي شغالاً:
     // نوقف فوراً أي صوت للصفحة السابقة ونبدأ قراءة الصفحة الجديدة بدون أي تداخل أصوات!
@@ -3609,6 +3613,21 @@ window.BooksPage = function(props) {
                     } catch (err) {}
                   }
                 },
+                onPause: function(e) {
+                  if (activeBook && activeBook.id && e.target.currentTime > 0 && cloud && typeof cloud.recordStudyProgress === "function") {
+                    try {
+                      cloud.recordStudyProgress("audioPos", activeBook.id, e.target.currentTime, { flushNow: true });
+                      cloud.recordStudyProgress("lastAudio", "track", {
+                        type: "book",
+                        bookId: activeBook.id,
+                        bookTitle: activeBook.title || "مرجع دراسي",
+                        bookCoverUrl: activeBook.coverUrl || "",
+                        position: e.target.currentTime,
+                        duration: e.target.duration || track1Duration || 0
+                      });
+                    } catch (err) {}
+                  }
+                },
                 onError: function(e) {
                   var audioEl = track1AudioRef.current;
                   if (audioEl && activeBook && activeBook.audioUrl && utils.tryNextAudioFallback) {
@@ -3621,6 +3640,9 @@ window.BooksPage = function(props) {
                     localStorage.removeItem("counsel_audio_pos_" + activeBook.id);
                     localStorage.removeItem("counsel_last_audio_track");
                     window.dispatchEvent(new Event("counsel_audio_state_change"));
+                    if (activeBook && activeBook.id && cloud && typeof cloud.recordStudyProgress === "function") {
+                      cloud.recordStudyProgress("audioPos", activeBook.id, 0, { flushNow: true });
+                    }
                   } catch (err) {}
                 }
               }),

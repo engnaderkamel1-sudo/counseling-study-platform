@@ -1,4 +1,4 @@
-﻿// المكون الرئيسي App.js مع دمج نظام التقاط وبلاغات الأعطال
+// المكون الرئيسي App.js مع دمج نظام التقاط وبلاغات الأعطال
 function App() {
   var utils = window.APP_UTILS;
   var cfg = window.APP_CONFIG;
@@ -851,6 +851,15 @@ function App() {
           }
 
           if (isAdminAccount || uData.status === "approved") {
+            // مزامنة التقدم الدراسي الخفيفة من نفس قراءة المستخدم الحالية (صفر قراءات إضافية على فايربيس)
+            try {
+              if (window.CloudSyncService && typeof window.CloudSyncService.mergeCloudStudyProgress === "function") {
+                if (!(doc.metadata && doc.metadata.fromCache)) {
+                  window.CloudSyncService.mergeCloudStudyProgress(currentUser.id, uData.studyProgressJson || "");
+                }
+              }
+            } catch (progErr) {}
+
             setCurrentUser(function(prev) {
               if (!prev) return prev;
               var syncFields = [
@@ -869,6 +878,7 @@ function App() {
               });
               if (!hasChanges) return prev;
               var merged = Object.assign({}, prev, uData);
+              delete merged.studyProgressJson;
               if (isAdminAccount) {
                 merged.role = "admin";
                 merged.status = "approved";

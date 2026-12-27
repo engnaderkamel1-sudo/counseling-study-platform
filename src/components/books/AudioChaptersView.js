@@ -735,6 +735,25 @@ window.AudioChaptersView = function(props) {
           localStorage.setItem("counsel_audio_pos_" + activeBook.id + "_" + playingChapterId, audio.currentTime.toString());
           localStorage.setItem("counsel_audio_last_chap_" + activeBook.id, playingChapterId);
           saveLastAudioRecord(audio.currentTime);
+          var cSync = window.CloudSyncService;
+          if (cSync && typeof cSync.recordStudyProgress === "function") {
+            var curCh = chaps.find(function(c) { return c.id === playingChapterId; });
+            cSync.recordStudyProgress("audioPos", activeBook.id + "_" + playingChapterId, audio.currentTime, { flushNow: true });
+            cSync.recordStudyProgress("lastChap", activeBook.id, playingChapterId);
+            if (curCh) {
+              cSync.recordStudyProgress("lastAudio", "track", {
+                type: "chapter",
+                bookId: activeBook.id,
+                bookTitle: activeBook.title || "مرجع دراسي",
+                bookCoverUrl: activeBook.coverUrl || "",
+                chapterId: playingChapterId,
+                chapterTitle: curCh.title || "فصل صوتي",
+                chapterAudioUrl: curCh.audioUrl || "",
+                position: audio.currentTime,
+                duration: (audio && audio.duration) || curCh.audioDuration || 0
+              });
+            }
+          }
         } catch (posErr) {}
       }
       if ("mediaSession" in navigator) {
@@ -751,6 +770,10 @@ window.AudioChaptersView = function(props) {
       if (activeBook && activeBook.id && playingChapterId) {
         try {
           localStorage.removeItem("counsel_audio_pos_" + activeBook.id + "_" + playingChapterId);
+          var cSyncEnd = window.CloudSyncService;
+          if (cSyncEnd && typeof cSyncEnd.recordStudyProgress === "function") {
+            cSyncEnd.recordStudyProgress("audioPos", activeBook.id + "_" + playingChapterId, 0, { flushNow: true });
+          }
         } catch (e) {}
       }
       if (isPlaylistMode) {

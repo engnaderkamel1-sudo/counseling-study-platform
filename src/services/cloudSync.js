@@ -2091,6 +2091,327 @@ window.CloudSyncService = {
     } catch (e) {}
 
     return nextBank;
+  },
+
+  // === مزامنة التقدم الدراسي الخفيفة بين الأجهزة (بدون مؤقت دوري، صفر استهلاك على Vercel، وصفر قراءات إضافية على Firebase) ===
+  // تُخزّن داخل حقل نصي واحد مضغوط studyProgressJson في مستند المستخدم الحالي الذي يقرؤه التطبيق بالفعل عند الفتح.
+  _progressState: {
+    userId: "",
+    data: null,
+    dirty: false,
+    timer: null,
+    lastJson: "",
+    listenersAttached: false,
+    localMetaKey: "counsel_progress_sync_meta_v1"
+  },
+
+  _loadLocalProgressMeta: function() {
+    var st = this._progressState;
+    if (st.data && typeof st.data === "object") return st.data;
+    var base = { completed: {}, audioPos: {}, lastChap: {}, bookPage: {}, lecPos: {}, lastAudio: null, updatedAt: 0 };
+    try {
+      var raw = localStorage.getItem(st.localMetaKey);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          base.completed = parsed.completed || {};
+          base.audioPos = parsed.audioPos || {};
+          base.lastChap = parsed.lastChap || {};
+          base.bookPage = parsed.bookPage || {};
+          base.lecPos = parsed.lecPos || {};
+          base.lastAudio = parsed.lastAudio || null;
+          base.updatedAt = Number(parsed.updatedAt || 0);
+        }
+      }
+    } catch (e) {}
+    st.data = base;
+    return base;
+  },
+
+  _saveLocalProgressMeta: function() {
+    var st = this._progressState;
+    if (!st.data) return;
+    try {
+      localStorage.setItem(st.localMetaKey, JSON.stringify(st.data));
+    } catch (e) {}
+  },
+
+  initProgressLifecycleListeners: function(userId) {
+    var st = this._progressState;
+    if (userId) st.userId = String(userId);
+    if (st.listenersAttached || typeof window === "undefined") return;
+    st.listenersAttached = true;
+    var self = this;
+    var onHide = function() {
+      if (document.visibilityState === "hidden") {
+        self.flushStudyProgress(true);
+      }
+    };
+    var onPageHide = function() {
+      self.flushStudyProgress(true);
+    };
+    try {
+      document.addEventListener("visibilitychange", onHide);
+      window.addEventListener("pagehide", onPageHide);
+    } catch (e) {}
+  },
+
+  // دمج بيانات السحابة مع التقدم المحلي بحيث يفوز الأحدث زمنياً لكل عنصر دون مسح أي تقدم
+  mergeCloudStudyProgress: function(userId, rawCloudJson) {
+    if (!userId) return false;
+    var st = this._progressState;
+    st.userId = String(userId);
+    this.initProgressLifecycleListeners(userId);
+
+    var rawStr = typeof rawCloudJson === "string" ? rawCloudJson.trim() : "";
+    if (rawStr && rawStr === st.lastJson) return false;
+
+    var local = this._loadLocalProgressMeta();
+    var cloud = null;
+    if (rawStr) {
+      try { cloud = JSON.parse(rawStr); } catch (e) { cloud = null; }
+    }
+
+    var changedLocal = false;
+    var localNewer = false;
+
+    var mergeMap = function(localMap, cloudMap) {
+      var keys = {};
+      Object.keys(localMap || {}).forEach(function(k) { keys[k] = true; });
+      Object.keys(cloudMap || {}).forEach(function(k) { keys[k] = true; });
+      Object.keys(keys).forEach(function(k) {
+        var lv = localMap[k];
+        var cv = cloudMap ? cloudMap[k] : undefined;
+        var lt = lv && typeof lv === "object" ? Number(lv.t || 0) : 0;
+        var ct = cv && typeof cv === "object" ? Number(cv.t || 0) : 0;
+        if (cv && (!lv || ct > lt)) {
+          localMap[k] = cv;
+          changedLocal = true;
+        } else if (lv && (!cv || lt > ct)) {
+          localNewer = true;
+        }
+      });
+    };
+
+    if (cloud && typeof cloud === "object") {
+      mergeMap(local.completed, cloud.completed || {});
+      mergeMap(local.audioPos, cloud.audioPos || {});
+      mergeMap(local.lastChap, cloud.lastChap || {});
+      mergeMap(local.bookPage, cloud.bookPage || {});
+      mergeMap(local.lecPos, cloud.lecPos || {});
+
+      var la = local.lastAudio;
+      var ca = cloud.lastAudio;
+      var lat = la && typeof la === "object" ? Number(la.t || 0) : 0;
+      var cat = ca && typeof ca === "object" ? Number(ca.t || 0) : 0;
+      if (ca && (!la || cat > lat)) {
+        local.lastAudio = ca;
+        changedLocal = true;
+      } else if (la && (!ca || lat > cat)) {
+        localNewer = true;
+      }
+
+      if (rawStr) st.lastJson = rawStr;
+    }
+
+    // في أول مزامنة: إذا كان لدى المستخدم بيانات محلية قديمة (قبل تفعيل المزامنة) نقرأها مرة واحدة فقط
+    var utils = window.APP_UTILS || {};
+    if (changedLocal) {
+      this._applyMergedProgressToLocalStorage(local);
+      this._saveLocalProgressMeta();
+      try {
+        window.dispatchEvent(new Event("counsel_progress_synced"));
+      } catch (e) {}
+    } else if (!cloud) {
+      // استيراد خفيف للمحاضرات المكتملة المحلية الموجودة مسبقاً لرفعها أول مرة فقط
+      try {
+        var existingComp = utils.getLocal ? utils.getLocal("counsel_completed_lectures", []) : JSON.parse(localStorage.getItem("counsel_completed_lectures") || "[]");
+        if (Array.isArray(existingComp) && existingComp.length > 0 && Object.keys(local.completed).length === 0) {
+          var nowT = Math.floor(Date.now() / 1000);
+          existingComp.forEach(function(id) {
+            if (id) local.completed[id] = { v: 1, t: nowT };
+          });
+          local.updatedAt = nowT;
+          this._saveLocalProgressMeta();
+          st.dirty = true;
+          localNewer = true;
+        }
+      } catch (e) {}
+    }
+
+    // إذا كان الجهاز المحلي يحمل عناصر أحدث فعلياً، نرفعها مرة واحدة فقط بدقة
+    if (localNewer && !st.dirty) {
+      st.dirty = true;
+    }
+    if (localNewer && st.dirty && !st.timer) {
+      var self = this;
+      st.timer = setTimeout(function() {
+        st.timer = null;
+        self.flushStudyProgress(false);
+      }, 2500);
+    }
+    return changedLocal;
+  },
+
+  _applyMergedProgressToLocalStorage: function(data) {
+    if (!data) return;
+    var utils = window.APP_UTILS || {};
+    try {
+      // 1. المحاضرات المكتملة
+      if (data.completed && Object.keys(data.completed).length > 0) {
+        var compList = [];
+        Object.keys(data.completed).forEach(function(id) {
+          if (data.completed[id] && data.completed[id].v === 1) compList.push(id);
+        });
+        if (utils.setLocal) utils.setLocal("counsel_completed_lectures", compList);
+        else localStorage.setItem("counsel_completed_lectures", JSON.stringify(compList));
+      }
+      // 2. مواضع الصوت (كتب وفصول)
+      Object.keys(data.audioPos || {}).forEach(function(key) {
+        var item = data.audioPos[key];
+        if (!item) return;
+        var pos = Number(item.v || 0);
+        if (pos > 0) localStorage.setItem("counsel_audio_pos_" + key, String(pos));
+        else localStorage.removeItem("counsel_audio_pos_" + key);
+      });
+      // 3. آخر فصل صوتي لكل كتاب
+      Object.keys(data.lastChap || {}).forEach(function(bookId) {
+        var item = data.lastChap[bookId];
+        if (item && item.v) localStorage.setItem("counsel_audio_last_chap_" + bookId, String(item.v));
+      });
+      // 4. آخر صفحة PDF لكل كتاب
+      Object.keys(data.bookPage || {}).forEach(function(bookId) {
+        var item = data.bookPage[bookId];
+        var pg = Number(item && item.v || 0);
+        if (pg >= 1) {
+          if (utils.setLocal) utils.setLocal("counsel_book_page_" + bookId, pg);
+          else localStorage.setItem("counsel_book_page_" + bookId, String(pg));
+        }
+      });
+      // 5. آخر مسار صوتي قيد التشغيل
+      if (data.lastAudio && data.lastAudio.v && typeof data.lastAudio.v === "object") {
+        localStorage.setItem("counsel_last_audio_track", JSON.stringify(data.lastAudio.v));
+        try { window.dispatchEvent(new Event("counsel_audio_state_change")); } catch (e) {}
+      }
+    } catch (e) {}
+  },
+
+  // تسجيل أي تحديث تقدم محلياً مع حفظ سحابي ذكي عند الطلب/الإيقاف/التوقف (بدون مؤقت دوري)
+  recordStudyProgress: function(kind, key, value, options) {
+    var st = this._progressState;
+    var activeUser = st.userId;
+    if (!activeUser) {
+      try {
+        var u = window.APP_UTILS && window.APP_UTILS.getLocal ? window.APP_UTILS.getLocal("counsel_current_user", null) : null;
+        if (u && u.id) {
+          activeUser = String(u.id);
+          st.userId = activeUser;
+        }
+      } catch (e) {}
+    }
+    if (!activeUser || !kind || !key) return;
+    this.initProgressLifecycleListeners(activeUser);
+
+    var opts = options || {};
+    var data = this._loadLocalProgressMeta();
+    var nowT = Math.floor(Date.now() / 1000);
+
+    if (kind === "completed") {
+      data.completed[key] = { v: value ? 1 : 0, t: nowT };
+    } else if (kind === "audioPos") {
+      data.audioPos[key] = { v: Math.max(0, Math.floor(Number(value) || 0)), t: nowT };
+    } else if (kind === "lastChap") {
+      data.lastChap[key] = { v: String(value || ""), t: nowT };
+    } else if (kind === "bookPage") {
+      data.bookPage[key] = { v: Math.max(1, Math.floor(Number(value) || 1)), t: nowT };
+    } else if (kind === "lecPos") {
+      data.lecPos[key] = { v: Math.max(0, Math.floor(Number(value) || 0)), t: nowT };
+    } else if (kind === "lastAudio") {
+      if (value && typeof value === "object") {
+        // نسخة خفيفة جداً بدون أي نصوص ضخمة
+        data.lastAudio = {
+          v: {
+            type: value.type || "book",
+            bookId: value.bookId || "",
+            bookTitle: value.bookTitle || "",
+            bookCoverUrl: value.bookCoverUrl || "",
+            chapterId: value.chapterId || "",
+            chapterTitle: value.chapterTitle || "",
+            chapterAudioUrl: value.chapterAudioUrl || "",
+            position: Math.max(0, Math.floor(Number(value.position) || 0)),
+            duration: Math.max(0, Math.floor(Number(value.duration) || 0)),
+            updatedAt: Date.now()
+          },
+          t: nowT
+        };
+      }
+    } else {
+      return;
+    }
+
+    data.updatedAt = nowT;
+    this._saveLocalProgressMeta();
+    st.dirty = true;
+
+    // الجدولة الذكية: فقط عند flushNow أو debounceMs (ولا توجد أي مؤقتات دورية أثناء التشغيل)
+    if (opts.flushNow || opts.debounceMs) {
+      var waitMs = opts.flushNow ? 1500 : Number(opts.debounceMs || 4000);
+      if (st.timer) clearTimeout(st.timer);
+      var self = this;
+      st.timer = setTimeout(function() {
+        st.timer = null;
+        self.flushStudyProgress(false);
+      }, waitMs);
+    }
+  },
+
+  // كتابة واحدة مضغوطة إلى users/{userId} عبر REST فقط إذا كان هناك تغيير فعلي
+  flushStudyProgress: function(useKeepalive) {
+    var st = this._progressState;
+    if (st.timer) {
+      clearTimeout(st.timer);
+      st.timer = null;
+    }
+    if (!st.dirty || !st.userId || !st.data) return Promise.resolve(false);
+
+    var jsonStr = "";
+    try { jsonStr = JSON.stringify(st.data); } catch (e) { return Promise.resolve(false); }
+    if (!jsonStr || jsonStr === st.lastJson) {
+      st.dirty = false;
+      return Promise.resolve(false);
+    }
+    // حماية حجم الحقل: ألا يتجاوز 60 كيلوبايت في أقصى الحالات
+    if (jsonStr.length > 60000) return Promise.resolve(false);
+
+    st.dirty = false;
+    var prevLast = st.lastJson;
+    st.lastJson = jsonStr;
+
+    var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
+    var patchUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/users/" +
+      encodeURIComponent(st.userId) + "?updateMask.fieldPaths=studyProgressJson" + (apiKey ? ("&key=" + apiKey) : "");
+
+    return fetch(patchUrl, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: {
+          studyProgressJson: { stringValue: jsonStr }
+        }
+      }),
+      keepalive: Boolean(useKeepalive)
+    }).then(function(res) {
+      if (!res || !res.ok) {
+        st.dirty = true;
+        st.lastJson = prevLast;
+        return false;
+      }
+      return true;
+    }).catch(function() {
+      st.dirty = true;
+      st.lastJson = prevLast;
+      return false;
+    });
   }
 };
 
