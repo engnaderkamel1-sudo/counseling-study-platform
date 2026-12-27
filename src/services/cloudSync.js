@@ -72,6 +72,35 @@ window.CloudSyncService = {
     });
   },
 
+  // حفظ رسالة "ما الجديد" داخل نفس مستند sync_meta الحالي (صفر قراءات إضافية على فايربيس وصفر استهلاك على فيرسيل)
+  saveReleaseNote: function(noteObj) {
+    if (!noteObj || typeof noteObj !== "object") return Promise.reject(new Error("بيانات الرسالة غير صالحة."));
+    var jsonStr = JSON.stringify(noteObj);
+    if (jsonStr.length > 6000) return Promise.reject(new Error("نص الرسالة طويل جداً."));
+    var apiKey = (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey) || "";
+    var patchUrl = "https://firestore.googleapis.com/v1/projects/counseling-study-app/databases/(default)/documents/settings/sync_meta?updateMask.fieldPaths=releaseNoteJson" +
+      (apiKey ? ("&key=" + apiKey) : "");
+    return fetch(patchUrl, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: {
+          releaseNoteJson: { stringValue: jsonStr }
+        }
+      })
+    }).then(function(res) {
+      if (!res || !res.ok) throw new Error("تعذر حفظ الرسالة في السحابة.");
+      return noteObj;
+    }).catch(function(err) {
+      if (window.db) {
+        return window.db.collection("settings").doc("sync_meta").set({
+          releaseNoteJson: jsonStr
+        }, { merge: true }).then(function() { return noteObj; });
+      }
+      throw err;
+    });
+  },
+
   // مراقب مشترك وحيد لمستند الإصدار يخدم المحاضرات والكتب وتحديثات التطبيق معاً بأقل استهلاك ممكن
   watchSyncMeta: function(callback) {
     var self = this;

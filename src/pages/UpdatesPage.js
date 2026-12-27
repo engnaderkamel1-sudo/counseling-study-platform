@@ -194,6 +194,18 @@ window.UpdatesPage = function(props) {
         React.createElement(
           "div",
           { className: "flex items-center gap-2 flex-wrap" },
+          isAdmin && React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() {
+                window.dispatchEvent(new Event("counsel_open_release_note_editor"));
+              },
+              className: "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all active:scale-95"
+            },
+            React.createElement("span", null, "✏️"),
+            React.createElement("span", null, "تعديل رسالة ما الجديد")
+          ),
           React.createElement(
             "button",
             {

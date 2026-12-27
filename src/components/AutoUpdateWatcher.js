@@ -8,12 +8,11 @@
   // قائمة ملخصات التحديثات المكتوبة خصيصاً للدارسين بلغة بسيطة (لا تعرض رسائل الحفظ التقنية مطلقاً)
   window.APP_RELEASE_NOTES = [
     {
-      id: "2026-12-27-qb-sync",
+      id: "2026-12-27-qb-sync-v2",
       date: "27 ديسمبر 2026",
       title: "ما الجديد في تطبيق رفيق المشورة",
       items: [
         "إضافة بنك الأسئلة المجمع مع إمكانية الطباعة أو الحفظ بصيغة PDF (ملف أسئلة محلولة بإجاباتها، أو اختبار للتدريب الذاتي بدون إجابات مع نموذج في النهاية).",
-        "إضافة هوية تطبيق رفيق المشورة ورمز مربّع لفتح رابط التطبيق داخل النسخ المطبوعة.",
         "تحسين أسئلة الكويزات في كل محاضرة لتصبح الاختيارات منطقية ومتوازنة وموزعة بالتساوي.",
         "تفعيل حفظ ومزامنة تقدمك تلقائياً بين الموبايل والكمبيوتر (المحاضرات المكتملة، وموضع استئناف الصوت، وآخر صفحة قراءة).",
         "إتاحة محاضرة «المشاعر والأفكار» كاملة مع الفيديو والتفريغ والملخص والمخططات والكويز."
@@ -36,6 +35,23 @@
     var KEY_AUTO_GUARD = "app_auto_reload_guard_at";
     var KEY_SEEN_RELEASE = "counsel_last_seen_release_id";
 
+    var isAdminUser = function() {
+      try {
+        var raw = localStorage.getItem("counsel_current_user");
+        var u = raw ? JSON.parse(raw) : null;
+        return !!(u && u.role === "admin");
+      } catch (e) { return false; }
+    };
+
+    // حالة محرر رسالة ما الجديد للمشرف فقط
+    var [isEditingNote, setIsEditingNote] = React.useState(false);
+    var [editTitle, setEditTitle] = React.useState("");
+    var [editDate, setEditDate] = React.useState("");
+    var [editItemsText, setEditItemsText] = React.useState("");
+    var [editRepublish, setEditRepublish] = React.useState(false);
+    var [editSaving, setEditSaving] = React.useState(false);
+    var [editMsg, setEditMsg] = React.useState("");
+
     // كشف التحديثات التي لم يشاهدها المستخدم بعد (بصفر استهلاك على فيرسيل وفايربيس)
     var [unseenReleases, setUnseenReleases] = React.useState(function() {
       try {
@@ -55,16 +71,63 @@
       }
     });
 
+    var openNoteEditor = function(sourceNote) {
+      var fallback = (window.__LATEST_RELEASE_NOTE) ||
+        (Array.isArray(unseenReleases) && unseenReleases[0]) ||
+        (Array.isArray(window.APP_RELEASE_NOTES) && window.APP_RELEASE_NOTES[0]) ||
+        { title: "ما الجديد في تطبيق رفيق المشورة", date: "", items: [] };
+      var target = sourceNote || fallback;
+      setEditTitle(target.title || "ما الجديد في تطبيق رفيق المشورة");
+      setEditDate(target.date || new Date().toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" }));
+      setEditItemsText((Array.isArray(target.items) ? target.items : []).join("\n"));
+      setEditRepublish(false);
+      setEditMsg("");
+      setIsEditingNote(true);
+    };
+
+    var handleSaveReleaseNote = function() {
+      if (!window.CloudSyncService || typeof window.CloudSyncService.saveReleaseNote !== "function") {
+        setEditMsg("خدمة الحفظ غير متاحة حالياً.");
+        return;
+      }
+      var lines = String(editItemsText || "").split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+      if (lines.length === 0) {
+        setEditMsg("يرجى كتابة بند واحد على الأقل.");
+        return;
+      }
+      var currentNote = window.__LATEST_RELEASE_NOTE || (Array.isArray(window.APP_RELEASE_NOTES) && window.APP_RELEASE_NOTES[0]) || {};
+      var nextId = editRepublish ? ("note-" + Date.now()) : (currentNote.id || ("note-" + Date.now()));
+      var nextNote = {
+        id: nextId,
+        date: (editDate || "").trim(),
+        title: (editTitle || "ما الجديد في تطبيق رفيق المشورة").trim(),
+        items: lines,
+        enabled: true
+      };
+      setEditSaving(true);
+      setEditMsg("");
+      window.CloudSyncService.saveReleaseNote(nextNote).then(function() {
+        window.__LATEST_RELEASE_NOTE = nextNote;
+        setUnseenReleases([nextNote]);
+        setIsEditingNote(false);
+        setEditSaving(false);
+      }).catch(function(err) {
+        setEditMsg((err && err.message) ? err.message : "تعذر حفظ الرسالة.");
+        setEditSaving(false);
+      });
+    };
+
     var dismissWhatsNew = function() {
       try {
-        var list = Array.isArray(window.APP_RELEASE_NOTES) ? window.APP_RELEASE_NOTES : [];
-        if (list.length > 0 && list[0].id) {
-          localStorage.setItem(KEY_SEEN_RELEASE, list[0].id);
+        var active = (Array.isArray(unseenReleases) && unseenReleases[0]) || window.__LATEST_RELEASE_NOTE || (Array.isArray(window.APP_RELEASE_NOTES) && window.APP_RELEASE_NOTES[0]);
+        if (active && active.id) {
+          localStorage.setItem(KEY_SEEN_RELEASE, active.id);
         }
       } catch (e) {}
       window.__pendingUpdatedToast = false;
       setShowUpdatedToast(false);
       setUnseenReleases([]);
+      setIsEditingNote(false);
     };
 
     // 1. تحديد بصمة النسخة الحالية عند التشغيل
@@ -275,6 +338,27 @@
       if (window.CloudSyncService && typeof window.CloudSyncService.watchSyncMeta === 'function') {
         unsubSyncMeta = window.CloudSyncService.watchSyncMeta(function(meta) {
           if (!meta || meta.fallback) return;
+
+          // قراءة رسالة "ما الجديد" المعدّلة من المشرف من نفس مستند sync_meta (صفر قراءات إضافية على فايربيس وصفر استهلاك على فيرسيل)
+          if (meta.releaseNoteJson && typeof meta.releaseNoteJson === "string") {
+            try {
+              var remoteNote = JSON.parse(meta.releaseNoteJson);
+              if (remoteNote && typeof remoteNote === "object" && Array.isArray(remoteNote.items) && remoteNote.id) {
+                window.__LATEST_RELEASE_NOTE = remoteNote;
+                if (remoteNote.enabled === false) {
+                  setUnseenReleases([]);
+                } else {
+                  var seenIdNow = localStorage.getItem(KEY_SEEN_RELEASE) || "";
+                  if (remoteNote.id !== seenIdNow) {
+                    setUnseenReleases([remoteNote]);
+                  } else {
+                    setUnseenReleases([]);
+                  }
+                }
+              }
+            } catch (rnErr) {}
+          }
+
           var currentVer = (window.APP_CONFIG && window.APP_CONFIG.version) ? String(window.APP_CONFIG.version) : "";
           var currentBuild = (window.APP_CONFIG && window.APP_CONFIG.buildTime) ? String(window.APP_CONFIG.buildTime) : "";
           var localTs = parseVersionTs(currentVer, currentBuild);
@@ -296,6 +380,11 @@
         });
       }
 
+      var onOpenEditor = function() {
+        if (isAdminUser()) openNoteEditor(window.__LATEST_RELEASE_NOTE);
+      };
+      window.addEventListener("counsel_open_release_note_editor", onOpenEditor);
+
       // فحص وحيد خفيف عند فتح التطبيق فقط (بدون مؤقت دوري أو استهلاك في الخلفية)
       var t1 = setTimeout(function() {
         checkOnceOnOpen();
@@ -303,6 +392,7 @@
 
       return function() {
         clearTimeout(t1);
+        window.removeEventListener("counsel_open_release_note_editor", onOpenEditor);
         if (typeof unsubSyncMeta === 'function') unsubSyncMeta();
       };
     }, []);
@@ -432,7 +522,9 @@
     };
 
     var renderWhatsNewModal = function() {
-      if (showSplash || !Array.isArray(unseenReleases) || unseenReleases.length === 0) return null;
+      var showNormal = !showSplash && Array.isArray(unseenReleases) && unseenReleases.length > 0;
+      if (!isEditingNote && !showNormal) return null;
+      var canAdminEdit = isAdminUser();
       return h(
         "div",
         {
@@ -453,76 +545,169 @@
             h(
               "div",
               { className: "flex items-center gap-2.5" },
-              h("span", { className: "text-xl" }, "✨"),
+              h("span", { className: "text-xl" }, isEditingNote ? "✏️" : "✨"),
               h(
                 "div",
                 null,
-                h("h3", { className: "text-sm sm:text-base font-black leading-tight" }, "تم تحديث تطبيق رفيق المشورة"),
-                h("p", { className: "text-[11px] text-emerald-100 mt-0.5" }, unseenReleases[0].date || "أحدث المميزات والتحسينات")
+                h("h3", { className: "text-sm sm:text-base font-black leading-tight" }, isEditingNote ? "تعديل رسالة ما الجديد" : ((unseenReleases[0] && unseenReleases[0].title) || "تم تحديث تطبيق رفيق المشورة")),
+                h("p", { className: "text-[11px] text-emerald-100 mt-0.5" }, isEditingNote ? "تظهر للدارسين فور الحفظ بدون إعادة بناء التطبيق" : ((unseenReleases[0] && unseenReleases[0].date) || "أحدث المميزات والتحسينات"))
               )
             ),
             h(
-              "button",
-              {
-                type: "button",
-                onClick: dismissWhatsNew,
-                className: "w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold text-sm transition-colors",
-                title: "إغلاق"
-              },
-              "✕"
+              "div",
+              { className: "flex items-center gap-1.5" },
+              canAdminEdit && !isEditingNote && h(
+                "button",
+                {
+                  type: "button",
+                  onClick: function() { openNoteEditor(unseenReleases[0]); },
+                  className: "px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold transition-colors",
+                  title: "تعديل الرسالة"
+                },
+                "✏️ تعديل"
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  onClick: function() {
+                    if (isEditingNote && !showNormal) { setIsEditingNote(false); }
+                    else if (isEditingNote) { setIsEditingNote(false); }
+                    else { dismissWhatsNew(); }
+                  },
+                  className: "w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold text-sm transition-colors",
+                  title: "إغلاق"
+                },
+                "✕"
+              )
             )
           ),
-          // قائمة البنود المبسطة للدارسين
+          // محتوى المحرر للمشرف أو قائمة البنود للدارسين
+          isEditingNote
+            ? h(
+              "div",
+              { className: "p-5 space-y-3 overflow-y-auto flex-1 text-xs sm:text-sm" },
+              h(
+                "div",
+                { className: "space-y-1" },
+                h("label", { className: "block font-bold text-slate-700 dark:text-slate-200 text-xs" }, "عنوان الرسالة"),
+                h("input", {
+                  type: "text",
+                  value: editTitle,
+                  onChange: function(e) { setEditTitle(e.target.value); },
+                  className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                })
+              ),
+              h(
+                "div",
+                { className: "space-y-1" },
+                h("label", { className: "block font-bold text-slate-700 dark:text-slate-200 text-xs" }, "التاريخ الظاهر"),
+                h("input", {
+                  type: "text",
+                  value: editDate,
+                  onChange: function(e) { setEditDate(e.target.value); },
+                  className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                })
+              ),
+              h(
+                "div",
+                { className: "space-y-1" },
+                h("label", { className: "block font-bold text-slate-700 dark:text-slate-200 text-xs" }, "البنود (بند واحد في كل سطر)"),
+                h("textarea", {
+                  rows: 6,
+                  value: editItemsText,
+                  onChange: function(e) { setEditItemsText(e.target.value); },
+                  placeholder: "اكتب كل تعديل في سطر منفصل...",
+                  className: "w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:border-emerald-500 leading-relaxed"
+                })
+              ),
+              h(
+                "label",
+                { className: "flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer pt-1" },
+                h("input", {
+                  type: "checkbox",
+                  checked: editRepublish,
+                  onChange: function(e) { setEditRepublish(e.target.checked); },
+                  className: "accent-emerald-600"
+                }),
+                "إظهار الرسالة مجدداً لجميع الدارسين (حتى من أغلقها سابقاً)"
+              ),
+              editMsg && h("p", { className: "text-xs font-bold text-rose-600 dark:text-rose-400" }, editMsg)
+            )
+            : h(
+              "div",
+              { className: "p-5 space-y-4 overflow-y-auto flex-1" },
+              unseenReleases.map(function(rel, rIdx) {
+                return h(
+                  "div",
+                  { key: rel.id || rIdx, className: "space-y-2.5" },
+                  unseenReleases.length > 1 && h(
+                    "div",
+                    { className: "text-[11px] font-black text-emerald-700 dark:text-emerald-400" },
+                    (rel.title || "تحديث") + (rel.date ? (" — " + rel.date) : "")
+                  ),
+                  h(
+                    "ol",
+                    { className: "space-y-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 font-semibold leading-relaxed" },
+                    (rel.items || []).map(function(txt, i) {
+                      return h(
+                        "li",
+                        { key: i, className: "flex items-start gap-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3" },
+                        h(
+                          "span",
+                          { className: "w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5" },
+                          String(i + 1)
+                        ),
+                        h("span", { className: "flex-1" }, txt)
+                      );
+                    })
+                  )
+                );
+              })
+            ),
+          // أزرار أسفل النافذة
           h(
             "div",
-            { className: "p-5 space-y-4 overflow-y-auto flex-1" },
-            unseenReleases.map(function(rel, rIdx) {
-              return h(
-                "div",
-                { key: rel.id || rIdx, className: "space-y-2.5" },
-                unseenReleases.length > 1 && h(
-                  "div",
-                  { className: "text-[11px] font-black text-emerald-700 dark:text-emerald-400" },
-                  (rel.title || "تحديث") + (rel.date ? (" — " + rel.date) : "")
+            { className: "px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0" },
+            isEditingNote
+              ? h(
+                React.Fragment,
+                null,
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: function() { setIsEditingNote(false); },
+                    className: "px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
+                  },
+                  "إلغاء"
                 ),
                 h(
-                  "ol",
-                  { className: "space-y-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100 font-semibold leading-relaxed" },
-                  (rel.items || []).map(function(txt, i) {
-                    return h(
-                      "li",
-                      { key: i, className: "flex items-start gap-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3" },
-                      h(
-                        "span",
-                        { className: "w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5" },
-                        String(i + 1)
-                      ),
-                      h("span", { className: "flex-1" }, txt)
-                    );
-                  })
+                  "button",
+                  {
+                    type: "button",
+                    disabled: editSaving,
+                    onClick: handleSaveReleaseNote,
+                    className: "px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs sm:text-sm font-black shadow-md shadow-emerald-600/20 transition-all"
+                  },
+                  editSaving ? "جاري الحفظ..." : "حفظ ونشر"
                 )
-              );
-            })
-          ),
-          // زر الإغلاق
-          h(
-            "div",
-            { className: "px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex justify-end shrink-0" },
-            h(
-              "button",
-              {
-                type: "button",
-                onClick: dismissWhatsNew,
-                className: "w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-black shadow-md shadow-emerald-600/20 transition-all"
-              },
-              "حسناً، فهمت"
-            )
+              )
+              : h(
+                "button",
+                {
+                  type: "button",
+                  onClick: dismissWhatsNew,
+                  className: "w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-black shadow-md shadow-emerald-600/20 transition-all"
+                },
+                "حسناً، فهمت"
+              )
           )
         )
       );
     };
 
-    var hasWhatsNew = !showSplash && Array.isArray(unseenReleases) && unseenReleases.length > 0;
+    var hasWhatsNew = isEditingNote || (!showSplash && Array.isArray(unseenReleases) && unseenReleases.length > 0);
     return h(
       React.Fragment,
       null,
