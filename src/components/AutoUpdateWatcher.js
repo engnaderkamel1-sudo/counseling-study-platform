@@ -383,7 +383,15 @@
       var onOpenEditor = function() {
         if (isAdminUser()) openNoteEditor(window.__LATEST_RELEASE_NOTE);
       };
+      var onOpenWhatsNew = function() {
+        var note = window.__LATEST_RELEASE_NOTE || (Array.isArray(window.APP_RELEASE_NOTES) && window.APP_RELEASE_NOTES[0]);
+        if (note) {
+          setIsEditingNote(false);
+          setUnseenReleases([note]);
+        }
+      };
       window.addEventListener("counsel_open_release_note_editor", onOpenEditor);
+      window.addEventListener("counsel_open_whats_new", onOpenWhatsNew);
 
       // فحص وحيد خفيف عند فتح التطبيق فقط (بدون مؤقت دوري أو استهلاك في الخلفية)
       var t1 = setTimeout(function() {
@@ -393,6 +401,7 @@
       return function() {
         clearTimeout(t1);
         window.removeEventListener("counsel_open_release_note_editor", onOpenEditor);
+        window.removeEventListener("counsel_open_whats_new", onOpenWhatsNew);
         if (typeof unsubSyncMeta === 'function') unsubSyncMeta();
       };
     }, []);

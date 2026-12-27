@@ -147,6 +147,20 @@ window.Sidebar = function(props) {
             ),
             React.createElement("span", { className: "text-[11px] opacity-75" }, props.hasNotificationPermission ? "✓" : "👈")
           ),
+          // زر إعادة فتح رسالة ما الجديد في أي وقت
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() {
+                window.dispatchEvent(new Event("counsel_open_whats_new"));
+                if (onClose) onClose();
+              },
+              className: "w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95"
+            },
+            React.createElement("span", { className: "text-sm" }, "✨"),
+            React.createElement("span", null, "ما الجديد في التطبيق")
+          ),
           // زر اقترح ميزة جديدة
           React.createElement(
             "button",
