@@ -694,6 +694,7 @@ window.UsersManagementPage = function(props) {
 
   var pendingUsers = users.filter(function(u) { return getEffectiveStatus(u) === "pending"; });
   var approvedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "approved" && u.role !== "admin"; });
+  var adminUsers = users.filter(function(u) { return u.role === "admin"; });
   var suspendedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "suspended"; });
   var rejectedUsers = users.filter(function(u) { return getEffectiveStatus(u) === "rejected"; });
 
@@ -1509,6 +1510,108 @@ window.UsersManagementPage = function(props) {
             ),
             React.createElement("p", { className: "text-[11px] text-slate-400" }, "لكل دارس نشط بالمنصة")
           )
+        ),
+
+        // بطاقة متابعة استخدام المشرف (منفصلة عن متوسطات الدارسين ولوحة الشرف)
+        adminUsers.length > 0 && React.createElement(
+          "div",
+          { className: "bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-purple-200 dark:border-purple-900/60 shadow-xs space-y-3" },
+          React.createElement(
+            "div",
+            { className: "flex items-center justify-between flex-wrap gap-2" },
+            React.createElement(
+              "div",
+              { className: "flex items-center gap-2" },
+              React.createElement("span", { className: "text-xl" }, "🛡️"),
+              React.createElement(
+                "div",
+                null,
+                React.createElement("h3", { className: "text-sm font-black text-slate-900 dark:text-white" }, "معدل استخدامك كمشرف"),
+                React.createElement("p", { className: "text-[11px] text-slate-500 dark:text-slate-400" }, "بياناتك محفوظة وتُحدَّث تلقائياً دون التأثير على متوسطات الدارسين أو لوحة الشرف")
+              )
+            ),
+            React.createElement(
+              "button",
+              {
+                type: "button",
+                onClick: function() { setMainTab("tracking"); setLogFilterType("admin_only"); },
+                className: "px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 text-xs font-bold transition-colors cursor-pointer"
+              },
+              "عرض سجل دخولي"
+            )
+          ),
+          adminUsers.map(function(adm) {
+            var admLastDate = parseTs
+              ? (parseTs(adm.lastActiveAt) || parseTs(adm.lastActiveClient) || parseTs(adm.lastLoginAt))
+              : null;
+            var admIsOnline = !!(admLastDate && !isNaN(admLastDate.getTime()) && (Date.now() - admLastDate.getTime() <= 7 * 60 * 1000));
+            var admLastText = "—";
+            if (admLastDate && !isNaN(admLastDate.getTime())) {
+              try {
+                admLastText = admLastDate.toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+              } catch (eDt) {
+                admLastText = admLastDate.toLocaleDateString("ar-EG");
+              }
+            }
+            var admMembership = getMembership ? getMembership(adm) : {};
+            return React.createElement(
+              "div",
+              { key: adm.id, className: "space-y-2.5 pt-2 border-t border-purple-100 dark:border-purple-900/40" },
+              React.createElement(
+                "div",
+                { className: "flex items-center justify-between flex-wrap gap-2 text-xs" },
+                React.createElement(
+                  "div",
+                  { className: "flex items-center gap-2 min-w-0" },
+                  React.createElement("span", { className: "font-black text-slate-900 dark:text-white truncate" }, adm.fullName || "مشرف المنصة"),
+                  React.createElement("span", { className: "text-[10px] bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 px-2 py-0.5 rounded-full font-bold" }, "مشرف"),
+                  admIsOnline && React.createElement(
+                    "span",
+                    { className: "inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/50" },
+                    React.createElement("span", { className: "w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" }),
+                    "متصل الآن"
+                  )
+                ),
+                React.createElement("span", { className: "text-[11px] text-slate-500 dark:text-slate-400" }, "آخر نشاط: " + admLastText)
+              ),
+              React.createElement(
+                "div",
+                { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs" },
+                React.createElement(
+                  "div",
+                  { className: "bg-indigo-50/60 dark:bg-indigo-950/20 p-2.5 rounded-xl border border-indigo-100 dark:border-indigo-950/40 space-y-0.5" },
+                  React.createElement("span", { className: "text-[10px] text-indigo-700 dark:text-indigo-400 font-bold block" }, "إجمالي الوقت"),
+                  React.createElement("span", { className: "text-sm font-black text-slate-900 dark:text-white" }, "⏱️ " + formatDuration(adm.totalMinutes))
+                ),
+                React.createElement(
+                  "div",
+                  { className: "bg-emerald-50/60 dark:bg-emerald-950/20 p-2.5 rounded-xl border border-emerald-100 dark:border-emerald-950/40 space-y-0.5" },
+                  React.createElement("span", { className: "text-[10px] text-emerald-700 dark:text-emerald-400 font-bold block" }, "مرات الدخول"),
+                  React.createElement("span", { className: "text-sm font-black text-slate-900 dark:text-white" }, "🔄 " + (adm.loginCount || (adm.lastLoginAt ? 1 : 0)) + " زيارة")
+                ),
+                React.createElement(
+                  "div",
+                  { className: "bg-amber-50/60 dark:bg-amber-950/20 p-2.5 rounded-xl border border-amber-100 dark:border-amber-950/40 space-y-0.5" },
+                  React.createElement("span", { className: "text-[10px] text-amber-700 dark:text-amber-400 font-bold block" }, "في التطبيق"),
+                  React.createElement("span", { className: "text-sm font-black text-slate-900 dark:text-white block truncate" }, "🗓️ " + (admMembership.tenureText || "—"))
+                ),
+                React.createElement(
+                  "div",
+                  { className: "bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 space-y-0.5" },
+                  React.createElement("span", { className: "text-[10px] text-slate-500 dark:text-slate-400 font-bold block" }, "مدة آخر جلسة"),
+                  React.createElement("span", { className: "text-sm font-bold text-slate-700 dark:text-slate-300" }, (adm.lastSessionMinutes ? (adm.lastSessionMinutes + " دقيقة") : "—"))
+                ),
+                React.createElement(
+                  "div",
+                  { className: "bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 space-y-0.5 col-span-2 sm:col-span-1" },
+                  React.createElement("span", { className: "text-[10px] text-slate-500 dark:text-slate-400 font-bold block" }, "الجهاز والموقع"),
+                  React.createElement("span", { className: "text-xs font-semibold text-slate-600 dark:text-slate-300 truncate block", title: adm.lastLoginCountry || "" },
+                    (adm.lastDevice ? (adm.lastDevice + " • ") : "") + (adm.lastLoginCountry || "—")
+                  )
+                )
+              )
+            );
+          })
         ),
 
         // لوحة الشرف (Top 3 Podium)
