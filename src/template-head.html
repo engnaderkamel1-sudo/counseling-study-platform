@@ -188,10 +188,12 @@
 
     /* تنسيق الطباعة الاحترافي لبنك الأسئلة المجمع PDF (بدون مكتبات خارجية أو استهلاك لباقة Vercel) */
     .qb-print-only { display: none; }
+    .qb-print-cover { display: none; }
+    .qb-print-footer { display: none; }
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm 11mm;
+        margin: 12mm 11mm 16mm 11mm;
       }
       body.printing-question-bank * {
         visibility: hidden !important;
@@ -227,7 +229,7 @@
         overflow: visible !important;
         max-height: none !important;
         height: auto !important;
-        padding: 0 !important;
+        padding: 0 0 12mm 0 !important;
         background: #ffffff !important;
       }
       body.printing-question-bank .qb-no-print {
@@ -235,6 +237,25 @@
       }
       body.printing-question-bank .qb-print-only {
         display: block !important;
+      }
+      body.printing-question-bank .qb-print-cover {
+        display: flex !important;
+      }
+      body.printing-question-bank .qb-print-footer {
+        display: flex !important;
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        padding: 2mm 2mm 0 2mm !important;
+        border-top: 1px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #64748b !important;
+        font-size: 8.5px !important;
+        font-weight: 700 !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        z-index: 9999 !important;
       }
       body.printing-question-bank .qb-question-card {
         break-inside: avoid !important;
