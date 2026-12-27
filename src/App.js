@@ -46,6 +46,30 @@ function App() {
   });
   var [isTopResumeDismissed, setIsTopResumeDismissed] = React.useState(false);
   var [isLastAudioDismissed, setIsLastAudioDismissed] = React.useState(false);
+  var [lastLectureRecord, setLastLectureRecord] = React.useState(function() {
+    try {
+      var raw = localStorage.getItem("counsel_last_lecture_progress");
+      var parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && parsed.lectureId) ? parsed : null;
+    } catch (e) { return null; }
+  });
+  var [isLectureResumeDismissed, setIsLectureResumeDismissed] = React.useState(false);
+
+  var handleGlobalResumeLecture = function() {
+    var rec = lastLectureRecord;
+    if (!rec) {
+      try {
+        var r2 = localStorage.getItem("counsel_last_lecture_progress");
+        rec = r2 ? JSON.parse(r2) : null;
+      } catch (e) { rec = null; }
+    }
+    if (!rec || !rec.lectureId) return;
+    window.__PENDING_RESUME_LECTURE = rec;
+    setActiveTab("lectures");
+    setTimeout(function() {
+      try { window.dispatchEvent(new Event("counsel_resume_lecture")); } catch (e) {}
+    }, 60);
+  };
 
   var handleGlobalResumeAudio = function() {
     var record = lastAudioRecord || (utils && utils.resolveLastAudioRecord ? utils.resolveLastAudioRecord() : null);
@@ -133,8 +157,22 @@ function App() {
       } catch (e) {}
     };
     window.addEventListener("counsel_audio_state_change", updateAudioState);
+    var updateLectureResume = function() {
+      try {
+        var raw = localStorage.getItem("counsel_last_lecture_progress");
+        var parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && parsed.lectureId) {
+          setLastLectureRecord(parsed);
+          setIsLectureResumeDismissed(false);
+        }
+      } catch (e) {}
+    };
+    window.addEventListener("counsel_lecture_progress_change", updateLectureResume);
+    window.addEventListener("counsel_progress_synced", updateLectureResume);
     return function() {
       window.removeEventListener("counsel_audio_state_change", updateAudioState);
+      window.removeEventListener("counsel_lecture_progress_change", updateLectureResume);
+      window.removeEventListener("counsel_progress_synced", updateLectureResume);
     };
   }, []);
 
@@ -1460,6 +1498,10 @@ function App() {
             lastAudioRecord: lastAudioRecord,
             isTopResumeDismissed: isTopResumeDismissed,
             onDismissTopResume: function() { setIsTopResumeDismissed(true); },
+            lastLectureRecord: lastLectureRecord,
+            isLectureResumeDismissed: isLectureResumeDismissed,
+            onResumeLecture: handleGlobalResumeLecture,
+            onDismissLectureResume: function() { setIsLectureResumeDismissed(true); },
             onResumeAudio: handleGlobalResumeAudio
           });
         })(),

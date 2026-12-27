@@ -23,6 +23,79 @@ window.LectureViewerModal = function(props) {
   var onSelectLecture = props.onSelectLecture;
 
   var [activeSubTab, setActiveSubTab] = React.useState("hub"); // 'hub', 'media', 'summary', 'transcript', 'quiz', 'handout', 'notes'
+  var modalScrollRef = React.useRef(null);
+  var activeSubTabRef = React.useRef("hub");
+  activeSubTabRef.current = activeSubTab;
+  var TAB_LABELS_AR = {
+    media: "الفيديو",
+    transcript: "التفريغ النصي",
+    summary: "الملخص",
+    quiz: "الكويز",
+    handout: "الملازم",
+    notes: "الملاحظات"
+  };
+
+  var getModalScrollPct = function() {
+    var el = modalScrollRef.current;
+    if (!el) return 0;
+    var maxScroll = el.scrollHeight - el.clientHeight;
+    if (maxScroll <= 20) return 0;
+    return Math.max(0, Math.min(100, Math.round((el.scrollTop / maxScroll) * 100)));
+  };
+
+  var saveLectureReadingProgress = function(tabId, pctOverride, flushNow) {
+    if (!activeLecture || !activeLecture.id) return;
+    var tId = tabId || activeSubTabRef.current;
+    if (!tId || tId === "hub") return;
+    var pctVal = (typeof pctOverride === "number") ? pctOverride : getModalScrollPct();
+    var rec = {
+      lectureId: String(activeLecture.id),
+      title: String(activeLecture.title || "محاضرة"),
+      tab: String(tId),
+      tabLabel: TAB_LABELS_AR[tId] || "الملخص",
+      pct: Math.max(0, Math.min(100, Math.round(pctVal))),
+      updatedAt: Date.now()
+    };
+    try {
+      localStorage.setItem("counsel_last_lecture_progress", JSON.stringify(rec));
+      window.dispatchEvent(new Event("counsel_lecture_progress_change"));
+    } catch (e) {}
+    if (cloud && typeof cloud.recordStudyProgress === "function") {
+      cloud.recordStudyProgress("lastLecture", "active", rec, { flushNow: Boolean(flushNow) });
+    }
+  };
+
+  var handleCloseWithProgress = function() {
+    try { saveLectureReadingProgress(activeSubTabRef.current, undefined, true); } catch (e) {}
+    if (onClose) onClose();
+  };
+
+  var skipNextTabSaveRef = React.useRef(false);
+
+  // حفظ آخر تبويب عند الانتقال بين ألسنة المحاضرة + عند إخفاء أو إغلاق الصفحة (صفر كتابات أثناء التمرير)
+  React.useEffect(function() {
+    if (!activeLecture || !activeLecture.id) return;
+    if (skipNextTabSaveRef.current) {
+      skipNextTabSaveRef.current = false;
+      return;
+    }
+    if (activeSubTab && activeSubTab !== "hub") {
+      saveLectureReadingProgress(activeSubTab, 0, false);
+    }
+  }, [activeLecture ? activeLecture.id : null, activeSubTab]);
+
+  React.useEffect(function() {
+    var onVis = function() {
+      if (document.visibilityState === "hidden") {
+        saveLectureReadingProgress(activeSubTabRef.current, undefined, true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return function() {
+      saveLectureReadingProgress(activeSubTabRef.current, undefined, true);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [activeLecture ? activeLecture.id : null]);
   var [isDisclaimerDismissed, setIsDisclaimerDismissed] = React.useState(false);
   var [mediaStartSeconds, setMediaStartSeconds] = React.useState(null);
   var [activeJumpTimestamp, setActiveJumpTimestamp] = React.useState("");
@@ -211,6 +284,26 @@ window.LectureViewerModal = function(props) {
     setIsDisclaimerDismissed(false);
     setMediaStartSeconds(null);
     setActiveJumpTimestamp("");
+    var pending = window.__PENDING_RESUME_LECTURE;
+    if (pending && activeLecture && pending.lectureId === activeLecture.id && pending.tab) {
+      window.__PENDING_RESUME_LECTURE = null;
+      skipNextTabSaveRef.current = true;
+      setActiveSubTab(pending.tab);
+      var targetPct = Number(pending.pct || 0);
+      if (targetPct > 0) {
+        var doScroll = function() {
+          var el = modalScrollRef.current;
+          if (!el) return;
+          var maxS = el.scrollHeight - el.clientHeight;
+          if (maxS > 20) {
+            el.scrollTo({ top: Math.round((targetPct / 100) * maxS), behavior: "smooth" });
+          }
+        };
+        setTimeout(doScroll, 250);
+        setTimeout(doScroll, 1200);
+      }
+      return;
+    }
     if (shouldAutoPlayNextRef.current) {
       setActiveSubTab("media");
       if (!ytId || ytFallbackMode) {
@@ -1206,11 +1299,12 @@ window.LectureViewerModal = function(props) {
     "div",
     {
       className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto",
-      onClick: function(e) { if (e.target === e.currentTarget && onClose) onClose(); }
+      onClick: function(e) { if (e.target === e.currentTarget) handleCloseWithProgress(); }
     },
     React.createElement(
       "div",
       {
+        ref: modalScrollRef,
         className: "bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3 sm:space-y-4 max-h-[95vh] sm:max-h-[92vh] overflow-y-auto my-auto"
       },
 

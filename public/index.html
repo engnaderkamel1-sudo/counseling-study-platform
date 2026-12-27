@@ -862,13 +862,13 @@
   <script>
 
 // Updates history
-window.APP_UPDATES_HISTORY = [{"hash":"ce94c85","date":"2026-12-27 16:21","message":"إضافة نافذة ما الجديد المبسّطة للدارسين عند كل تحديث"},{"hash":"ffd39ac","date":"2026-12-27 16:17","message":"مزامنة ذكية خفيفة لتقدم الدارس بين الأجهزة بدون مؤقت وبدون استهلاك إضافي على فيرسيل"},{"hash":"f655532","date":"2026-12-27 06:34","message":"إضافة هوية تطبيق رفيق المشورة ورمز QR متجهي خفيف وتذييل هادئ لملف بنك الأسئلة PDF"},{"hash":"e95eecd","date":"2026-12-26 18:31","message":"تشديد معايير توليد الكويز وموازنة الإجابات والمزامنة التلقائية لبنك الأسئلة على درايف"},{"hash":"7eebe31","date":"2026-12-26 15:28","message":"إضافة بنك الأسئلة المجمع وطباعة PDF عبر جوجل درايف بدون استهلاك لفيرسيل"},{"hash":"ee0aeb9","date":"2026-12-22 08:55","message":"feat: separate suspended and rejected user statuses with legacy auto-classification"},{"hash":"deedcd9","date":"2026-12-22 08:45","message":"feat: add manual update broadcast button and Firestore sync_meta publish helper"},{"hash":"2997261","date":"2026-12-22 08:32","message":"Add resend welcome message button to user cards and analytics list"},{"hash":"46036a8","date":"2026-12-22 08:25","message":"Add 2-step student activation guide modal and 3-step copyable WhatsApp guide image"},{"hash":"fd8f35e","date":"2026-12-21 14:52","message":"Split curriculum PDF into standalone per-lecture PDFs and remove AI summary/quiz buttons from lecture cards"},{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws & schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 & 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"},{"hash":"a64e374","date":"2026-12-05 14:40","message":"Use Firestore REST-first and local cache for login_logs in tracking tab"}];
+window.APP_UPDATES_HISTORY = [{"hash":"4c4ee00","date":"2026-12-27 16:26","message":"إزالة بند الهوية والرمز المربع وإتاحة تعديل رسالة ما الجديد للمشرف دون استهلاك إضافي"},{"hash":"ce94c85","date":"2026-12-27 16:21","message":"إضافة نافذة ما الجديد المبسّطة للدارسين عند كل تحديث"},{"hash":"ffd39ac","date":"2026-12-27 16:17","message":"مزامنة ذكية خفيفة لتقدم الدارس بين الأجهزة بدون مؤقت وبدون استهلاك إضافي على فيرسيل"},{"hash":"f655532","date":"2026-12-27 06:34","message":"إضافة هوية تطبيق رفيق المشورة ورمز QR متجهي خفيف وتذييل هادئ لملف بنك الأسئلة PDF"},{"hash":"e95eecd","date":"2026-12-26 18:31","message":"تشديد معايير توليد الكويز وموازنة الإجابات والمزامنة التلقائية لبنك الأسئلة على درايف"},{"hash":"7eebe31","date":"2026-12-26 15:28","message":"إضافة بنك الأسئلة المجمع وطباعة PDF عبر جوجل درايف بدون استهلاك لفيرسيل"},{"hash":"ee0aeb9","date":"2026-12-22 08:55","message":"feat: separate suspended and rejected user statuses with legacy auto-classification"},{"hash":"deedcd9","date":"2026-12-22 08:45","message":"feat: add manual update broadcast button and Firestore sync_meta publish helper"},{"hash":"2997261","date":"2026-12-22 08:32","message":"Add resend welcome message button to user cards and analytics list"},{"hash":"46036a8","date":"2026-12-22 08:25","message":"Add 2-step student activation guide modal and 3-step copyable WhatsApp guide image"},{"hash":"fd8f35e","date":"2026-12-21 14:52","message":"Split curriculum PDF into standalone per-lecture PDFs and remove AI summary/quiz buttons from lecture cards"},{"hash":"b59f799","date":"2026-12-21 12:18","message":"Start lecture viewer with icon hub, hide unavailable tabs, and keep top navigation bar"},{"hash":"b2397fb","date":"2026-12-21 09:34","message":"Fix duplicate lecture quiz list and add student single/all questions view toggle"},{"hash":"f10d452","date":"2026-12-20 08:37","message":"chore: exclude unused large assets in .vercelignore and preserve data/static caches on manual refresh"},{"hash":"4ff044b","date":"2026-12-19 19:04","message":"perf: remove hidden 5s update polling in App.js, optimize caching headers/SW, and throttle Firestore presence heartbeat"},{"hash":"1370ecd","date":"2026-12-19 17:01","message":"perf: switch update alerts to Firebase sync_meta, check version.json once on open, and remove Vercel Zoom crons"},{"hash":"a1c2a00","date":"2026-12-19 16:47","message":"perf: eliminate bandwidth drain by polling version.json, splitting lectures data cache, and bypassing server proxies"},{"hash":"c26665d","date":"2026-12-17 13:10","message":"Show all lectures in subject cards with explicit uploaded/unreleased badges instead of checkmark"},{"hash":"35287b8","date":"2026-12-17 13:06","message":"Exclude exam row from Subjects view so only the 5 Term 1 subjects appear"},{"hash":"4f06a87","date":"2026-12-17 13:05","message":"Unify lectures into 5 official Term 1 subjects, restore bylaws & schedule PDFs, and add dedicated Term Schedule tab"},{"hash":"cd0671c","date":"2026-12-17 12:55","message":"Unify schedule subjects to exact 12 active subjects by respecting cloud deletions"},{"hash":"46aafc5","date":"2026-12-17 12:48","message":"Add dual schedule/subjects view and continuous auto-play playlist for subject lectures"},{"hash":"00793f4","date":"2026-12-16 11:11","message":"Show prominent waiting duration badge on pending users in UsersManagementPage"},{"hash":"6aaa0ff","date":"2026-12-16 11:02","message":"Require WhatsApp contact with admin (NaderRedaKamel) after registration and on pending login"},{"hash":"ffd04a1","date":"2026-12-16 10:58","message":"Restrict welcome push to activating device only and send named push-activation alert solely to admin"},{"hash":"d92f362","date":"2026-12-14 08:55","message":"Embed highlighted iOS Add to Home Screen screenshot and exact Arabic label"},{"hash":"c676a3b","date":"2026-12-14 08:50","message":"Highlight iOS View More button in Safari Share sheet install guide"},{"hash":"75db704","date":"2026-12-14 08:28","message":"Simplify iPhone install flow with Safari warning, 4 illustrated steps, single pre-install banner, and admin WhatsApp guide copy"},{"hash":"3599f11","date":"2026-12-14 08:24","message":"Replace rating stars with numbered 1-5 faces and keep them visible until submit"},{"hash":"9a453a1","date":"2026-12-13 08:45","message":"Fix SyntaxError in helpers.js: move extractClockTime and getLectureScheduleInfo out of parseLectureDateTime onto APP_UTILS"},{"hash":"b97620e","date":"2026-12-13 08:39","message":"Show color-coded weekday (Friday/Saturday) and morning/evening hour badges in lecture schedule table (omit time for exams)"},{"hash":"0077bde","date":"2026-12-13 08:29","message":"Shift lectures schedule: Dec 11 الجذور اللاهوتية (ابونا يوساب), Dec 18 المشاعر والأفكار (د. مارجو), Dec 25 محاذير في المشورة (د. ماهر)"},{"hash":"e692f73","date":"2026-12-13 08:24","message":"Fix lec-20261225-21 transcript, summary, diagram keys, quiz quotes/balance, speaker (Abouna Youssab), and date (2026-12-11)"},{"hash":"b07e3d7","date":"2026-12-11 19:01","message":"Dynamic 24h Zoom reminders for morning/evening lectures, right-before-start stage, Cairo TZ alignment, and stale subscription cleanup"},{"hash":"1dbf82a","date":"2026-12-11 18:48","message":"Enforce complete Egyptian and international WhatsApp phone validation and alerts"},{"hash":"8fdfbd3","date":"2026-12-11 18:36","message":"Add self-service and admin editing for user profiles and phone numbers"},{"hash":"9a500df","date":"2026-12-10 21:37","message":"Fix APP_UTILS this binding in getUserMembershipDates and add error copy buttons"},{"hash":"d748a1e","date":"2026-12-10 17:37","message":"Track user approval date, display membership duration, and add join-date sorting"},{"hash":"cef0fbd","date":"2026-12-10 08:40","message":"Require WhatsApp confirmation on signup and auto-open WhatsApp activation message on approval"},{"hash":"51620e3","date":"2026-12-10 08:13","message":"Add complete transcript, summary, 9 visual diagrams, and 18 verified quiz questions for lec-20261205-18 and sync Drive/Firestore"},{"hash":"5f86596","date":"2026-12-09 15:17","message":"Add dedicated Rating tab for users and update admin sidebar label"},{"hash":"96afe2d","date":"2026-12-09 15:02","message":"Add smart floating app rating widget and admin ratings dashboard"},{"hash":"dd9c577","date":"2026-12-06 09:26","message":"Add AccountProfileModal when clicking user/role badge in Header"},{"hash":"32b315d","date":"2026-12-06 09:17","message":"Fix mobile overflow on UsersManagementPage tabs/actions and admin Header notification bell"},{"hash":"4fba384","date":"2026-12-05 20:00","message":"perf(sync): add versioned sync_meta cache gate to cut Firestore reads by 95%+"},{"hash":"d248583","date":"2026-12-05 19:51","message":"perf(sync): reuse root lectures and books subscriptions in pages to halve Firestore reads"},{"hash":"e5415d5","date":"2026-12-05 18:09","message":"feat(lectures,drive): add full packages for lec 15 & 17 and auto-sync Drive on link/summary/quiz save"},{"hash":"6f27013","date":"2026-12-05 17:42","message":"Keep install banner session-only so it reappears on reopen and clarify Safari menu Share location"},{"hash":"4c869ca","date":"2026-12-05 14:47","message":"Keep AutoUpdateWatcher mounted across Splash/Auth/Main so updated toast shows reliably"},{"hash":"cff8bb1","date":"2026-12-05 14:44","message":"Format geo login log timestamps with English digits and relative time ago"}];
 // Module: config/appConfig.js
 // إعدادات التطبيق وتخزين المفاتيح
 window.APP_CONFIG = {
   appName: "الرفيق الذكي لدارسي معهد المشورة",
-  version: "1.2.1798388795",
-  buildTime: "2026-12-27T16:26:35",
+  version: "1.2.1798389103",
+  buildTime: "2026-12-27T16:31:43",
   // المفتاح المركزي الافتراضي للتطبيق (محفوظ بصيغة مشفرة غير مكشوفة لروبوتات الفحص الأمني، ويفك تشفيرها تلقائياً بالمتصفح)
   defaultApiKeyEnc: "QVEuQWI4Uk42S2F0RDBWcTAtTWgtdncwbFgxemNsbGN2dHpULTc5QWN5TTMzSFNFeW9xakE=",
   getDefaultApiKey: function() {
@@ -3541,7 +3541,7 @@ window.CloudSyncService = {
   _loadLocalProgressMeta: function() {
     var st = this._progressState;
     if (st.data && typeof st.data === "object") return st.data;
-    var base = { completed: {}, audioPos: {}, lastChap: {}, bookPage: {}, lecPos: {}, lastAudio: null, updatedAt: 0 };
+    var base = { completed: {}, audioPos: {}, lastChap: {}, bookPage: {}, lecPos: {}, lastAudio: null, lastLecture: null, updatedAt: 0 };
     try {
       var raw = localStorage.getItem(st.localMetaKey);
       if (raw) {
@@ -3553,6 +3553,7 @@ window.CloudSyncService = {
           base.bookPage = parsed.bookPage || {};
           base.lecPos = parsed.lecPos || {};
           base.lastAudio = parsed.lastAudio || null;
+          base.lastLecture = parsed.lastLecture || null;
           base.updatedAt = Number(parsed.updatedAt || 0);
         }
       }
@@ -3644,6 +3645,17 @@ window.CloudSyncService = {
         localNewer = true;
       }
 
+      var ll = local.lastLecture;
+      var cl = cloud.lastLecture;
+      var llt = ll && typeof ll === "object" ? Number(ll.t || 0) : 0;
+      var clt = cl && typeof cl === "object" ? Number(cl.t || 0) : 0;
+      if (cl && (!ll || clt > llt)) {
+        local.lastLecture = cl;
+        changedLocal = true;
+      } else if (ll && (!cl || llt > clt)) {
+        localNewer = true;
+      }
+
       if (rawStr) st.lastJson = rawStr;
     }
 
@@ -3726,6 +3738,11 @@ window.CloudSyncService = {
         localStorage.setItem("counsel_last_audio_track", JSON.stringify(data.lastAudio.v));
         try { window.dispatchEvent(new Event("counsel_audio_state_change")); } catch (e) {}
       }
+      // 6. آخر محاضرة وتبويب ونسبة قراءة
+      if (data.lastLecture && data.lastLecture.v && typeof data.lastLecture.v === "object") {
+        localStorage.setItem("counsel_last_lecture_progress", JSON.stringify(data.lastLecture.v));
+        try { window.dispatchEvent(new Event("counsel_lecture_progress_change")); } catch (e) {}
+      }
     } catch (e) {}
   },
 
@@ -3773,6 +3790,20 @@ window.CloudSyncService = {
             chapterAudioUrl: value.chapterAudioUrl || "",
             position: Math.max(0, Math.floor(Number(value.position) || 0)),
             duration: Math.max(0, Math.floor(Number(value.duration) || 0)),
+            updatedAt: Date.now()
+          },
+          t: nowT
+        };
+      }
+    } else if (kind === "lastLecture") {
+      if (value && typeof value === "object" && value.lectureId) {
+        data.lastLecture = {
+          v: {
+            lectureId: String(value.lectureId),
+            title: String(value.title || ""),
+            tab: String(value.tab || "summary"),
+            tabLabel: String(value.tabLabel || "الملخص"),
+            pct: Math.max(0, Math.min(100, Math.round(Number(value.pct) || 0))),
             updatedAt: Date.now()
           },
           t: nowT
@@ -11347,62 +11378,114 @@ window.Header = function(props) {
       )
     ),
 
-    // السطر الثاني: شريط متابعة الاستماع المخصص والأنيق (لا يزاحم أي زر إطلاقاً)
-    (props.lastAudioRecord && !isDismissed) && React.createElement(
+    // السطر الثاني: شريط متابعة الاستماع وقراءة المحاضرات معاً (لا يزاحم أي زر إطلاقاً)
+    ((props.lastAudioRecord && !isDismissed) || (props.lastLectureRecord && !props.isLectureResumeDismissed)) && React.createElement(
       "div",
       {
-        className: "border-t border-amber-200/80 dark:border-amber-900/40 bg-gradient-to-r from-amber-50 via-amber-100/60 to-amber-50 dark:from-amber-950/40 dark:via-slate-900 dark:to-amber-950/30 px-3 sm:px-6 md:px-8 py-1.5 flex items-center justify-between gap-2 text-xs shadow-2xs animate-fade-in"
+        className: "border-t border-amber-200/80 dark:border-amber-900/40 bg-gradient-to-r from-amber-50 via-white to-emerald-50/70 dark:from-amber-950/30 dark:via-slate-900 dark:to-emerald-950/30 px-3 sm:px-6 md:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs animate-fade-in"
       },
-      React.createElement(
+      // استئناف الصوت (الكتب/الفصول)
+      (props.lastAudioRecord && !isDismissed) && React.createElement(
         "div",
-        {
-          className: "flex items-center gap-2 min-w-0 flex-1 cursor-pointer",
-          onClick: function() {
-            if (props.onResumeAudio) props.onResumeAudio();
-          }
-        },
-        React.createElement("span", { className: "text-base shrink-0 animate-pulse" }, "🎧"),
-        React.createElement("span", { className: "font-black text-amber-800 dark:text-amber-400 shrink-0 text-xs" }, "استئناف:"),
+        { className: "flex items-center justify-between gap-2 min-w-0 flex-1 basis-60" },
         React.createElement(
-          "span",
+          "div",
           {
-            className: "font-bold text-slate-900 dark:text-slate-100 truncate text-xs",
-            title: (props.lastAudioRecord.bookTitle || "") + " — " + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "")
+            className: "flex items-center gap-2 min-w-0 flex-1 cursor-pointer",
+            onClick: function() { if (props.onResumeAudio) props.onResumeAudio(); }
           },
-          (props.lastAudioRecord.bookTitle ? (props.lastAudioRecord.bookTitle + " — ") : "") + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "فصل صوتي")
+          React.createElement("span", { className: "text-base shrink-0 animate-pulse" }, "🎧"),
+          React.createElement("span", { className: "font-black text-amber-800 dark:text-amber-400 shrink-0 text-xs" }, "استئناف:"),
+          React.createElement(
+            "span",
+            {
+              className: "font-bold text-slate-900 dark:text-slate-100 truncate text-xs",
+              title: (props.lastAudioRecord.bookTitle || "") + " — " + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "")
+            },
+            (props.lastAudioRecord.bookTitle ? (props.lastAudioRecord.bookTitle + " — ") : "") + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "فصل صوتي")
+          ),
+          (props.lastAudioRecord.position > 0) && React.createElement(
+            "span",
+            { className: "text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 hidden xs:inline" },
+            "(" + formatAudioTime(props.lastAudioRecord.position) + ")"
+          )
         ),
-        (props.lastAudioRecord.position > 0) && React.createElement(
-          "span",
-          { className: "text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 hidden xs:inline" },
-          "(" + formatAudioTime(props.lastAudioRecord.position) + ")"
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-1 shrink-0" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onResumeAudio) props.onResumeAudio(); },
+              className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow-xs active:scale-95 transition-all"
+            },
+            React.createElement("span", null, "▶"),
+            React.createElement("span", null, "استئناف")
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onDismissTopResume) props.onDismissTopResume(); },
+              title: "إخفاء استئناف الصوت",
+              className: "w-6 h-6 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-xs transition-colors"
+            },
+            "✕"
+          )
         )
       ),
-      React.createElement(
+      // استئناف قراءة المحاضرة (الملخص / التفريغ / الكويز ...)
+      (props.lastLectureRecord && !props.isLectureResumeDismissed) && React.createElement(
         "div",
-        { className: "flex items-center gap-1.5 shrink-0" },
+        {
+          className: "flex items-center justify-between gap-2 min-w-0 flex-1 basis-60 " +
+            ((props.lastAudioRecord && !isDismissed) ? "sm:border-r sm:border-slate-200/90 dark:sm:border-slate-700/80 sm:pr-3" : "")
+        },
         React.createElement(
-          "button",
+          "div",
           {
-            type: "button",
-            onClick: function() {
-              if (props.onResumeAudio) props.onResumeAudio();
-            },
-            className: "inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-xs active:scale-95 transition-all"
+            className: "flex items-center gap-2 min-w-0 flex-1 cursor-pointer",
+            onClick: function() { if (props.onResumeLecture) props.onResumeLecture(); }
           },
-          React.createElement("span", null, "▶"),
-          React.createElement("span", null, "استئناف")
+          React.createElement("span", { className: "text-base shrink-0" }, "📖"),
+          React.createElement("span", { className: "font-black text-emerald-800 dark:text-emerald-400 shrink-0 text-xs" }, "استئناف:"),
+          React.createElement(
+            "span",
+            {
+              className: "font-bold text-slate-900 dark:text-slate-100 truncate text-xs",
+              title: (props.lastLectureRecord.title || "") + " — " + (props.lastLectureRecord.tabLabel || "الملخص")
+            },
+            (props.lastLectureRecord.title || "محاضرة") + " — " + (props.lastLectureRecord.tabLabel || "الملخص")
+          ),
+          (props.lastLectureRecord.pct > 0) && React.createElement(
+            "span",
+            { className: "text-[11px] font-mono text-emerald-700 dark:text-emerald-400 shrink-0 hidden xs:inline" },
+            "(" + props.lastLectureRecord.pct + "%)"
+          )
         ),
         React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: function() {
-              if (props.onDismissTopResume) props.onDismissTopResume();
+          "div",
+          { className: "flex items-center gap-1 shrink-0" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onResumeLecture) props.onResumeLecture(); },
+              className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shadow-xs active:scale-95 transition-all"
             },
-            title: "إخفاء شريط الاستئناف",
-            className: "w-6 h-6 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-xs transition-colors"
-          },
-          "✕"
+            React.createElement("span", null, "متابعة")
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onDismissLectureResume) props.onDismissLectureResume(); },
+              title: "إخفاء استئناف المحاضرة",
+              className: "w-6 h-6 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-xs transition-colors"
+            },
+            "✕"
+          )
         )
       )
     )
@@ -26322,6 +26405,79 @@ window.LectureViewerModal = function(props) {
   var onSelectLecture = props.onSelectLecture;
 
   var [activeSubTab, setActiveSubTab] = React.useState("hub"); // 'hub', 'media', 'summary', 'transcript', 'quiz', 'handout', 'notes'
+  var modalScrollRef = React.useRef(null);
+  var activeSubTabRef = React.useRef("hub");
+  activeSubTabRef.current = activeSubTab;
+  var TAB_LABELS_AR = {
+    media: "الفيديو",
+    transcript: "التفريغ النصي",
+    summary: "الملخص",
+    quiz: "الكويز",
+    handout: "الملازم",
+    notes: "الملاحظات"
+  };
+
+  var getModalScrollPct = function() {
+    var el = modalScrollRef.current;
+    if (!el) return 0;
+    var maxScroll = el.scrollHeight - el.clientHeight;
+    if (maxScroll <= 20) return 0;
+    return Math.max(0, Math.min(100, Math.round((el.scrollTop / maxScroll) * 100)));
+  };
+
+  var saveLectureReadingProgress = function(tabId, pctOverride, flushNow) {
+    if (!activeLecture || !activeLecture.id) return;
+    var tId = tabId || activeSubTabRef.current;
+    if (!tId || tId === "hub") return;
+    var pctVal = (typeof pctOverride === "number") ? pctOverride : getModalScrollPct();
+    var rec = {
+      lectureId: String(activeLecture.id),
+      title: String(activeLecture.title || "محاضرة"),
+      tab: String(tId),
+      tabLabel: TAB_LABELS_AR[tId] || "الملخص",
+      pct: Math.max(0, Math.min(100, Math.round(pctVal))),
+      updatedAt: Date.now()
+    };
+    try {
+      localStorage.setItem("counsel_last_lecture_progress", JSON.stringify(rec));
+      window.dispatchEvent(new Event("counsel_lecture_progress_change"));
+    } catch (e) {}
+    if (cloud && typeof cloud.recordStudyProgress === "function") {
+      cloud.recordStudyProgress("lastLecture", "active", rec, { flushNow: Boolean(flushNow) });
+    }
+  };
+
+  var handleCloseWithProgress = function() {
+    try { saveLectureReadingProgress(activeSubTabRef.current, undefined, true); } catch (e) {}
+    if (onClose) onClose();
+  };
+
+  var skipNextTabSaveRef = React.useRef(false);
+
+  // حفظ آخر تبويب عند الانتقال بين ألسنة المحاضرة + عند إخفاء أو إغلاق الصفحة (صفر كتابات أثناء التمرير)
+  React.useEffect(function() {
+    if (!activeLecture || !activeLecture.id) return;
+    if (skipNextTabSaveRef.current) {
+      skipNextTabSaveRef.current = false;
+      return;
+    }
+    if (activeSubTab && activeSubTab !== "hub") {
+      saveLectureReadingProgress(activeSubTab, 0, false);
+    }
+  }, [activeLecture ? activeLecture.id : null, activeSubTab]);
+
+  React.useEffect(function() {
+    var onVis = function() {
+      if (document.visibilityState === "hidden") {
+        saveLectureReadingProgress(activeSubTabRef.current, undefined, true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return function() {
+      saveLectureReadingProgress(activeSubTabRef.current, undefined, true);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [activeLecture ? activeLecture.id : null]);
   var [isDisclaimerDismissed, setIsDisclaimerDismissed] = React.useState(false);
   var [mediaStartSeconds, setMediaStartSeconds] = React.useState(null);
   var [activeJumpTimestamp, setActiveJumpTimestamp] = React.useState("");
@@ -26510,6 +26666,26 @@ window.LectureViewerModal = function(props) {
     setIsDisclaimerDismissed(false);
     setMediaStartSeconds(null);
     setActiveJumpTimestamp("");
+    var pending = window.__PENDING_RESUME_LECTURE;
+    if (pending && activeLecture && pending.lectureId === activeLecture.id && pending.tab) {
+      window.__PENDING_RESUME_LECTURE = null;
+      skipNextTabSaveRef.current = true;
+      setActiveSubTab(pending.tab);
+      var targetPct = Number(pending.pct || 0);
+      if (targetPct > 0) {
+        var doScroll = function() {
+          var el = modalScrollRef.current;
+          if (!el) return;
+          var maxS = el.scrollHeight - el.clientHeight;
+          if (maxS > 20) {
+            el.scrollTo({ top: Math.round((targetPct / 100) * maxS), behavior: "smooth" });
+          }
+        };
+        setTimeout(doScroll, 250);
+        setTimeout(doScroll, 1200);
+      }
+      return;
+    }
     if (shouldAutoPlayNextRef.current) {
       setActiveSubTab("media");
       if (!ytId || ytFallbackMode) {
@@ -27505,11 +27681,12 @@ window.LectureViewerModal = function(props) {
     "div",
     {
       className: "fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5 overflow-y-auto",
-      onClick: function(e) { if (e.target === e.currentTarget && onClose) onClose(); }
+      onClick: function(e) { if (e.target === e.currentTarget) handleCloseWithProgress(); }
     },
     React.createElement(
       "div",
       {
+        ref: modalScrollRef,
         className: "bg-white dark:bg-slate-900 w-full max-w-4xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-3 sm:space-y-4 max-h-[95vh] sm:max-h-[92vh] overflow-y-auto my-auto"
       },
 
@@ -31414,6 +31591,21 @@ window.LecturesPage = function(props) {
     window.addEventListener("counsel_progress_synced", onProgSync);
     return function() { window.removeEventListener("counsel_progress_synced", onProgSync); };
   }, []);
+
+  // فتح المحاضرة تلقائياً عند الضغط على زر استئناف المحاضرة من الشريط العلوي
+  React.useEffect(function() {
+    var tryOpenPending = function() {
+      var pending = window.__PENDING_RESUME_LECTURE;
+      if (!pending || !pending.lectureId || !Array.isArray(lectures) || lectures.length === 0) return;
+      var found = lectures.find(function(l) { return l && l.id === pending.lectureId; });
+      if (found) {
+        setActiveLecture(found);
+      }
+    };
+    tryOpenPending();
+    window.addEventListener("counsel_resume_lecture", tryOpenPending);
+    return function() { window.removeEventListener("counsel_resume_lecture", tryOpenPending); };
+  }, [lectures]);
 
   var handleToggleCompleted = function(lecId, e) {
     if (e && e.stopPropagation) e.stopPropagation();
@@ -44174,6 +44366,30 @@ function App() {
   });
   var [isTopResumeDismissed, setIsTopResumeDismissed] = React.useState(false);
   var [isLastAudioDismissed, setIsLastAudioDismissed] = React.useState(false);
+  var [lastLectureRecord, setLastLectureRecord] = React.useState(function() {
+    try {
+      var raw = localStorage.getItem("counsel_last_lecture_progress");
+      var parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && parsed.lectureId) ? parsed : null;
+    } catch (e) { return null; }
+  });
+  var [isLectureResumeDismissed, setIsLectureResumeDismissed] = React.useState(false);
+
+  var handleGlobalResumeLecture = function() {
+    var rec = lastLectureRecord;
+    if (!rec) {
+      try {
+        var r2 = localStorage.getItem("counsel_last_lecture_progress");
+        rec = r2 ? JSON.parse(r2) : null;
+      } catch (e) { rec = null; }
+    }
+    if (!rec || !rec.lectureId) return;
+    window.__PENDING_RESUME_LECTURE = rec;
+    setActiveTab("lectures");
+    setTimeout(function() {
+      try { window.dispatchEvent(new Event("counsel_resume_lecture")); } catch (e) {}
+    }, 60);
+  };
 
   var handleGlobalResumeAudio = function() {
     var record = lastAudioRecord || (utils && utils.resolveLastAudioRecord ? utils.resolveLastAudioRecord() : null);
@@ -44261,8 +44477,22 @@ function App() {
       } catch (e) {}
     };
     window.addEventListener("counsel_audio_state_change", updateAudioState);
+    var updateLectureResume = function() {
+      try {
+        var raw = localStorage.getItem("counsel_last_lecture_progress");
+        var parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && parsed.lectureId) {
+          setLastLectureRecord(parsed);
+          setIsLectureResumeDismissed(false);
+        }
+      } catch (e) {}
+    };
+    window.addEventListener("counsel_lecture_progress_change", updateLectureResume);
+    window.addEventListener("counsel_progress_synced", updateLectureResume);
     return function() {
       window.removeEventListener("counsel_audio_state_change", updateAudioState);
+      window.removeEventListener("counsel_lecture_progress_change", updateLectureResume);
+      window.removeEventListener("counsel_progress_synced", updateLectureResume);
     };
   }, []);
 
@@ -45588,6 +45818,10 @@ function App() {
             lastAudioRecord: lastAudioRecord,
             isTopResumeDismissed: isTopResumeDismissed,
             onDismissTopResume: function() { setIsTopResumeDismissed(true); },
+            lastLectureRecord: lastLectureRecord,
+            isLectureResumeDismissed: isLectureResumeDismissed,
+            onResumeLecture: handleGlobalResumeLecture,
+            onDismissLectureResume: function() { setIsLectureResumeDismissed(true); },
             onResumeAudio: handleGlobalResumeAudio
           });
         })(),

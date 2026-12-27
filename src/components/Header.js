@@ -198,62 +198,114 @@ window.Header = function(props) {
       )
     ),
 
-    // السطر الثاني: شريط متابعة الاستماع المخصص والأنيق (لا يزاحم أي زر إطلاقاً)
-    (props.lastAudioRecord && !isDismissed) && React.createElement(
+    // السطر الثاني: شريط متابعة الاستماع وقراءة المحاضرات معاً (لا يزاحم أي زر إطلاقاً)
+    ((props.lastAudioRecord && !isDismissed) || (props.lastLectureRecord && !props.isLectureResumeDismissed)) && React.createElement(
       "div",
       {
-        className: "border-t border-amber-200/80 dark:border-amber-900/40 bg-gradient-to-r from-amber-50 via-amber-100/60 to-amber-50 dark:from-amber-950/40 dark:via-slate-900 dark:to-amber-950/30 px-3 sm:px-6 md:px-8 py-1.5 flex items-center justify-between gap-2 text-xs shadow-2xs animate-fade-in"
+        className: "border-t border-amber-200/80 dark:border-amber-900/40 bg-gradient-to-r from-amber-50 via-white to-emerald-50/70 dark:from-amber-950/30 dark:via-slate-900 dark:to-emerald-950/30 px-3 sm:px-6 md:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-2xs animate-fade-in"
       },
-      React.createElement(
+      // استئناف الصوت (الكتب/الفصول)
+      (props.lastAudioRecord && !isDismissed) && React.createElement(
         "div",
-        {
-          className: "flex items-center gap-2 min-w-0 flex-1 cursor-pointer",
-          onClick: function() {
-            if (props.onResumeAudio) props.onResumeAudio();
-          }
-        },
-        React.createElement("span", { className: "text-base shrink-0 animate-pulse" }, "🎧"),
-        React.createElement("span", { className: "font-black text-amber-800 dark:text-amber-400 shrink-0 text-xs" }, "استئناف:"),
+        { className: "flex items-center justify-between gap-2 min-w-0 flex-1 basis-60" },
         React.createElement(
-          "span",
+          "div",
           {
-            className: "font-bold text-slate-900 dark:text-slate-100 truncate text-xs",
-            title: (props.lastAudioRecord.bookTitle || "") + " — " + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "")
+            className: "flex items-center gap-2 min-w-0 flex-1 cursor-pointer",
+            onClick: function() { if (props.onResumeAudio) props.onResumeAudio(); }
           },
-          (props.lastAudioRecord.bookTitle ? (props.lastAudioRecord.bookTitle + " — ") : "") + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "فصل صوتي")
+          React.createElement("span", { className: "text-base shrink-0 animate-pulse" }, "🎧"),
+          React.createElement("span", { className: "font-black text-amber-800 dark:text-amber-400 shrink-0 text-xs" }, "استئناف:"),
+          React.createElement(
+            "span",
+            {
+              className: "font-bold text-slate-900 dark:text-slate-100 truncate text-xs",
+              title: (props.lastAudioRecord.bookTitle || "") + " — " + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "")
+            },
+            (props.lastAudioRecord.bookTitle ? (props.lastAudioRecord.bookTitle + " — ") : "") + (props.lastAudioRecord.chapterTitle || props.lastAudioRecord.title || "فصل صوتي")
+          ),
+          (props.lastAudioRecord.position > 0) && React.createElement(
+            "span",
+            { className: "text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 hidden xs:inline" },
+            "(" + formatAudioTime(props.lastAudioRecord.position) + ")"
+          )
         ),
-        (props.lastAudioRecord.position > 0) && React.createElement(
-          "span",
-          { className: "text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 hidden xs:inline" },
-          "(" + formatAudioTime(props.lastAudioRecord.position) + ")"
+        React.createElement(
+          "div",
+          { className: "flex items-center gap-1 shrink-0" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onResumeAudio) props.onResumeAudio(); },
+              className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shadow-xs active:scale-95 transition-all"
+            },
+            React.createElement("span", null, "▶"),
+            React.createElement("span", null, "استئناف")
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onDismissTopResume) props.onDismissTopResume(); },
+              title: "إخفاء استئناف الصوت",
+              className: "w-6 h-6 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-xs transition-colors"
+            },
+            "✕"
+          )
         )
       ),
-      React.createElement(
+      // استئناف قراءة المحاضرة (الملخص / التفريغ / الكويز ...)
+      (props.lastLectureRecord && !props.isLectureResumeDismissed) && React.createElement(
         "div",
-        { className: "flex items-center gap-1.5 shrink-0" },
+        {
+          className: "flex items-center justify-between gap-2 min-w-0 flex-1 basis-60 " +
+            ((props.lastAudioRecord && !isDismissed) ? "sm:border-r sm:border-slate-200/90 dark:sm:border-slate-700/80 sm:pr-3" : "")
+        },
         React.createElement(
-          "button",
+          "div",
           {
-            type: "button",
-            onClick: function() {
-              if (props.onResumeAudio) props.onResumeAudio();
-            },
-            className: "inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-xs active:scale-95 transition-all"
+            className: "flex items-center gap-2 min-w-0 flex-1 cursor-pointer",
+            onClick: function() { if (props.onResumeLecture) props.onResumeLecture(); }
           },
-          React.createElement("span", null, "▶"),
-          React.createElement("span", null, "استئناف")
+          React.createElement("span", { className: "text-base shrink-0" }, "📖"),
+          React.createElement("span", { className: "font-black text-emerald-800 dark:text-emerald-400 shrink-0 text-xs" }, "استئناف:"),
+          React.createElement(
+            "span",
+            {
+              className: "font-bold text-slate-900 dark:text-slate-100 truncate text-xs",
+              title: (props.lastLectureRecord.title || "") + " — " + (props.lastLectureRecord.tabLabel || "الملخص")
+            },
+            (props.lastLectureRecord.title || "محاضرة") + " — " + (props.lastLectureRecord.tabLabel || "الملخص")
+          ),
+          (props.lastLectureRecord.pct > 0) && React.createElement(
+            "span",
+            { className: "text-[11px] font-mono text-emerald-700 dark:text-emerald-400 shrink-0 hidden xs:inline" },
+            "(" + props.lastLectureRecord.pct + "%)"
+          )
         ),
         React.createElement(
-          "button",
-          {
-            type: "button",
-            onClick: function() {
-              if (props.onDismissTopResume) props.onDismissTopResume();
+          "div",
+          { className: "flex items-center gap-1 shrink-0" },
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onResumeLecture) props.onResumeLecture(); },
+              className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shadow-xs active:scale-95 transition-all"
             },
-            title: "إخفاء شريط الاستئناف",
-            className: "w-6 h-6 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-xs transition-colors"
-          },
-          "✕"
+            React.createElement("span", null, "متابعة")
+          ),
+          React.createElement(
+            "button",
+            {
+              type: "button",
+              onClick: function() { if (props.onDismissLectureResume) props.onDismissLectureResume(); },
+              title: "إخفاء استئناف المحاضرة",
+              className: "w-6 h-6 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-xs transition-colors"
+            },
+            "✕"
+          )
         )
       )
     )

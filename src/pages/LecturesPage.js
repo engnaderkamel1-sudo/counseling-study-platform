@@ -77,6 +77,21 @@ window.LecturesPage = function(props) {
     return function() { window.removeEventListener("counsel_progress_synced", onProgSync); };
   }, []);
 
+  // فتح المحاضرة تلقائياً عند الضغط على زر استئناف المحاضرة من الشريط العلوي
+  React.useEffect(function() {
+    var tryOpenPending = function() {
+      var pending = window.__PENDING_RESUME_LECTURE;
+      if (!pending || !pending.lectureId || !Array.isArray(lectures) || lectures.length === 0) return;
+      var found = lectures.find(function(l) { return l && l.id === pending.lectureId; });
+      if (found) {
+        setActiveLecture(found);
+      }
+    };
+    tryOpenPending();
+    window.addEventListener("counsel_resume_lecture", tryOpenPending);
+    return function() { window.removeEventListener("counsel_resume_lecture", tryOpenPending); };
+  }, [lectures]);
+
   var handleToggleCompleted = function(lecId, e) {
     if (e && e.stopPropagation) e.stopPropagation();
     var isNowDone = completedIds.indexOf(lecId) === -1;

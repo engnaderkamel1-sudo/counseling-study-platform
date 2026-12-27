@@ -2137,7 +2137,7 @@ window.CloudSyncService = {
   _loadLocalProgressMeta: function() {
     var st = this._progressState;
     if (st.data && typeof st.data === "object") return st.data;
-    var base = { completed: {}, audioPos: {}, lastChap: {}, bookPage: {}, lecPos: {}, lastAudio: null, updatedAt: 0 };
+    var base = { completed: {}, audioPos: {}, lastChap: {}, bookPage: {}, lecPos: {}, lastAudio: null, lastLecture: null, updatedAt: 0 };
     try {
       var raw = localStorage.getItem(st.localMetaKey);
       if (raw) {
@@ -2149,6 +2149,7 @@ window.CloudSyncService = {
           base.bookPage = parsed.bookPage || {};
           base.lecPos = parsed.lecPos || {};
           base.lastAudio = parsed.lastAudio || null;
+          base.lastLecture = parsed.lastLecture || null;
           base.updatedAt = Number(parsed.updatedAt || 0);
         }
       }
@@ -2240,6 +2241,17 @@ window.CloudSyncService = {
         localNewer = true;
       }
 
+      var ll = local.lastLecture;
+      var cl = cloud.lastLecture;
+      var llt = ll && typeof ll === "object" ? Number(ll.t || 0) : 0;
+      var clt = cl && typeof cl === "object" ? Number(cl.t || 0) : 0;
+      if (cl && (!ll || clt > llt)) {
+        local.lastLecture = cl;
+        changedLocal = true;
+      } else if (ll && (!cl || llt > clt)) {
+        localNewer = true;
+      }
+
       if (rawStr) st.lastJson = rawStr;
     }
 
@@ -2322,6 +2334,11 @@ window.CloudSyncService = {
         localStorage.setItem("counsel_last_audio_track", JSON.stringify(data.lastAudio.v));
         try { window.dispatchEvent(new Event("counsel_audio_state_change")); } catch (e) {}
       }
+      // 6. آخر محاضرة وتبويب ونسبة قراءة
+      if (data.lastLecture && data.lastLecture.v && typeof data.lastLecture.v === "object") {
+        localStorage.setItem("counsel_last_lecture_progress", JSON.stringify(data.lastLecture.v));
+        try { window.dispatchEvent(new Event("counsel_lecture_progress_change")); } catch (e) {}
+      }
     } catch (e) {}
   },
 
@@ -2369,6 +2386,20 @@ window.CloudSyncService = {
             chapterAudioUrl: value.chapterAudioUrl || "",
             position: Math.max(0, Math.floor(Number(value.position) || 0)),
             duration: Math.max(0, Math.floor(Number(value.duration) || 0)),
+            updatedAt: Date.now()
+          },
+          t: nowT
+        };
+      }
+    } else if (kind === "lastLecture") {
+      if (value && typeof value === "object" && value.lectureId) {
+        data.lastLecture = {
+          v: {
+            lectureId: String(value.lectureId),
+            title: String(value.title || ""),
+            tab: String(value.tab || "summary"),
+            tabLabel: String(value.tabLabel || "الملخص"),
+            pct: Math.max(0, Math.min(100, Math.round(Number(value.pct) || 0))),
             updatedAt: Date.now()
           },
           t: nowT
